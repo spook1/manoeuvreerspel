@@ -923,11 +923,16 @@
         justify-content: center;
         padding: 20px;
         box-sizing: border-box;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     ">
         <div id="introModalCard" style="
             position: relative;
             width: 90%;
             max-width: 500px;
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 20px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
             border: 1px solid #334155;
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
@@ -1055,79 +1060,46 @@
             ">Volgende →</button>
         </div>
     </div>
-    <!-- Controls Modal (New) -->
+    <!-- Controls Modal (Player help) -->
     <div id="controlsModal"
         style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.95); z-index:3000; align-items:center; justify-content:center; overflow-y:auto;">
         <div
-            style="background:#1e293b; border:1px solid #3b82f6; width:90%; max-width:700px; padding:2rem; border-radius:12px; box-shadow:0 0 40px rgba(0,0,0,0.5); color:#f8fafc; margin:20px auto;">
-            <h2 style="margin-top:0; color:#60a5fa; text-align:center;">🚢 Besturing & Uitleg</h2>
+            style="background:#1e293b; border:1px solid #3b82f6; width:90%; max-width:700px; max-height:calc(100dvh - 24px); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2rem; border-radius:12px; box-shadow:0 0 40px rgba(0,0,0,0.5); color:#f8fafc; margin:20px auto;">
+            <h2 style="margin-top:0; color:#60a5fa; text-align:center;">Besturing en Uitleg</h2>
             <div style="line-height:1.6; font-size:15px;">
-                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px;">🎮 Basisbesturing
-                </h3>
+                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px;">Snel starten (Mobiel)</h3>
                 <ul style="list-style:none; padding-left:0;">
-                    <li style="margin-bottom:8px;">⬆️ ⬇️ / <b>W S</b> : Gas geven / terugnemen (stappen van 50%)
-                    </li>
-                    <li style="margin-bottom:8px;">⬅️ ➡️ / <b>A D</b> : Roer naar bakboord / stuurboord (10°)</li>
-                    <li style="margin-bottom:8px;"><b>Spatiebalk</b> : Gas naar neutraal (0%)</li>
-                    <li style="margin-bottom:8px;"><b>R</b> : Reset boot naar startpositie</li>
+                    <li style="margin-bottom:8px;">Gebruik het <b>stuurwiel</b> linksonder voor je roer.</li>
+                    <li style="margin-bottom:8px;">Gebruik de <b>gashendel</b> rechtsonder: Vooruit / Neutraal / Achteruit.</li>
+                    <li style="margin-bottom:8px;">Houd je snelheid laag bij aanmeren.</li>
                 </ul>
 
-                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">⚡
-                    Dubbeltik-functies</h3>
+                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">Snel starten (Desktop)</h3>
                 <ul style="list-style:none; padding-left:0;">
-                    <li style="margin-bottom:8px;">⬆️⬆️ <b>Dubbeltik Gas</b> : Snelle gasverhoging (75% per tik
-                        i.p.v.
-                        50%)</li>
-                    <li style="margin-bottom:8px;">⬅️⬅️ <b>Dubbeltik Roer</b> : Grote roeruitslag (40° i.p.v. 10°)
-                    </li>
-                    <li style="margin-bottom:6px; color:#94a3b8; font-size:13px;">💡 Tik binnen 250ms twee keer voor
-                        de
-                        versnelde actie</li>
+                    <li style="margin-bottom:8px;">&uarr; &darr; of <b>W / S</b>: gas verhogen of verlagen.</li>
+                    <li style="margin-bottom:8px;">&larr; &rarr; of <b>A / D</b>: roer bakboord of stuurboord.</li>
+                    <li style="margin-bottom:8px;"><b>Spatie</b>: direct naar neutraal, <b>R</b>: reset boot.</li>
                 </ul>
 
-                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">🌀
-                    Schroefwater (Propwash)</h3>
+                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">Doel en punten</h3>
                 <ul style="list-style:none; padding-left:0;">
-                    <li style="margin-bottom:8px;">💧 Bij <b>vooruit gas</b> stroomt water van de schroef langs het
-                        roer
-                    </li>
-                    <li style="margin-bottom:8px;">🎯 Hierdoor kun je <b>sturen zonder vaart</b> – ideaal voor
-                        manoeuvreren in de haven</li>
-                    <li style="margin-bottom:8px;">⚠️ Bij <b>achteruit</b> gaat het schroefwater naar voren en werkt
-                        het
-                        roer nauwelijks</li>
+                    <li style="margin-bottom:8px;">Vaar naar de groene vakken en leg correct aan.</li>
+                    <li style="margin-bottom:8px;">Maak lijnen vast om je aanlegactie te voltooien.</li>
+                    <li style="margin-bottom:8px;">Botsingen en te hard varen kosten punten.</li>
                 </ul>
 
-                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">🔄
-                    Schroefeffect (Propeller Walk)</h3>
+                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">Lijnen vastmaken</h3>
                 <ul style="list-style:none; padding-left:0;">
-                    <li style="margin-bottom:8px;">↩️ Bij <b>achteruitvaren</b> duwt de schroef de achterkant opzij
-                    </li>
-                    <li style="margin-bottom:8px;">⚙️ <b>Rechtsdraaiend</b>: achtersteven gaat naar bakboord (links)
-                    </li>
-                    <li style="margin-bottom:8px;">⚙️ <b>Linksdraaiend</b>: achtersteven gaat naar stuurboord
-                        (rechts)
-                    </li>
-                    <li style="margin-bottom:6px; color:#94a3b8; font-size:13px;">💡 Schakel in het menu tussen
-                        rechts/links draaiend</li>
+                    <li style="margin-bottom:8px;">Klik/tik op een <b>geel kruisje</b> op de boot.</li>
+                    <li style="margin-bottom:8px;">Klik/tik daarna op <b>paal of bolder</b> om vast te maken.</li>
+                    <li style="margin-bottom:8px;">Nogmaals kiezen maakt de lijn weer los.</li>
                 </ul>
 
-                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">🖱️
-                    Lijnen & Meren</h3>
+                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">Vaartips</h3>
                 <ul style="list-style:none; padding-left:0;">
-                    <li style="margin-bottom:8px;">🟡 Klik op een <b>geel kruisje</b> (kikker) op de boot</li>
-                    <li style="margin-bottom:8px;">📍 Klik daarna op een <b>paal of bolder</b> om vast te maken</li>
-                    <li style="margin-bottom:8px;">🔓 <b>Losmaken</b>: klik nogmaals op dezelfde kikker en paal</li>
-                </ul>
-
-                <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px; margin-top:20px;">ℹ️
-                    Tips
-                </h3>
-                <ul style="list-style:none; padding-left:0;">
-                    <li style="margin-bottom:8px;">✅ <b>Vast is vast:</b> Met 3+ lijnen heb je geen botsingschade
-                    </li>
-                    <li style="margin-bottom:8px;">💨 <b>Wind:</b> Let op de windpijl linksboven op het canvas</li>
-                    <li style="margin-bottom:8px;">🐌 <b>Rustig aan:</b> Vaar &lt; 2 knopen om schade te voorkomen</li>
+                    <li style="margin-bottom:8px;">Vaar rustig (ongeveer &lt; 2 knopen) bij het naderen.</li>
+                    <li style="margin-bottom:8px;">Let op windrichting en corrigeer op tijd.</li>
+                    <li style="margin-bottom:8px;">Bij achteruit reageert de boot anders; stuur met kleine correcties.</li>
                 </ul>
             </div>
             <div style="text-align:center; margin-top:24px;">
@@ -1623,3 +1595,4 @@
 </body>
 
 </html>
+
