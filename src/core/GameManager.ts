@@ -1048,28 +1048,41 @@ export class GameManager {
 
             const myScenarios = await ApiClient.getMyScenarios();
             const targetName = normalizedScenarioName.toLowerCase();
-            const existing = myScenarios.find((s: any) => {
-                const currentName = (s?.name ?? '').toString().trim().toLowerCase();
-                return currentName !== '' && currentName === targetName;
-            });
+            const parsedScenarioId = Number.parseInt((scenario.id ?? '').toString(), 10);
+            const hasPersistedScenarioId = Number.isFinite(parsedScenarioId);
 
             let returnedId = scenario.id;
 
-            if (existing) {
-                if (!confirm(`Je hebt al een scenario met de naam '${normalizedScenarioName}'. Wil je deze overschrijven?`)) {
-                    throw new Error("Geannuleerd door gebruiker");
-                }
-                // UPDATE het bestaande scenario op de server (PUT)
+            if (hasPersistedScenarioId) {
+                // Bij bewerken altijd op ID updaten; nooit op naam matchen.
+                const currentRecord = myScenarios.find((s: any) => Number(s.id) === parsedScenarioId);
                 const updatePayload = {
                     ...payload,
-                    ...(existing.is_official ? { is_official: true } : {})
+                    ...(currentRecord?.is_official ? { is_official: true } : {})
                 };
-                await ApiClient.updateScenario(existing.id, updatePayload);
-                returnedId = existing.id.toString();
+                await ApiClient.updateScenario(parsedScenarioId, updatePayload);
+                returnedId = parsedScenarioId.toString();
             } else {
-                // Altijd als NIEUW opslaan (POST)
-                const res = await ApiClient.saveScenario(payload);
-                returnedId = res.scenario.id.toString();
+                // Alleen bij NIEUW scenario mag naam-overwrite aangeboden worden.
+                const sameName = myScenarios.find((s: any) => {
+                    const currentName = (s?.name ?? '').toString().trim().toLowerCase();
+                    return currentName !== '' && currentName === targetName;
+                });
+
+                if (sameName) {
+                    if (!confirm(`Je hebt al een scenario met de naam '${normalizedScenarioName}'. Wil je deze overschrijven?`)) {
+                        throw new Error("Geannuleerd door gebruiker");
+                    }
+                    const updatePayload = {
+                        ...payload,
+                        ...(sameName.is_official ? { is_official: true } : {})
+                    };
+                    await ApiClient.updateScenario(sameName.id, updatePayload);
+                    returnedId = sameName.id.toString();
+                } else {
+                    const res = await ApiClient.saveScenario(payload);
+                    returnedId = res.scenario.id.toString();
+                }
             }
 
             // Één geconsolideerde refresh — dropdown wordt precies 1x herbouwd
