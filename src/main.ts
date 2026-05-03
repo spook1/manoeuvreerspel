@@ -85,6 +85,31 @@ function showIntroModal() {
     if (introModal) introModal.style.display = 'flex';
 }
 
+function hideIntroModal() {
+    const introModal = document.getElementById('introModal');
+    if (introModal) introModal.style.display = 'none';
+}
+
+function bindIntroModalDismiss() {
+    const introModal = document.getElementById('introModal');
+    const closeBtn = document.getElementById('introModalCloseBtn');
+    if (!introModal) return;
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            hideIntroModal();
+        });
+    }
+
+    introModal.addEventListener('click', (e) => {
+        if (e.target === introModal) {
+            hideIntroModal();
+        }
+    });
+}
+
 const abortGameSession = () => {
     const wasGameMode = gameState.gameMode === 'game';
 
@@ -196,4 +221,6 @@ function loop() {
 // Start loop
 syncControlHint();
 bindPlayHudMenuButton();
+bindIntroModalDismiss();
+showIntroModal();
 requestAnimationFrame(loop);
