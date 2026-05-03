@@ -1,12 +1,26 @@
 # Project Roadmap & Sprint Planning
 
-> **Laatst bijgewerkt:** 2 Mei 2026  
+> **Laatst bijgewerkt:** 3 Mei 2026  
 > **Fase:** Beta/MVP+ (core game + cloud editors + admin basis staan)  
-> **Globale voortgang:** ongeveer 87%
+> **Globale voortgang:** ongeveer 89%
 
 ---
 
-## Status Snapshot (26 April 2026)
+## Status Snapshot (3 Mei 2026)
+
+### Voltooid vandaag (3 Mei 2026)
+- [x] Scenario-save bug opgelost: bewerken slaat nu op scenario-ID op (niet meer op naam-match), waardoor wind/settings betrouwbaar op het juiste scenario landen.
+- [x] Intro modal weer standaard zichtbaar bij opstart.
+- [x] Intro modal sluitbaar gemaakt via `X` en klik op de backdrop.
+- [x] Intro modal mobiel scrollbaar gemaakt, zodat de sluitknop altijd bereikbaar is.
+- [x] Start-message modal mobiel scrollbaar gemaakt; lange tekst blijft leesbaar op kleine schermen.
+- [x] Topnavigatieknoppen op gelijke hoogte gezet (`Spel`, `Oefenen`, `Admin`, etc.).
+- [x] Help/controls modal herschreven voor gewone speler: mobiel eerst, daarna desktop, doel/punten, lijnen en vaartips.
+
+### Nog open na deze sessie (direct vervolg)
+- [ ] Tutorial-teksten bijwerken van "roerslider" naar "stuurwiel" (consistente terminologie).
+- [ ] Mobiele QA ronde op echte devices: volledige flow `intro -> spelstart -> message/help modal -> controls -> save`.
+- [ ] Backend autorisatie verder aanscherpen volgens rollenmodel (server-side afdwinging).
 
 ### Klaar en werkend
 - [x] Core gameplay loop met scenario's en game-reeksen.
@@ -183,6 +197,14 @@
 - [x] **Draggable Editors**: De panelen van de Haven, Scenario en Game Builder editors zijn nu zwevend en versleepbaar gemaakt via een globale `makeDraggable` helper.
 - [x] **Gastvriendelijke Haveneditor**: niet-ingelogde gebruikers mogen de haveneditor openen; opslaan leidt naar login/registratie en rondt daarna de save af.
 - [x] **Anchor-Based Resizing**: De resize-hendels in de editor behouden nu feilloos hun verankerde X/Y positie aan de tegenovergestelde zijde.
+
+### Voltooid op 3 Mei 2026 (stabiliteit + mobile polish)
+- [x] **Scenario save fix**: bestaande scenario's worden nu op ID geupdate i.p.v. op naam-match (voorkomt overschrijven van verkeerd scenario, incl. windsettings).
+- [x] **Editor navigatie cleanup**: hamburgermenu in editors vervangen door standaard sluitknoppen (`X`).
+- [x] **Modal UX mobiel**: intro- en game message-modals zijn scrollbaar gemaakt op kleine schermen.
+- [x] **Onboarding update**: intro modal toont weer bij opstart en kan dicht via `X` of klik buiten de modal.
+- [x] **Controls help herschreven**: spelergerichte uitleg (mobiel eerst), met focus op stuurwiel/gashendel, doelen en lijnen.
+- [x] **Topbar consistentie**: modeknoppen op gelijke hoogte gezet voor rustiger visueel beeld.
 
 ### 🛠️ Nieuwe Use Cases (Gepland voor volgende sessies)
 
