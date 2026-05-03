@@ -229,6 +229,12 @@ body.playing-session #playHud {
     border-color: rgba(96, 165, 250, 0.35);
 }
 
+.editor-close-btn {
+    background: rgba(239, 68, 68, 0.92);
+    border-color: rgba(248, 113, 113, 0.75);
+    color: #fff;
+}
+
 /* === COMPASS (top-center) === */
 .hud-top-center {
     position: absolute;

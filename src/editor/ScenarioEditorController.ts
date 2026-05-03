@@ -29,6 +29,7 @@ let _seMouseMove: ((e: MouseEvent) => void) | null = null;
 let _seMouseUp: ((e: MouseEvent) => void) | null = null;
 let _seKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
+let _onExit: (() => void) | null = null;
 let _onSave: ((scenario: any) => Promise<void>) | null = null;
 
 // ─── Public API ─────────────────────────────────────────────────────────────
@@ -37,6 +38,7 @@ export function initScenarioEditor(callbacks: {
     onExit: () => void;
     onSave?: (scenario: any) => Promise<void>;
 }) {
+    _onExit = callbacks.onExit;
     if (callbacks.onSave) _onSave = callbacks.onSave;
 }
 
@@ -424,10 +426,17 @@ export function wireScenarioEditorUI() {
         };
     }
 
-    const mainMenuBtn = g<HTMLButtonElement>('seMainMenuBtn');
-    if (mainMenuBtn) {
-        mainMenuBtn.onclick = () => {
-            (window as any).openMainMenu?.();
+    const closeBtn = g<HTMLButtonElement>('seCloseBtn');
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            const cvs = document.getElementById('simCanvas') as HTMLCanvasElement | null;
+            if (cvs) unbindCanvasEvents(cvs);
+            gameState.selectedSEObject = null;
+            gameState.selectedHarborObjectId = null;
+            updateSEPropertiesPanel();
+            const overlay = g('scenarioEditorOverlay');
+            if (overlay) overlay.style.display = 'none';
+            _onExit?.();
         };
     }
 
