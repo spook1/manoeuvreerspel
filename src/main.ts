@@ -192,6 +192,7 @@ function loop() {
 
         if (gameState.gameMode === 'game') {
             scenarioRunner.update(gameState, 16.666);
+            GameRunner.checkGameOver();
         }
     } else {
         camera.active = false;

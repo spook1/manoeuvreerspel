@@ -6,16 +6,19 @@ import { NPC_SPECS } from '../ui/DrawNPC';
 export class World {
     private static lastCollisionTime: Record<string, number> = {};
 
-    private static applyPenalty(gameState: GameState, objectId: string | number | undefined, vRelSpeed: number, isFender: boolean) {
+    private static applyPenalty(gameState: GameState, objectId: string | number | undefined, objectType: string, vRelSpeed: number, isFender: boolean) {
         if (!objectId || gameState.gameMode !== 'game') return;
         const key = objectId.toString();
+        const typeKey = `type:${objectType}`;
 
         const now = Date.now();
         if (this.lastCollisionTime[key] && now - this.lastCollisionTime[key] < 1000) {
             return;
         }
 
-        const pen = gameState.scenario?.objectPenalties?.[key] ?? {
+        const pen = gameState.scenario?.objectPenalties?.[key]
+            ?? gameState.scenario?.objectPenalties?.[typeKey]
+            ?? {
             speedThresholdSoft: 1,
             speedThresholdHard: 2,
             hullPenaltySoft: 2,
@@ -70,6 +73,7 @@ export class World {
         boat: BoatState,
         gameState: GameState,
         objectId: string | number | undefined,
+        objectType: string,
         circleX: number,
         circleY: number,
         radius: number,
@@ -98,7 +102,7 @@ export class World {
         const vRel = vContactX * nx + vContactY * ny;
 
         if (vRel < 0) {
-            this.applyPenalty(gameState, objectId, vRel, isFender);
+            this.applyPenalty(gameState, objectId, objectType, vRel, isFender);
             const rCrossN = contactWorldX * ny - contactWorldY * nx;
             const effectiveMass = 1 / (1 / mass + (rCrossN * rCrossN) / inertia);
             const impulseMag = -vRel * effectiveMass;
@@ -280,7 +284,7 @@ export class World {
                     const vRel = vContactX * nx + vContactY * ny;
 
                     if (vRel < 0) {
-                        this.applyPenalty(gameState, j.id, vRel, isFenderContact);
+                        this.applyPenalty(gameState, j.id, 'jetty', vRel, isFenderContact);
                         const rCrossN = contactWorldX * ny - contactWorldY * nx;
                         const effectiveMass = 1 / (1 / mass + (rCrossN * rCrossN) / inertia);
                         const impulseMag = -vRel * effectiveMass;
@@ -380,7 +384,7 @@ export class World {
                         const vContactY = boat.vy + boat.omega * contactWorldX;
                         const vRel = vContactX * nx + vContactY * ny;
                         if (vRel < 0) {
-                            this.applyPenalty(gameState, shore.id, vRel, isFenderContact);
+                            this.applyPenalty(gameState, shore.id, 'shore', vRel, isFenderContact);
                             const rCrossN = contactWorldX * ny - contactWorldY * nx;
                             const effectiveMass = 1 / (1 / mass + (rCrossN * rCrossN) / inertia);
                             const impulseMag = -vRel * effectiveMass;
@@ -402,13 +406,13 @@ export class World {
             if (Math.hypot(boat.x - pile.x, boat.y - pile.y) > broad) continue;
 
             for (const c of corners) {
-                this.resolveCircleContact(boat, gameState, pile.id, pile.x, pile.y, pileRadius, c.x, c.y, false, mass, inertia);
+                this.resolveCircleContact(boat, gameState, pile.id, 'pile', pile.x, pile.y, pileRadius, c.x, c.y, false, mass, inertia);
             }
 
             for (const side of [-1, 1]) {
                 for (const fx of Constants.FENDER_POSITIONS) {
                     const fy = side * this.getFenderLocalY(boat, fx);
-                    this.resolveCircleContact(boat, gameState, pile.id, pile.x, pile.y, pileRadius + Constants.FENDER_RADIUS, fx, fy, true, mass, inertia);
+                    this.resolveCircleContact(boat, gameState, pile.id, 'pile', pile.x, pile.y, pileRadius + Constants.FENDER_RADIUS, fx, fy, true, mass, inertia);
                 }
             }
         }
@@ -442,7 +446,7 @@ export class World {
                             const vContactY = boat.vy + boat.omega * contactWorldX;
                             const vRel = vContactX * nx + vContactY * ny;
                             if (vRel < 0) {
-                                this.applyPenalty(gameState, npc.id, vRel, true);
+                                this.applyPenalty(gameState, npc.id, 'npc', vRel, true);
                                 const rCrossN = contactWorldX * ny - contactWorldY * nx;
                                 const effectiveMass = 1 / (1 / mass + (rCrossN * rCrossN) / inertia);
                                 const impulseMag = -vRel * effectiveMass;
@@ -465,12 +469,12 @@ export class World {
                     const cx = npc.x + circle.lx * nCos;
                     const cy = npc.y + circle.lx * nSin;
                     for (const c of corners) {
-                        this.resolveCircleContact(boat, gameState, npc.id, cx, cy, circle.r, c.x, c.y, false, mass, inertia);
+                        this.resolveCircleContact(boat, gameState, npc.id, 'npc', cx, cy, circle.r, c.x, c.y, false, mass, inertia);
                     }
                     for (const side of [-1, 1]) {
                         for (const fx of Constants.FENDER_POSITIONS) {
                             const fy = side * this.getFenderLocalY(boat, fx);
-                            this.resolveCircleContact(boat, gameState, npc.id, cx, cy, circle.r + Constants.FENDER_RADIUS, fx, fy, true, mass, inertia);
+                            this.resolveCircleContact(boat, gameState, npc.id, 'npc', cx, cy, circle.r + Constants.FENDER_RADIUS, fx, fy, true, mass, inertia);
                         }
                     }
                 }

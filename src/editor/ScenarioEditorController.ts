@@ -107,17 +107,31 @@ export function wireScenarioEditorUI() {
 
     const getPenaltyObjectOptions = () => {
         const options: Array<{ id: string; label: string }> = [];
-        const add = (id: unknown, label: string) => {
-            if (id === undefined || id === null || id === '') return;
-            options.push({ id: String(id), label });
+        const add = (id: string, label: string, hasObjects: boolean) => {
+            if (!hasObjects) return;
+            options.push({ id, label });
         };
 
-        (gameState.harbor.jetties || []).forEach((j: any, i: number) => add(j.id, `Steiger ${i + 1} (${j.id})`));
-        (gameState.harbor.shores || []).forEach((s: any, i: number) => add(s.id, `Oever ${i + 1} (${s.id})`));
-        (gameState.harbor.npcs || []).forEach((n: any, i: number) => add(n.id, `Boot ${i + 1} (${n.id})`));
-        (gameState.harbor.piles || []).forEach((p: any, i: number) => add(p.id, `Paal ${i + 1} (${p.id})`));
+        add('type:jetty', 'Alle steigers', (gameState.harbor.jetties || []).length > 0);
+        add('type:pile', 'Alle palen', (gameState.harbor.piles || []).length > 0);
+        add('type:shore', 'Alle oevers', (gameState.harbor.shores || []).length > 0);
+        add('type:npc', 'Alle NPC boten', (gameState.harbor.npcs || []).length > 0);
 
         return options;
+    };
+
+    const getPenaltyKeyLabel = (key: string) => {
+        const typeLabels: Record<string, string> = {
+            'type:jetty': 'Alle steigers',
+            'type:pile': 'Alle palen',
+            'type:shore': 'Alle oevers',
+            'type:npc': 'Alle NPC boten'
+        };
+        if (typeLabels[key]) return typeLabels[key];
+
+        const prefixMap: Record<string, string> = { jetty: 'Specifieke steiger', shore: 'Specifieke oever', npc: 'Specifieke boot', pile: 'Specifieke paal', cleat: 'Specifieke kikker' };
+        const prefix = key.split('_')[0];
+        return `${prefixMap[prefix] || 'Specifiek object'} (${key})`;
     };
 
     const getOrMakePenaltyForSelectedObject = () => {
@@ -200,8 +214,10 @@ export function wireScenarioEditorUI() {
                 penaltyObjectSelect.dataset.optionsKey = currentOptions;
             }
 
-            if (gameState.selectedHarborObjectId && penaltyObjects.some(o => o.id === gameState.selectedHarborObjectId)) {
+            if (gameState.selectedHarborObjectId?.startsWith('type:') && penaltyObjects.some(o => o.id === gameState.selectedHarborObjectId)) {
                 penaltyObjectSelect.value = gameState.selectedHarborObjectId;
+            } else if (gameState.selectedHarborObjectId) {
+                penaltyObjectSelect.value = '';
             } else {
                 penaltyObjectSelect.value = '';
                 gameState.selectedHarborObjectId = null;
@@ -211,9 +227,7 @@ export function wireScenarioEditorUI() {
         if (gameState.selectedHarborObjectId) {
             if (dObjPen) dObjPen.style.display = 'flex';
             if (dObjPenSub) {
-                const typeMap: Record<string, string> = { jetty: 'Steiger', shore: 'Oever', npc: 'Boot', pile: 'Paal', cleat: 'Kikker' };
-                const t = gameState.selectedHarborObjectId.split('_')[0];
-                dObjPenSub.textContent = `Instellingen voor: ${typeMap[t] || 'Object'} (${gameState.selectedHarborObjectId})`;
+                dObjPenSub.textContent = `Instellingen voor: ${getPenaltyKeyLabel(gameState.selectedHarborObjectId)}`;
             }
 
             loadPenaltyInputsForSelectedObject();
@@ -243,11 +257,14 @@ export function wireScenarioEditorUI() {
             const oLines = g<HTMLInputElement>('seObjLines');
             const oMooring = g<HTMLInputElement>('seObjMooringTime');
 
-            if (oOrder) oOrder.value = (obj.order ?? 1).toString();
-            if (oTime) oTime.value = (obj.timeLimit ?? 120).toString();
             if (isSpot) {
+                if (oOrder) oOrder.value = (obj.order ?? 1).toString();
+                if (oTime) oTime.value = (obj.timeLimit ?? 120).toString();
                 if (oLines) oLines.value = (obj.linesRequired ?? 3).toString();
                 if (oMooring) oMooring.value = (obj.mooringTimeRequired ?? 30).toString();
+            } else {
+                if (oOrder) oOrder.value = (obj.order ?? obj.sequenceIndex ?? 1).toString();
+                if (oTime) oTime.value = (obj.timeLimit ?? obj.timeout ?? gameState.scenario?.coinSettings?.timeLimit ?? 30).toString();
             }
         } else {
             if (dObjSet) dObjSet.style.display = 'none';
@@ -450,16 +467,35 @@ export function wireScenarioEditorUI() {
             const width = Math.max(Math.abs(pos.x - dragStartX), 60);
             const height = Math.max(Math.abs(pos.y - dragStartY), 60);
             const valInput = g<HTMLInputElement>('seCoinValue');
+            const orderInput = g<HTMLInputElement>('seObjOrder');
+            const timeInput = g<HTMLInputElement>('seObjTimeLimit');
             const pointValue = valInput ? parseInt(valInput.value, 10) : 10;
-            const newSpot = { x, y, width, height, points: pointValue, angle: 0 };
+            const newSpot = {
+                x,
+                y,
+                width,
+                height,
+                points: pointValue,
+                angle: 0,
+                order: orderInput ? parseInt(orderInput.value, 10) || 1 : 1,
+                timeLimit: timeInput ? parseInt(timeInput.value, 10) || 120 : 120
+            };
             sc.mooringSpots.push(newSpot);
             gameState.selectedHarborObjectId = null;
             gameState.selectedSEObject = newSpot;
             _switchToSelectTool();
         } else if (activeSETool === 'coin') {
             const valInput = g<HTMLInputElement>('seCoinValue');
+            const orderInput = g<HTMLInputElement>('seObjOrder');
+            const timeInput = g<HTMLInputElement>('seObjTimeLimit');
             const pointValue = valInput ? parseInt(valInput.value, 10) : 10;
-            const newCoin = { x: pos.x, y: pos.y, value: pointValue };
+            const newCoin = {
+                x: pos.x,
+                y: pos.y,
+                value: pointValue,
+                order: orderInput ? parseInt(orderInput.value, 10) || 1 : 1,
+                timeLimit: timeInput ? parseInt(timeInput.value, 10) || sc.coinSettings?.timeLimit || 30 : sc.coinSettings?.timeLimit || 30
+            };
             sc.coins.push(newCoin);
             gameState.selectedHarborObjectId = null;
             gameState.selectedSEObject = newCoin;

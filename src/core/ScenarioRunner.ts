@@ -136,7 +136,7 @@ export class ScenarioRunner {
 
         for (const c of this.coins) {
             if (!this.isCoinActive(c) || c.completed) continue;
-            let limitSec = c.data.timeLimit ?? DEFAULT_COIN_TIMELIMIT;
+            let limitSec = c.data.timeLimit ?? c.data.timeout ?? DEFAULT_COIN_TIMELIMIT;
             if (limitSec === 0) limitSec = Infinity; // 0 = no time limit
             const limitMs = limitSec * 1000;
 
@@ -226,7 +226,7 @@ export class ScenarioRunner {
 
     getCoinTimeRemaining(c: RuntimeCoin): number {
         if (!c.activatedAt) return 1;
-        const limitSec = c.data.timeLimit ?? DEFAULT_COIN_TIMELIMIT;
+        const limitSec = c.data.timeLimit ?? c.data.timeout ?? DEFAULT_COIN_TIMELIMIT;
         if (limitSec === 0) return 1; // infinite
         const limitMs = limitSec * 1000;
         return Math.max(0, 1 - (Date.now() - c.activatedAt) / limitMs);

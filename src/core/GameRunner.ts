@@ -2,12 +2,14 @@ import { ApiClient } from './ApiClient';
 import { gameState } from './GameState';
 import { GameManager } from './GameManager';
 import { scenarioRunner } from './ScenarioRunner';
+import { camera } from './Camera';
 
 export class GameRunner {
     static activeGame: any = null;
     static currentIndex: number = 0;
     static gameManager: GameManager | null = null;
     static isPlaying: boolean = false;
+    private static gameOverShown: boolean = false;
 
     static async start(gameId: number | string, manager: GameManager) {
         this.gameManager = manager;
@@ -23,6 +25,7 @@ export class GameRunner {
 
             gameState.score = this.activeGame.start_points !== undefined ? this.activeGame.start_points : 100;
             this.isPlaying = true;
+            this.gameOverShown = false;
             this.updateUI();
             this.playCurrentScenario();
         } catch(e) {
@@ -71,14 +74,16 @@ export class GameRunner {
         const scDesc = this.getScenarioInstruction(sc);
         desc += `Opdracht (${sc.name}):\n${scDesc}`;
 
+        scenarioRunner.reset();
+        this.gameManager.startScenario(sc, true, { deferRunner: true, overview: true });
         this.updateUI();
 
         this.showTransitionScreen(title, desc, () => {
-            this.gameManager!.startScenario(sc, true); // true = maintainScore
-            
             // Override callbacks
             scenarioRunner.onComplete = () => this.onScenarioComplete();
             scenarioRunner.onFail = () => this.onScenarioFail();
+            camera.beginFollow();
+            scenarioRunner.start(gameState);
         });
     }
 
@@ -133,10 +138,8 @@ export class GameRunner {
         const penalty = 10;
         gameState.score -= penalty;
 
-        if (gameState.score <= 0) {
-            this.showTransitionScreen("💥 Game Over", "Je punten zijn op! Game Over.", () => {
-                this.stop();
-            });
+        if (gameState.score < 0) {
+            this.showGameOver();
         } else {
             const status = document.getElementById('status');
             const box = document.getElementById('status-message-box');
@@ -156,6 +159,22 @@ export class GameRunner {
         }
     }
 
+    static checkGameOver() {
+        if (!this.isPlaying || this.gameOverShown || gameState.score >= 0) return;
+        this.showGameOver();
+    }
+
+    private static showGameOver() {
+        if (this.gameOverShown) return;
+        this.gameOverShown = true;
+        this.isPlaying = false;
+        scenarioRunner.reset();
+        this.updateUI();
+        this.showTransitionScreen("💥 Game Over", "Je score is negatief. Game Over.", () => {
+            this.stop();
+        });
+    }
+
     static endGame() {
         const target = this.activeGame.target_points || 0;
         const msg = gameState.score >= target 
@@ -169,6 +188,7 @@ export class GameRunner {
 
     static stop() {
         this.isPlaying = false;
+        this.gameOverShown = false;
         this.activeGame = null;
         this.updateUI();
         if (this.gameManager) {

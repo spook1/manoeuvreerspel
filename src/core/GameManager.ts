@@ -19,6 +19,7 @@ import {
 import { GameBuilderController } from '../editor/GameBuilderController';
 import { GameRunner } from './GameRunner';
 import { hasCreatorAccess } from './roles';
+import { camera } from './Camera';
 
 export class GameManager {
     private customScenarios: ScenarioData[] = [];
@@ -456,7 +457,7 @@ export class GameManager {
         this.applyBodyMode('game');
     }
 
-    startScenario(scenarioIdOrObj: string | any, maintainScore: boolean = false) {
+    startScenario(scenarioIdOrObj: string | any, maintainScore: boolean = false, options: { deferRunner?: boolean; overview?: boolean } = {}) {
         let scenario: any;
         if (typeof scenarioIdOrObj === 'string') {
             scenario = getScenarioById(scenarioIdOrObj) 
@@ -488,6 +489,11 @@ export class GameManager {
 
         gameState.gameMode = 'game';
         this.applyBodyMode('game');
+        if (options.overview) {
+            camera.fitToGameState(gameState);
+        } else {
+            camera.beginFollow();
+        }
 
         scenarioRunner.onComplete = () => {
             const status = document.getElementById('status');
@@ -514,7 +520,9 @@ export class GameManager {
             }
         };
 
-        scenarioRunner.start(gameState);
+        if (!options.deferRunner) {
+            scenarioRunner.start(gameState);
+        }
 
         const modal = document.getElementById('introModal');
         if (modal) modal.style.display = 'none';

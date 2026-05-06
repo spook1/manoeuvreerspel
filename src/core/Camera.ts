@@ -2,14 +2,14 @@ import { GameState } from './GameState';
 import { Constants } from './Constants';
 
 /**
- * Camera: Manual zoom and pan, plus a 'follow' mode.
+ * Camera: overview, manual zoom/pan, plus a smart follow mode.
  */
 export class Camera {
     public x: number = 0;
     public y: number = 0;
     public zoom: number = 1.0; // 1.0 is exact native harbor view like editor
     public active: boolean = true;
-    public mode: 'follow' | 'free' = 'follow';
+    public mode: 'overview' | 'follow' | 'free' = 'follow';
 
     public zoomMin: number = 1.0; // Dynamically calculated max zoom out
     private readonly ZOOM_MAX = 3.0; // Max zoom in
@@ -17,6 +17,10 @@ export class Camera {
     private viewportH: number = 600;
 
     private followSmoothness: number = 0.1;
+    private targetX: number = 0;
+    private targetY: number = 0;
+    private targetZoom: number = 1.0;
+    private autoZoomActive: boolean = true;
     
     // Drag/Pan state
     private isDragging: boolean = false;
@@ -33,6 +37,8 @@ export class Camera {
             if (!this.active) return;
             e.preventDefault();
             const delta = e.deltaY > 0 ? 0.9 : 1.1;
+            this.mode = 'free';
+            this.autoZoomActive = false;
             this.setZoom(this.zoom * delta);
         }, { passive: false });
 
@@ -51,6 +57,7 @@ export class Camera {
             this.x -= dx;
             this.y -= dy;
             this.mode = 'free'; // Break out of follow mode
+            this.autoZoomActive = false;
             
             this.lastDragX = e.clientX;
             this.lastDragY = e.clientY;
@@ -80,6 +87,7 @@ export class Camera {
             } else {
                 this.isDragging = false; // prioritize pinch over drag
                 this.mode = 'free';
+                this.autoZoomActive = false;
                 lastPinchDist = Math.hypot(
                     canvasTouches[0].clientX - canvasTouches[1].clientX,
                     canvasTouches[0].clientY - canvasTouches[1].clientY
@@ -113,6 +121,7 @@ export class Camera {
                     this.x -= dx;
                     this.y -= dy;
                     this.mode = 'free';
+                    this.autoZoomActive = false;
                 }
 
                 this.lastDragX = canvasTouches[0].clientX;
@@ -120,6 +129,7 @@ export class Camera {
             } else {
                 this.isDragging = false;
                 this.mode = 'free';
+                this.autoZoomActive = false;
                 const dist = Math.hypot(
                     canvasTouches[0].clientX - canvasTouches[1].clientX,
                     canvasTouches[0].clientY - canvasTouches[1].clientY
@@ -172,15 +182,82 @@ export class Camera {
     /** Reset to follow boat */
     public recenter() {
         this.mode = 'follow';
-        this.zoom = 1.0; 
+        this.autoZoomActive = true;
+    }
+
+    public beginFollow() {
+        this.mode = 'follow';
+        this.autoZoomActive = true;
+    }
+
+    public fitToGameState(gameState: GameState, immediate: boolean = true) {
+        const bounds = this.calculateSceneBounds(gameState);
+        const padding = 80;
+        const bw = Math.max(1, bounds.maxX - bounds.minX + padding * 2);
+        const bh = Math.max(1, bounds.maxY - bounds.minY + padding * 2);
+        const viewportWorldW = this.viewportW / Constants.GAME_SCALE;
+        const viewportWorldH = this.viewportH / Constants.GAME_SCALE;
+        const fitZoom = Math.min(viewportWorldW / bw, viewportWorldH / bh);
+
+        this.targetX = (bounds.minX + bounds.maxX) / 2;
+        this.targetY = (bounds.minY + bounds.maxY) / 2;
+        this.targetZoom = Math.min(this.ZOOM_MAX, Math.max(this.zoomMin, fitZoom));
+        this.mode = 'overview';
+        this.autoZoomActive = false;
+
+        if (immediate) {
+            this.x = this.targetX;
+            this.y = this.targetY;
+            this.zoom = this.targetZoom;
+        }
+    }
+
+    private calculateSceneBounds(gameState: GameState) {
+        const points: Array<{ x: number; y: number }> = [];
+        const addPoint = (x: number | undefined, y: number | undefined) => {
+            if (Number.isFinite(x) && Number.isFinite(y)) points.push({ x: x!, y: y! });
+        };
+        const addRect = (x: number | undefined, y: number | undefined, w: number | undefined, h: number | undefined) => {
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+            const rw = Number.isFinite(w) ? w! : 0;
+            const rh = Number.isFinite(h) ? h! : 0;
+            addPoint(x, y);
+            addPoint(x! + rw, y! + rh);
+        };
+
+        addPoint(gameState.boat.x, gameState.boat.y);
+        addPoint(gameState.activeBoatStart?.x, gameState.activeBoatStart?.y);
+        (gameState.harbor.jetties || []).forEach(j => addRect(j.x, j.y, j.w, j.h));
+        (gameState.harbor.shores || []).forEach(s => addRect(s.x, s.y, s.w, s.h));
+        (gameState.harbor.piles || []).forEach(p => addPoint(p.x, p.y));
+        (gameState.harbor.npcs || []).forEach(n => addPoint(n.x, n.y));
+        (gameState.scenario?.mooringSpots || []).forEach(s => addRect(s.x, s.y, s.width, s.height ?? 40));
+        (gameState.scenario?.coins || []).forEach(c => addPoint(c.x, c.y));
+
+        if (points.length === 0) {
+            return { minX: 0, minY: 0, maxX: 1200, maxY: 800 };
+        }
+
+        return points.reduce((b, p) => ({
+            minX: Math.min(b.minX, p.x),
+            minY: Math.min(b.minY, p.y),
+            maxX: Math.max(b.maxX, p.x),
+            maxY: Math.max(b.maxY, p.y)
+        }), { minX: points[0].x, minY: points[0].y, maxX: points[0].x, maxY: points[0].y });
     }
 
     public update(gameState: GameState) {
         const boat = gameState.boat;
 
-        if (this.mode === 'follow') {
+        if (this.mode === 'overview') {
+            this.x += (this.targetX - this.x) * 0.12;
+            this.y += (this.targetY - this.y) * 0.12;
+            this.zoom += (this.targetZoom - this.zoom) * 0.12;
+        } else if (this.mode === 'follow') {
             const targetX = boat.x;
             const targetY = boat.y;
+            const speedKnots = Math.hypot(boat.vx, boat.vy) / Constants.PX_PER_KNOT;
+            const desiredZoom = Math.max(this.zoomMin, Math.min(1.35, 1.35 - Math.min(speedKnots, 8) * 0.055));
 
             if (this.x === 0 && this.y === 0) {
                 this.x = targetX;
@@ -188,6 +265,9 @@ export class Camera {
             } else {
                 this.x += (targetX - this.x) * this.followSmoothness;
                 this.y += (targetY - this.y) * this.followSmoothness;
+            }
+            if (this.autoZoomActive) {
+                this.zoom += (desiredZoom - this.zoom) * 0.06;
             }
         }
 
