@@ -1004,7 +1004,7 @@
             " onmouseover="this.style.background='#1d4ed8'; this.style.transform='translateY(-1px)'"
                 onmouseout="this.style.background='#2563eb'; this.style.transform='translateY(0)'">Start Spel</button>
 
-            <button onclick="lockLandscape(); startTutorial(); document.getElementById('introModal').style.display='none';" style="
+            <button onclick="lockLandscape(); startDefaultTutorial(); document.getElementById('introModal').style.display='none';" style="
                 padding:12px 32px; 
                 font-size:18px; 
                 background:#22c55e; 
@@ -1021,45 +1021,6 @@
         </div>
     </div>
 
-    <!-- Tutorial Overlay -->
-    <div id="tutorialOverlay" style="
-        display:none;
-        position:fixed;
-        bottom:20px;
-        left:50%;
-        transform:translateX(-50%);
-        z-index:2500;
-        background:rgba(15,23,42,0.95);
-        border:2px solid #22c55e;
-        border-radius:12px;
-        padding:20px 30px;
-        min-width:350px;
-        max-width:500px;
-        color:#f8fafc;
-        box-shadow:0 10px 40px rgba(0,0,0,0.5);
-    ">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span id="tutorialProgress" style="color:#22c55e; font-size:14px;">Stap 1/7</span>
-            <button onclick="endTutorial()" style="
-                background:none; border:none; color:#94a3b8; cursor:pointer; font-size:18px;
-            " title="Tutorial beëindigen">✕</button>
-        </div>
-        <h3 id="tutorialTitle" style="margin:0 0 8px 0; color:#22c55e; font-size:20px;">Welkom!</h3>
-        <p id="tutorialInstruction" style="margin:0 0 16px 0; line-height:1.5; font-size:15px;">
-            Welkom bij de bootmanoeuvreersimulatie!
-        </p>
-        <div style="display:flex; gap:10px; justify-content:flex-end;">
-            <button id="tutorialSkipBtn" onclick="nextTutorialStep()" style="
-                padding:8px 16px;
-                background:#3b82f6;
-                color:white;
-                border:none;
-                border-radius:6px;
-                cursor:pointer;
-                font-size:14px;
-            ">Volgende →</button>
-        </div>
-    </div>
     <!-- Controls Modal (Player help) -->
     <div id="controlsModal"
         style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.95); z-index:3000; align-items:center; justify-content:center; overflow-y:auto;">

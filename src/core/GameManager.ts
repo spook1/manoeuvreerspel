@@ -1,7 +1,6 @@
 import { gameState } from './GameState';
 import { input } from './Input';
 import { Constants } from './Constants';
-import { tutorial } from './Tutorial';
 import { editor } from '../editor/HarborEditor';
 import {
     DEFAULT_HARBORS, DEFAULT_SCENARIOS,
@@ -25,6 +24,7 @@ export class GameManager {
     private customScenarios: ScenarioData[] = [];
     private officialScenarios: ScenarioData[] = [];
     private customHarbors: HarborData[] = [];
+    private officialGames: any[] = [];
 
     constructor() {
         this.setupModeButtons();
@@ -121,6 +121,7 @@ export class GameManager {
     public async fetchOfficialGames() {
         try {
             const games = await ApiClient.getOfficialGames();
+            this.officialGames = games;
             const group = document.getElementById('officialGamesGroup');
             if (group) {
                 group.innerHTML = games.map((g: any) => `<option value="g_${g.id}">⭐ ${g.name}</option>`).join('');
@@ -170,15 +171,24 @@ export class GameManager {
         this.startScenario(gameState.scenario?.id ?? 's1');
     }
 
-    startTutorial() {
+    async startDefaultTutorial() {
         const modal = document.getElementById('introModal');
         if (modal) modal.style.display = 'none';
-        gameState.gameMode = 'practice';
-        gameState.scenario = null;
-        this.applyBodyMode('practice');
-        this.updateUI();
-        tutorial.start(gameState);
-        this.syncWindControlsToActiveWind();
+
+        if (this.officialGames.length === 0) {
+            await this.fetchOfficialGames();
+        }
+
+        const normalize = (value: unknown) => String(value ?? '').trim().toLowerCase();
+        const tutorialGame = this.officialGames.find((g: any) => normalize(g.name) === 'tutorial')
+            ?? this.officialGames.find((g: any) => normalize(g.name).includes('tutorial'));
+
+        if (!tutorialGame) {
+            alert("Geen standaard tutorial gevonden. Maak een officiële game met 'Tutorial' in de naam.");
+            return;
+        }
+
+        GameRunner.start(tutorialGame.id, this);
     }
 
     startHarborEdit() {
@@ -344,11 +354,6 @@ export class GameManager {
         if (!gameState.scenario.wind) gameState.scenario.wind = { direction: 0, force: 0 };
         return gameState.scenario;
     }
-
-    // ── TUTORIAL ─────────────────────────────────────────────────────────────
-
-    endTutorial() { tutorial.stop(); }
-    nextTutorialStep() { tutorial.nextStep(gameState); }
 
     // ── GAME EDITOR ──────────────────────────────────────────────────────────
 
@@ -630,11 +635,9 @@ export class GameManager {
         });
 
         (window as any).startGame = () => this.startGame();
-        (window as any).startTutorial = () => this.startTutorial();
+        (window as any).startDefaultTutorial = () => this.startDefaultTutorial();
         (window as any).startHarborEdit = () => this.startHarborEdit();
         (window as any).startScenarioEdit = (hid?: string) => this.startScenarioEdit(hid);
-        (window as any).endTutorial = () => this.endTutorial();
-        (window as any).nextTutorialStep = () => this.nextTutorialStep();
         (window as any).resetCurrentLevel = () => this.resetCurrentLevel();
         (window as any).togglePropDirection = () => this.togglePropDirection();
         (window as any).startPracticeMode = () => this.startPracticeMode();
@@ -732,9 +735,7 @@ export class GameManager {
                 const val = gameSelector.value;
                 if (!val) return;
 
-                if (val === 'tutorial') {
-                    this.startTutorial();
-                } else if (val === 'startgame') {
+                if (val === 'startgame') {
                     this.startGame();
                 } else if (val === 'create') {
                     gameSelector.value = '';

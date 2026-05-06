@@ -4,7 +4,6 @@ import { input } from './core/Input';
 import { Boat } from './sim/Boat';
 import { Render } from './ui/Render';
 import { GameManager } from './core/GameManager';
-import { tutorial } from './core/Tutorial';
 import { UserBar } from './ui/UserBar';
 import { scenarioRunner } from './core/ScenarioRunner';
 import { touchUI } from './ui/TouchUI';
@@ -65,9 +64,6 @@ makeDraggable('heHeader', 'hePanel');
 makeDraggable('seHeader', 'seRightPanel');
 makeDraggable('gbHeader', 'gbPanel');
 
-// Expose tutorial to GameManager
-(window as any)._tutorial = tutorial;
-
 (window as any).practiceMenuClosed = false;
 
 function syncControlHint() {
@@ -113,7 +109,6 @@ function bindIntroModalDismiss() {
 const abortGameSession = () => {
     const wasGameMode = gameState.gameMode === 'game';
 
-    tutorial.stop();
     scenarioRunner.reset();
 
     const messageModal = document.getElementById('messageModal');
@@ -176,8 +171,7 @@ function bindPlayHudMenuButton() {
 }
 
 function syncGameplayChrome() {
-    const isPlayingSession = tutorial.active
-        || (gameState.gameMode === 'game' && (scenarioRunner.state !== 'idle' || GameRunner.isPlaying))
+    const isPlayingSession = (gameState.gameMode === 'game' && (scenarioRunner.state !== 'idle' || GameRunner.isPlaying))
         || (gameState.gameMode === 'practice' && (window as any).practiceMenuClosed);
 
     document.body.classList.toggle('playing-session', isPlayingSession);
@@ -195,9 +189,6 @@ function loop() {
 
         // Physics
         Boat.updatePhysics(gameState);
-
-        // Tutorial update (coin collection, step progression)
-        tutorial.update(gameState);
 
         if (gameState.gameMode === 'game') {
             scenarioRunner.update(gameState, 16.666);

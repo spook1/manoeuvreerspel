@@ -1,7 +1,6 @@
 import { GameState } from '../core/GameState';
 import { Constants } from '../core/Constants';
 import { attachLocalPoint, getAttachmentWorld } from '../core/Utils';
-import { tutorial } from '../core/Tutorial';
 import { editor } from '../editor/HarborEditor';
 import { drawShores, drawNPCBoats } from './DrawHarborEnvironment';
 import { camera } from '../core/Camera';
@@ -126,7 +125,6 @@ export class Render {
         this.drawBoat(gameState);
         this.drawLines(gameState);
         this.drawBrokenLines(gameState);
-        tutorial.draw(ctx);
         this.drawCoins(gameState);
         editor.draw(ctx);
         this.drawSEObjectHighlight(gameState);
