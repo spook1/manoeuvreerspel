@@ -61,6 +61,8 @@ export class GameBuilderController {
         // Bind Save
         const bSave = document.getElementById('gbSaveBtn');
         if (bSave) bSave.onclick = () => this.saveGame();
+        const bSaveCopy = document.getElementById('gbSaveCopyBtn');
+        if (bSaveCopy) bSaveCopy.onclick = () => this.saveGame(true);
 
         // Bind Exit
         const bExit = document.getElementById('gbExitBtn');
@@ -255,7 +257,7 @@ export class GameBuilderController {
         this.renderSelectedScenarios();
     }
 
-    static async saveGame() {
+    static async saveGame(saveAsCopy: boolean = false) {
         const nameInput = document.getElementById('gbGameNameInput') as HTMLInputElement;
         const descInput = document.getElementById('gbGameDescInput') as HTMLTextAreaElement;
         const startPointsInput = document.getElementById('gbStartPointsInput') as HTMLInputElement | null;
@@ -266,18 +268,25 @@ export class GameBuilderController {
             return;
         }
 
-        const name = nameInput.value.trim();
+        let name = nameInput.value.trim();
+        if (saveAsCopy) {
+            const copyName = window.prompt('Naam voor de gamekopie:', `${name} kopie`);
+            if (copyName === null) return;
+            name = copyName.trim() || `${name} kopie`;
+            nameInput.value = name;
+        }
 
-        let targetDbId: number | null = activeGame.id !== 'new' ? Number(activeGame.id) : null;
+        let targetDbId: number | null = !saveAsCopy && activeGame.id !== 'new' ? Number(activeGame.id) : null;
+        if (!Number.isFinite(targetDbId)) targetDbId = null;
 
-        // Check voor unieke naam / overschrijven
+        // Alleen nieuwe games of expliciete kopieen controleren op naam. Bestaande games worden op ID bijgewerkt.
         try {
             if (ApiClient.isLoggedIn) {
                 const myGames = await ApiClient.getMyGames();
                 // Vind game met exact deze naam
                 const existingGame = myGames.find((g: any) => g.name.toLowerCase() === name.toLowerCase());
 
-                if (existingGame) {
+                if (!targetDbId && existingGame && !saveAsCopy) {
                     const confirmOverwrite = confirm(`Je hebt al een game met de naam "${existingGame.name}".\nWeet je zeker dat je deze wilt overschrijven met de huidige reeks?`);
                     if (!confirmOverwrite) {
                         return; // Cancelled
@@ -286,7 +295,7 @@ export class GameBuilderController {
                         targetDbId = Number(existingGame.id);
                         activeGame.id = String(existingGame.id);
                     }
-                } else {
+                } else if (!targetDbId && !saveAsCopy) {
                     targetDbId = null; // Nieuwe game (heeft deze unieke naam nog niet)
                 }
             }
@@ -336,7 +345,7 @@ export class GameBuilderController {
             target_points: targetPoints
         };
 
-        const btn = document.getElementById('gbSaveBtn');
+        const btn = document.getElementById(saveAsCopy ? 'gbSaveCopyBtn' : 'gbSaveBtn');
         if (btn) btn.textContent = '⏳ ...';
 
         try {
@@ -347,12 +356,12 @@ export class GameBuilderController {
             }
             if (btn) btn.textContent = '✅ Opgeslagen';
             setTimeout(() => {
-                if (btn) btn.textContent = '💾 Game Opslaan';
+                if (btn) btn.textContent = saveAsCopy ? 'Kopie opslaan' : '💾 Game Opslaan';
                 this.hide();
             }, 1000);
         } catch (e: any) {
             alert('Mislukt: ' + e.message);
-            if (btn) btn.textContent = '💾 Game Opslaan';
+            if (btn) btn.textContent = saveAsCopy ? 'Kopie opslaan' : '💾 Game Opslaan';
         }
     }
 

@@ -30,13 +30,13 @@ let _seMouseUp: ((e: MouseEvent) => void) | null = null;
 let _seKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
 let _onExit: (() => void) | null = null;
-let _onSave: ((scenario: any) => Promise<void>) | null = null;
+let _onSave: ((scenario: any, options?: { saveAsCopy?: boolean }) => Promise<void>) | null = null;
 
 // ─── Public API ─────────────────────────────────────────────────────────────
 
 export function initScenarioEditor(callbacks: {
     onExit: () => void;
-    onSave?: (scenario: any) => Promise<void>;
+    onSave?: (scenario: any, options?: { saveAsCopy?: boolean }) => Promise<void>;
 }) {
     _onExit = callbacks.onExit;
     if (callbacks.onSave) _onSave = callbacks.onSave;
@@ -635,8 +635,9 @@ export function wireScenarioEditorUI() {
 
     // ── OPSLAAN (CLOUD) ─────────────────────────────────────────────────────
     const saveBtn = g<HTMLButtonElement>('seSaveBtn');
+    const saveCopyBtn = g<HTMLButtonElement>('seSaveCopyBtn');
 
-    const doSave = async (btn: HTMLButtonElement, defaultLabel: string) => {
+    const doSave = async (btn: HTMLButtonElement, defaultLabel: string, saveAsCopy: boolean = false) => {
         const scenario = getOrMakeScenario();
         const nameInput = g<HTMLInputElement>('scenarioNameInput');
         const descInput = g<HTMLTextAreaElement>('scenarioDescInput');
@@ -644,6 +645,12 @@ export function wireScenarioEditorUI() {
         const mobileInput = g<HTMLTextAreaElement>('scenarioDescMobileInput');
 
         if (nameInput?.value) scenario.name = nameInput.value;
+        if (saveAsCopy) {
+            const copyName = window.prompt('Naam voor de scenariokopie:', `${scenario.name || 'Naamloos scenario'} kopie`);
+            if (copyName === null) return;
+            scenario.name = copyName.trim() || `${scenario.name || 'Naamloos scenario'} kopie`;
+            if (nameInput) nameInput.value = scenario.name;
+        }
         if (descInput) scenario.description = descInput.value;
         if (!scenario.instructions) scenario.instructions = {};
         if (desktopInput) scenario.instructions.desktop = desktopInput.value;
@@ -653,7 +660,7 @@ export function wireScenarioEditorUI() {
         btn.disabled = true;
 
         try {
-            if (_onSave) await _onSave(scenario);
+            if (_onSave) await _onSave(scenario, { saveAsCopy });
             btn.textContent = '✅ Opgeslagen';
             updateAdminUI();
         } catch (e) {
@@ -669,6 +676,7 @@ export function wireScenarioEditorUI() {
     };
 
     if (saveBtn) saveBtn.onclick = () => doSave(saveBtn, '💾 Opslaan');
+    if (saveCopyBtn) saveCopyBtn.onclick = () => doSave(saveCopyBtn, 'Kopie opslaan', true);
 
     // ── ADMIN TOGGLE ────────────────────────────────────────────────────────
     function updateAdminUI() {

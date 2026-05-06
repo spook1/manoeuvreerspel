@@ -120,6 +120,8 @@ export class HarborEditor {
         // Cloud Save
         const saveCloudBtn = document.getElementById('cloudSaveBtn');
         if (saveCloudBtn) saveCloudBtn.addEventListener('click', () => this.promptCloudSave());
+        const saveCopyCloudBtn = document.getElementById('cloudCopySaveBtn');
+        if (saveCopyCloudBtn) saveCopyCloudBtn.addEventListener('click', () => this.promptCloudSave(true));
 
 
 
@@ -1208,7 +1210,7 @@ export class HarborEditor {
         };
     }
 
-    private async saveHarborDataToCloud(name: string, harborData: ReturnType<HarborEditor['buildHarborData']>, saveBtn?: HTMLButtonElement | null) {
+    private async saveHarborDataToCloud(name: string, harborData: ReturnType<HarborEditor['buildHarborData']>, saveBtn?: HTMLButtonElement | null, saveAsCopy: boolean = false) {
         const myHarbors = await ApiClient.getMyHarbors();
         const targetName = name.toLowerCase();
         const existing = myHarbors.find((h: any) => {
@@ -1216,7 +1218,14 @@ export class HarborEditor {
             return rawName !== '' && rawName === targetName;
         });
 
-        if (existing) {
+        if (saveAsCopy) {
+            harborData.id = `custom_${Date.now()}`;
+            const res = await ApiClient.saveHarbor(harborData, false);
+            gameState.harbor.id = res.json_data?.id || `custom_${res.id}`;
+            (gameState.harbor as any).db_id = res.id;
+            (gameState.harbor as any).is_official = false;
+            gameState.harbor.name = name;
+        } else if (existing) {
             if (!confirm(`Je hebt al een haven met de naam '${name}'. Wil je deze overschrijven?`)) {
                 if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Opslaan'; }
                 return false;
@@ -1265,7 +1274,7 @@ export class HarborEditor {
             }
 
             Object.assign(gameState.harbor, pending.harborData);
-            const saved = await this.saveHarborDataToCloud(pending.name, pending.harborData);
+            const saved = await this.saveHarborDataToCloud(pending.name, pending.harborData, undefined, !!pending.saveAsCopy);
             if (saved) {
                 sessionStorage.removeItem(HarborEditor.pendingCloudSaveKey);
                 this.showEditorStatus('Haven opgeslagen na inloggen.', 'ok');
@@ -1278,9 +1287,10 @@ export class HarborEditor {
         }
     }
 
-    async promptCloudSave() {
+    async promptCloudSave(saveAsCopy: boolean = false) {
         const currentName = gameState.harbor.name || 'Nieuwe Haven';
-        const rawInput = window.prompt("Kies een naam voor deze opslag:", currentName);
+        const defaultName = saveAsCopy ? `${currentName} kopie` : currentName;
+        const rawInput = window.prompt("Kies een naam voor deze opslag:", defaultName);
         if (rawInput === null) return;
 
         const name = rawInput.trim() || 'Naamloze Haven';
@@ -1290,6 +1300,7 @@ export class HarborEditor {
             sessionStorage.setItem(HarborEditor.pendingCloudSaveKey, JSON.stringify({
                 name,
                 harborData: pendingHarborData,
+                saveAsCopy,
                 createdAt: Date.now()
             }));
 
@@ -1301,19 +1312,21 @@ export class HarborEditor {
             return;
         }
 
-        const saveBtn = document.getElementById('cloudSaveBtn') as HTMLButtonElement | null;
+        const saveBtn = document.getElementById(saveAsCopy ? 'cloudCopySaveBtn' : 'cloudSaveBtn') as HTMLButtonElement | null;
         if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ ...'; }
 
         try {
             const myHarbors = await ApiClient.getMyHarbors();
             const targetName = name.toLowerCase();
-            const existing = myHarbors.find((h: any) => {
+            const existingByName = myHarbors.find((h: any) => {
                 const rawName = (h?.name ?? h?.json_data?.name ?? '').toString().trim().toLowerCase();
                 return rawName !== '' && rawName === targetName;
             });
+            const currentDbId = Number((gameState.harbor as any).db_id);
+            const hasCurrentDbId = Number.isFinite(currentDbId) && currentDbId > 0;
 
             const harborData = {
-                id: gameState.harbor.id || `custom_${Date.now()}`,
+                id: saveAsCopy ? `custom_${Date.now()}` : (gameState.harbor.id || `custom_${Date.now()}`),
                 name: name,
                 version: "1.0",
                 boatStart: gameState.harbor.boatStart || { x: 200, y: 500, heading: 0 },
@@ -1323,17 +1336,24 @@ export class HarborEditor {
                 shores: gameState.harbor.shores
             };
 
-            if (existing) {
+            if (!saveAsCopy && hasCurrentDbId) {
+                const currentRecord = myHarbors.find((h: any) => Number(h.id) === currentDbId);
+                await ApiClient.updateHarbor(currentDbId, harborData, !!currentRecord?.is_official);
+                gameState.harbor.id = harborData.id;
+                (gameState.harbor as any).db_id = currentDbId;
+                (gameState.harbor as any).is_official = !!currentRecord?.is_official;
+                gameState.harbor.name = name;
+            } else if (!saveAsCopy && existingByName) {
                 if (!confirm(`Je hebt al een haven met de naam '${name}'. Wil je deze overschrijven?`)) {
                     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Opslaan'; }
                     return;
                 }
                 // Overschrijven (PUT)
-                harborData.id = existing.json_data?.id || harborData.id;
-                await ApiClient.updateHarbor(existing.id, harborData, !!existing.is_official);
+                harborData.id = existingByName.json_data?.id || harborData.id;
+                await ApiClient.updateHarbor(existingByName.id, harborData, !!existingByName.is_official);
                 gameState.harbor.id = harborData.id;
-                (gameState.harbor as any).db_id = existing.id;
-                (gameState.harbor as any).is_official = existing.is_official;
+                (gameState.harbor as any).db_id = existingByName.id;
+                (gameState.harbor as any).is_official = existingByName.is_official;
                 gameState.harbor.name = name;
             } else {
                 // Nieuw opslaan (POST)
@@ -1365,7 +1385,9 @@ export class HarborEditor {
         } finally {
             setTimeout(() => {
                 const saveBtn = document.getElementById('cloudSaveBtn') as HTMLButtonElement | null;
+                const copyBtn = document.getElementById('cloudCopySaveBtn') as HTMLButtonElement | null;
                 if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Opslaan'; }
+                if (copyBtn) { copyBtn.disabled = false; copyBtn.textContent = 'Kopie opslaan'; }
             }, 2000);
         }
     }

@@ -654,7 +654,7 @@ export class GameManager {
         // Wire the scenario editor controller exit callback
         initScenarioEditor({
             onExit: () => this.startPracticeMode(),
-            onSave: async (scenario) => this.saveScenario(scenario)
+            onSave: async (scenario, options) => this.saveScenario(scenario, options?.saveAsCopy)
         });
 
         (window as any).startGame = () => this.startGame();
@@ -1029,7 +1029,7 @@ export class GameManager {
         }
     }
 
-    async saveScenario(scenario: ScenarioData) {
+    async saveScenario(scenario: ScenarioData, saveAsCopy: boolean = false) {
         if (!ApiClient.isLoggedIn) {
             alert("Je moet ingelogd zijn om scenario's te kunnen opslaan.");
             return;
@@ -1078,7 +1078,7 @@ export class GameManager {
 
             let returnedId = scenario.id;
 
-            if (hasPersistedScenarioId) {
+            if (hasPersistedScenarioId && !saveAsCopy) {
                 // Bij bewerken altijd op ID updaten; nooit op naam matchen.
                 const currentRecord = myScenarios.find((s: any) => Number(s.id) === parsedScenarioId);
                 const updatePayload = {
@@ -1094,7 +1094,7 @@ export class GameManager {
                     return currentName !== '' && currentName === targetName;
                 });
 
-                if (sameName) {
+                if (sameName && !saveAsCopy) {
                     if (!confirm(`Je hebt al een scenario met de naam '${normalizedScenarioName}'. Wil je deze overschrijven?`)) {
                         throw new Error("Geannuleerd door gebruiker");
                     }
