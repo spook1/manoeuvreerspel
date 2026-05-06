@@ -27,6 +27,10 @@ We hebben nu de basis (Auth + Cloud Save + Admin Rollen) voltooid. De volgende s
     *   Admins kunnen een haven als `is_official` markeren (met gouden ster ⭐).
     *   Deze verschijnen bovenaan of apart ("Officiële Oefeningen").
     *   **UI:** Admin knop in de Load lijst.
+    *   **Onboarding-afspraak:** de intro modal gebruikt officiële games uit de database:
+        * `Demospel` voor de knop `Start Spel`.
+        * `Tutorial` voor de knop `Tutorial`.
+        * Deze titels moeten exact als officiële games gepubliceerd blijven; de client bevat geen hardcoded tutorial/startgame meer.
 
 3.  **Pro Features:**
     *   Beperk gratis gebruikers tot 3 eigen havens.

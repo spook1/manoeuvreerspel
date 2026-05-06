@@ -171,7 +171,7 @@ export class GameManager {
         this.startScenario(gameState.scenario?.id ?? 's1');
     }
 
-    async startDefaultTutorial() {
+    private async startOfficialGameByTitle(title: string, missingMessage: string) {
         const modal = document.getElementById('introModal');
         if (modal) modal.style.display = 'none';
 
@@ -180,15 +180,30 @@ export class GameManager {
         }
 
         const normalize = (value: unknown) => String(value ?? '').trim().toLowerCase();
-        const tutorialGame = this.officialGames.find((g: any) => normalize(g.name) === 'tutorial')
-            ?? this.officialGames.find((g: any) => normalize(g.name).includes('tutorial'));
+        const normalizedTitle = normalize(title);
+        const game = this.officialGames.find((g: any) => normalize(g.name) === normalizedTitle)
+            ?? this.officialGames.find((g: any) => normalize(g.name).includes(normalizedTitle));
 
-        if (!tutorialGame) {
-            alert("Geen standaard tutorial gevonden. Maak een officiële game met 'Tutorial' in de naam.");
+        if (!game) {
+            alert(missingMessage);
             return;
         }
 
-        GameRunner.start(tutorialGame.id, this);
+        GameRunner.start(game.id, this);
+    }
+
+    async startDefaultDemoGame() {
+        await this.startOfficialGameByTitle(
+            'Demospel',
+            "Geen standaard demospel gevonden. Maak een officiële game met de titel 'Demospel'."
+        );
+    }
+
+    async startDefaultTutorial() {
+        await this.startOfficialGameByTitle(
+            'Tutorial',
+            "Geen standaard tutorial gevonden. Maak een officiële game met de titel 'Tutorial'."
+        );
     }
 
     startHarborEdit() {
@@ -635,6 +650,7 @@ export class GameManager {
         });
 
         (window as any).startGame = () => this.startGame();
+        (window as any).startDefaultDemoGame = () => this.startDefaultDemoGame();
         (window as any).startDefaultTutorial = () => this.startDefaultTutorial();
         (window as any).startHarborEdit = () => this.startHarborEdit();
         (window as any).startScenarioEdit = (hid?: string) => this.startScenarioEdit(hid);

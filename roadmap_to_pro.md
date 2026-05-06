@@ -6,8 +6,8 @@ Dit document beschrijft de stappen die nodig zijn om de huidige lokale TypeScrip
 - **Visuals:** Nieuwe kade, steigers, palen en realistische golfanimatie.
 - **Physics:** Kracht-gebaseerd lijnen breken (gekalibreerd op motorvermogen), schroefeffect, windinvloed.
 - **UI:** Werkend instellingenmenu, dashboard met windroos, snelheid in knopen.
-- **Tutorial:** Interactieve lesmodule met munten en stap-voor-stap instructies.
-- **Codebase:** Opgeruimde TypeScript architectuur (GameManager, Render, Physics, Tutorial gescheiden).
+- **Tutorial/startspel:** Intro modal start officiële database-games (`Tutorial` en `Demospel`) in plaats van hardcoded client-content.
+- **Codebase:** Opgeruimde TypeScript architectuur (GameManager, Render, Physics en database-gedreven game/scenario-flow gescheiden).
 
 ---
 

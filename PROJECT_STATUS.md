@@ -1,14 +1,20 @@
 # Project Roadmap & Sprint Planning
 
-> **Laatst bijgewerkt:** 3 Mei 2026  
+> **Laatst bijgewerkt:** 6 Mei 2026
 > **Fase:** Beta/MVP+ (core game + cloud editors + admin basis staan)  
-> **Globale voortgang:** ongeveer 89%
+> **Globale voortgang:** ongeveer 90%
 
 ---
 
-## Status Snapshot (3 Mei 2026)
+## Status Snapshot (6 Mei 2026)
 
-### Voltooid vandaag (3 Mei 2026)
+### Voltooid vandaag (6 Mei 2026)
+- [x] Intro modal verwijst niet meer naar hardcoded spelcontent.
+- [x] Knop `Start Spel` start nu de officiële standaardgame met titel `Demospel`.
+- [x] Knop `Tutorial` start nu de officiële standaardgame met titel `Tutorial`.
+- [x] Oude hardcoded client-tutorial (`src/core/Tutorial.ts` + overlay) verwijderd; officiële games uit de database zijn leidend.
+
+### Voltooid op 3 Mei 2026
 - [x] Scenario-save bug opgelost: bewerken slaat nu op scenario-ID op (niet meer op naam-match), waardoor wind/settings betrouwbaar op het juiste scenario landen.
 - [x] Intro modal weer standaard zichtbaar bij opstart.
 - [x] Intro modal sluitbaar gemaakt via `X` en klik op de backdrop.
@@ -18,7 +24,7 @@
 - [x] Help/controls modal herschreven voor gewone speler: mobiel eerst, daarna desktop, doel/punten, lijnen en vaartips.
 
 ### Nog open na deze sessie (direct vervolg)
-- [ ] Tutorial-teksten bijwerken van "roerslider" naar "stuurwiel" (consistente terminologie).
+- [ ] Cloudcontent nalopen: officiële games `Demospel` en `Tutorial` moeten bestaan, gepubliceerd zijn en actuele stuurwiel/gashendel-teksten bevatten.
 - [ ] Mobiele QA ronde op echte devices: volledige flow `intro -> spelstart -> message/help modal -> controls -> save`.
 - [ ] Backend autorisatie verder aanscherpen volgens rollenmodel (server-side afdwinging).
 
@@ -205,6 +211,7 @@
 - [x] **Onboarding update**: intro modal toont weer bij opstart en kan dicht via `X` of klik buiten de modal.
 - [x] **Controls help herschreven**: spelergerichte uitleg (mobiel eerst), met focus op stuurwiel/gashendel, doelen en lijnen.
 - [x] **Topbar consistentie**: modeknoppen op gelijke hoogte gezet voor rustiger visueel beeld.
+- [x] **Intro modal cloud-first**: `Start Spel` verwijst naar officiële game `Demospel`; `Tutorial` verwijst naar officiële game `Tutorial`.
 
 ### 🛠️ Nieuwe Use Cases (Gepland voor volgende sessies)
 

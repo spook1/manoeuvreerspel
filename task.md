@@ -40,7 +40,8 @@
 - [x] Add Wave Drawing Logic (Perpendicular to Wind)
 - [x] Align Physics and Rendering (Detailed Boat, Propwash, Wind HUD)
 - [x] Deep Physics Alignment (Line breaking force-based fixed)
-- [x] Refine Tutorial System (7 interactive steps implemented)
+- [x] Refine Tutorial System (legacy hardcoded tutorial later replaced by official database game)
+- [x] Make intro modal cloud-first: `Start Spel` -> official `Demospel`, `Tutorial` -> official `Tutorial`
 - [x] Polish UI (Settings visible, flat jetties, responsive line tension visuals)
 ## Upcoming Tasks (To Do)
 - [ ] **See `PROJECT_STATUS.md` for the full roadmap.** <!-- id: 100 -->
