@@ -1382,20 +1382,26 @@
             <div id="seObjectPenaltiesGroup"
                 style="display:none; border-top:1px solid rgba(255,255,255,0.05); padding-top:8px; flex-direction:column; gap:6px;">
                 <div style="font-size:11px; color:#ef4444; font-weight:600;">⚠️ Object Strafpunten</div>
-                <div id="seObjectPenaltiesSubtitle" style="font-size:10px; color:#94a3b8;">Voor geselecteerde
-                    steiger/oever/npc</div>
+                <label for="sePenaltyObjectSelect" style="font-size:10px; color:#94a3b8;">Object:</label>
+                <select id="sePenaltyObjectSelect"
+                    style="background:#1e293b; border:1px solid #475569; color:#fff; padding:5px 6px; border-radius:5px; font-size:11px; width:100%;">
+                    <option value="">Kies object...</option>
+                </select>
+                <div id="seObjectPenaltiesSubtitle" style="font-size:10px; color:#94a3b8;">Kies een object om strafpunten in te stellen.</div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; align-items:center;">
+                    <div style="grid-column:1 / -1; color:#fbbf24; font-size:11px; font-weight:700; margin-top:2px;">Zachte botsing</div>
                     <label style="font-size:11px; color:#cbd5e1;">Zacht bots. > (kn):</label>
                     <input id="seSpeedSoftKnots" type="number" value="1" min="0" step="0.5"
-                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
-                    <label style="font-size:11px; color:#cbd5e1;">Hard bots. > (kn):</label>
-                    <input id="seSpeedHardKnots" type="number" value="2" min="0" step="0.5"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
                     <label style="font-size:11px; color:#cbd5e1;">Zacht: Fender pt:</label>
                     <input id="seFenderPenaltySoft" type="number" value="1" min="0"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
                     <label style="font-size:11px; color:#cbd5e1;">Zacht: Romp pt:</label>
                     <input id="seHullPenaltySoft" type="number" value="2" min="0"
+                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
+                    <div style="grid-column:1 / -1; color:#ef4444; font-size:11px; font-weight:700; margin-top:6px;">Harde botsing</div>
+                    <label style="font-size:11px; color:#cbd5e1;">Hard bots. > (kn):</label>
+                    <input id="seSpeedHardKnots" type="number" value="2" min="0" step="0.5"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
                     <label style="font-size:11px; color:#cbd5e1;">Hard: Fender pt:</label>
                     <input id="seFenderPenaltyHard" type="number" value="3" min="0"
@@ -1461,10 +1467,10 @@
         style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1500; align-items:center; justify-content:center; pointer-events:auto;">
 
         <div id="gbPanel"
-            style="position:relative; background:rgba(15,23,42,0.95); border:1px solid rgba(148,163,253,0.2); border-radius:12px; width:1000px; max-width:95vw; max-height:90vh; display:flex; flex-direction:column; box-shadow: 0 10px 40px rgba(0,0,0,0.5); padding:20px; box-sizing:border-box;">
+            style="position:relative; background:rgba(15,23,42,0.95); border:1px solid rgba(148,163,253,0.2); border-radius:12px; width:1000px; max-width:95vw; height:90vh; max-height:90vh; display:flex; flex-direction:column; box-shadow: 0 10px 40px rgba(0,0,0,0.5); padding:20px; box-sizing:border-box; overflow:hidden;">
             <!-- Builder Header -->
             <div id="gbHeader"
-                style="cursor:grab; display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(148,163,253,0.2); padding-bottom:10px;">
+                style="cursor:grab; display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(148,163,253,0.2); padding-bottom:10px; flex:0 0 auto;">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <h2 style="margin:0; color:#e2e8f0; font-size:20px;">🚀 Game Builder</h2>
                     <select id="gbGameSelector" style="background:#1e293b; border:1px solid #475569; color:#fff; padding:8px 12px; border-radius:6px; font-size:14px; width:220px; margin-left:16px;">
@@ -1489,10 +1495,10 @@
                 </div>
             </div>
 
-            <div style="display:grid; grid-template-columns:300px 1fr; gap:20px; height:calc(100% - 80px);">
+            <div style="display:grid; grid-template-columns:300px minmax(0, 1fr); gap:20px; flex:1; min-height:0;">
                 <!-- Sidebar: Available Scenarios -->
                 <div
-                    style="background:rgba(30,41,59,0.8); border:1px solid #475569; border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:10px;">
+                    style="background:rgba(30,41,59,0.8); border:1px solid #475569; border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:10px; min-height:0; overflow:hidden;">
                     <h3 style="margin:0; color:#93c5fd; font-size:14px;">➕ Beschikbare Scenario's</h3>
                     <p style="margin:0; font-size:11px; color:#94a3b8;">Klik op een scenario om deze toe te voegen.</p>
 
@@ -1500,14 +1506,14 @@
                         style="background:#0f172a; border:1px solid #334155; color:#fff; padding:6px 10px; border-radius:4px; font-size:12px; width:100%; box-sizing:border-box;">
 
                     <div id="gbAvailableScenariosList"
-                        style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                        style="flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; display:flex; flex-direction:column; gap:8px; margin-top:8px; padding-right:4px;">
                         <!-- Dynamisch -->
                     </div>
                 </div>
 
                 <!-- Main Area: The Game Sequence -->
                 <div
-                    style="background:rgba(30,41,59,0.5); border:1px dashed #475569; border-radius:8px; padding:20px; display:flex; flex-direction:column; overflow-y:auto;">
+                    style="background:rgba(30,41,59,0.5); border:1px dashed #475569; border-radius:8px; padding:20px; display:flex; flex-direction:column; min-height:0; overflow:hidden;">
                     <h3 style="margin:0 0 16px 0; color:#cbd5e1; font-size:16px;">Jouw Scenario Reeks <span
                             style="font-size:12px; color:#64748b; font-weight:normal;">(Wordt op volgorde
                             gespeeld)</span>
@@ -1541,7 +1547,7 @@
                         </div>
                     </div>
 
-                    <div id="gbSelectedScenariosList" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+                    <div id="gbSelectedScenariosList" style="display:flex; flex-direction:column; gap:12px; flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding-right:4px;">
                         <!-- Empty state -->
                         <div id="gbEmptyState"
                             style="text-align:center; padding:40px 20px; border:2px dashed #334155; border-radius:8px; color:#64748b;">

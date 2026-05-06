@@ -87,12 +87,73 @@ export function wireScenarioEditorUI() {
     if (stl) { stl.value = (gameState.scenario?.coinSettings?.timeLimit ?? 120).toString(); stl.addEventListener('input', syncSettings); }
 
     // ── PENALTY SETTINGS ───────────────────────────────────────────────────
-    const syncPen = () => {
-        if (!gameState.selectedHarborObjectId) return;
+    const defaultPenalty = () => ({
+        speedThresholdSoft: 1,
+        speedThresholdHard: 2,
+        hullPenaltySoft: 2,
+        hullPenaltyHard: 40,
+        fenderPenaltySoft: 1,
+        fenderPenaltyHard: 3
+    });
+
+    const penaltyInputs = () => [
+        g<HTMLInputElement>('seSpeedSoftKnots'),
+        g<HTMLInputElement>('seSpeedHardKnots'),
+        g<HTMLInputElement>('seHullPenaltySoft'),
+        g<HTMLInputElement>('seHullPenaltyHard'),
+        g<HTMLInputElement>('seFenderPenaltySoft'),
+        g<HTMLInputElement>('seFenderPenaltyHard')
+    ].filter((el): el is HTMLInputElement => !!el);
+
+    const getPenaltyObjectOptions = () => {
+        const options: Array<{ id: string; label: string }> = [];
+        const add = (id: unknown, label: string) => {
+            if (id === undefined || id === null || id === '') return;
+            options.push({ id: String(id), label });
+        };
+
+        (gameState.harbor.jetties || []).forEach((j: any, i: number) => add(j.id, `Steiger ${i + 1} (${j.id})`));
+        (gameState.harbor.shores || []).forEach((s: any, i: number) => add(s.id, `Oever ${i + 1} (${s.id})`));
+        (gameState.harbor.npcs || []).forEach((n: any, i: number) => add(n.id, `Boot ${i + 1} (${n.id})`));
+        (gameState.harbor.piles || []).forEach((p: any, i: number) => add(p.id, `Paal ${i + 1} (${p.id})`));
+
+        return options;
+    };
+
+    const getOrMakePenaltyForSelectedObject = () => {
+        if (!gameState.selectedHarborObjectId) return null;
         const sc = getOrMakeScenario();
         if (!sc.objectPenalties) sc.objectPenalties = {};
-        if (!sc.objectPenalties[gameState.selectedHarborObjectId]) sc.objectPenalties[gameState.selectedHarborObjectId] = {};
-        const pen = sc.objectPenalties[gameState.selectedHarborObjectId];
+        if (!sc.objectPenalties[gameState.selectedHarborObjectId]) {
+            sc.objectPenalties[gameState.selectedHarborObjectId] = defaultPenalty();
+        }
+        return sc.objectPenalties[gameState.selectedHarborObjectId];
+    };
+
+    const loadPenaltyInputsForSelectedObject = () => {
+        const pen = getOrMakePenaltyForSelectedObject();
+        const disabled = !pen;
+        penaltyInputs().forEach(input => { input.disabled = disabled; });
+        if (!pen) return;
+
+        const sS = g<HTMLInputElement>('seSpeedSoftKnots');
+        const sH = g<HTMLInputElement>('seSpeedHardKnots');
+        const hS = g<HTMLInputElement>('seHullPenaltySoft');
+        const hH = g<HTMLInputElement>('seHullPenaltyHard');
+        const fS = g<HTMLInputElement>('seFenderPenaltySoft');
+        const fH = g<HTMLInputElement>('seFenderPenaltyHard');
+
+        if (sS) sS.value = (pen.speedThresholdSoft ?? 1).toString();
+        if (sH) sH.value = (pen.speedThresholdHard ?? pen.maxSpeedKnots ?? 2).toString();
+        if (hS) hS.value = (pen.hullPenaltySoft ?? 2).toString();
+        if (hH) hH.value = (pen.hullPenaltyHard ?? 40).toString();
+        if (fS) fS.value = (pen.fenderPenaltySoft ?? 1).toString();
+        if (fH) fH.value = (pen.fenderPenaltyHard ?? 3).toString();
+    };
+
+    const syncPen = () => {
+        const pen = getOrMakePenaltyForSelectedObject();
+        if (!pen) return;
 
         const sS = g<HTMLInputElement>('seSpeedSoftKnots');
         const sH = g<HTMLInputElement>('seSpeedHardKnots');
@@ -114,40 +175,53 @@ export function wireScenarioEditorUI() {
     g('seHullPenaltyHard')?.addEventListener('input', syncPen);
     g('seFenderPenaltySoft')?.addEventListener('input', syncPen);
     g('seFenderPenaltyHard')?.addEventListener('input', syncPen);
+    g<HTMLSelectElement>('sePenaltyObjectSelect')?.addEventListener('change', (e) => {
+        gameState.selectedHarborObjectId = (e.target as HTMLSelectElement).value || null;
+        gameState.selectedSEObject = null;
+        loadPenaltyInputsForSelectedObject();
+        updateSEPropertiesPanel();
+    });
 
     const updateSEPropertiesPanel = () => {
         const dObjPen = g('seObjectPenaltiesGroup');
         const dObjPenSub = g('seObjectPenaltiesSubtitle');
+        const penaltyObjectSelect = g<HTMLSelectElement>('sePenaltyObjectSelect');
+        const penaltyObjects = getPenaltyObjectOptions();
+
+        if (dObjPen) dObjPen.style.display = penaltyObjects.length > 0 ? 'flex' : 'none';
+
+        if (penaltyObjectSelect) {
+            const currentOptions = penaltyObjects.map(o => o.id).join('|');
+            if (penaltyObjectSelect.dataset.optionsKey !== currentOptions) {
+                penaltyObjectSelect.innerHTML = [
+                    '<option value="">Kies object...</option>',
+                    ...penaltyObjects.map(o => `<option value="${o.id}">${o.label}</option>`)
+                ].join('');
+                penaltyObjectSelect.dataset.optionsKey = currentOptions;
+            }
+
+            if (gameState.selectedHarborObjectId && penaltyObjects.some(o => o.id === gameState.selectedHarborObjectId)) {
+                penaltyObjectSelect.value = gameState.selectedHarborObjectId;
+            } else {
+                penaltyObjectSelect.value = '';
+                gameState.selectedHarborObjectId = null;
+            }
+        }
+
         if (gameState.selectedHarborObjectId) {
             if (dObjPen) dObjPen.style.display = 'flex';
             if (dObjPenSub) {
                 const typeMap: Record<string, string> = { jetty: 'Steiger', shore: 'Oever', npc: 'Boot', pile: 'Paal', cleat: 'Kikker' };
                 const t = gameState.selectedHarborObjectId.split('_')[0];
-                dObjPenSub.textContent = `Vast aan: ${typeMap[t] || 'Object'} (${gameState.selectedHarborObjectId})`;
+                dObjPenSub.textContent = `Instellingen voor: ${typeMap[t] || 'Object'} (${gameState.selectedHarborObjectId})`;
             }
 
-            const sc = getOrMakeScenario();
-            if (!sc.objectPenalties) sc.objectPenalties = {};
-            if (!sc.objectPenalties[gameState.selectedHarborObjectId]) {
-                sc.objectPenalties[gameState.selectedHarborObjectId] = { speedThresholdSoft: 1, speedThresholdHard: 2, hullPenaltySoft: 2, hullPenaltyHard: 40, fenderPenaltySoft: 1, fenderPenaltyHard: 3 };
-            }
-            const pen = sc.objectPenalties[gameState.selectedHarborObjectId];
-
-            const sS = g<HTMLInputElement>('seSpeedSoftKnots');
-            const sH = g<HTMLInputElement>('seSpeedHardKnots');
-            const hS = g<HTMLInputElement>('seHullPenaltySoft');
-            const hH = g<HTMLInputElement>('seHullPenaltyHard');
-            const fS = g<HTMLInputElement>('seFenderPenaltySoft');
-            const fH = g<HTMLInputElement>('seFenderPenaltyHard');
-
-            if (sS) sS.value = (pen.speedThresholdSoft ?? 1).toString();
-            if (sH) sH.value = (pen.speedThresholdHard ?? pen.maxSpeedKnots ?? 2).toString();
-            if (hS) hS.value = (pen.hullPenaltySoft ?? 2).toString();
-            if (hH) hH.value = (pen.hullPenaltyHard ?? 40).toString();
-            if (fS) fS.value = (pen.fenderPenaltySoft ?? 1).toString();
-            if (fH) fH.value = (pen.fenderPenaltyHard ?? 3).toString();
+            loadPenaltyInputsForSelectedObject();
         } else {
-            if (dObjPen) dObjPen.style.display = 'none';
+            penaltyInputs().forEach(input => { input.disabled = true; });
+            if (dObjPenSub) dObjPenSub.textContent = penaltyObjects.length > 0
+                ? 'Kies een object om strafpunten in te stellen.'
+                : 'Deze haven heeft nog geen objecten met botsingsinstellingen.';
         }
 
         const dObjSet = g('seObjectSettingsGroup');
@@ -179,6 +253,8 @@ export function wireScenarioEditorUI() {
             if (dObjSet) dObjSet.style.display = 'none';
         }
     };
+
+    updateSEPropertiesPanel();
 
     // Listeners for per-object settings
     const syncObjSettings = () => {
@@ -283,6 +359,7 @@ export function wireScenarioEditorUI() {
             for (let i = sc.coins.length - 1; i >= 0; i--) {
                 const coin = sc.coins[i];
                 if (Math.hypot(coin.x - pos.x, coin.y - pos.y) < 20) {
+                    gameState.selectedHarborObjectId = null;
                     gameState.selectedSEObject = coin;
                     seDragMode = 'move';
                     seOriginalGeom = { x: coin.x, y: coin.y };
@@ -297,6 +374,7 @@ export function wireScenarioEditorUI() {
                 const w = spot.width;
                 const h = spot.height ?? 40;
                 if (isInsideSpot(spot, pos)) {
+                    gameState.selectedHarborObjectId = null;
                     gameState.selectedSEObject = spot;
                     seDragMode = 'move';
                     seOriginalGeom = { x: spot.x, y: spot.y, w, h };
@@ -375,6 +453,7 @@ export function wireScenarioEditorUI() {
             const pointValue = valInput ? parseInt(valInput.value, 10) : 10;
             const newSpot = { x, y, width, height, points: pointValue, angle: 0 };
             sc.mooringSpots.push(newSpot);
+            gameState.selectedHarborObjectId = null;
             gameState.selectedSEObject = newSpot;
             _switchToSelectTool();
         } else if (activeSETool === 'coin') {
@@ -382,6 +461,7 @@ export function wireScenarioEditorUI() {
             const pointValue = valInput ? parseInt(valInput.value, 10) : 10;
             const newCoin = { x: pos.x, y: pos.y, value: pointValue };
             sc.coins.push(newCoin);
+            gameState.selectedHarborObjectId = null;
             gameState.selectedSEObject = newCoin;
             _switchToSelectTool();
         } else if (activeSETool === 'boatstart') {
