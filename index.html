@@ -1375,6 +1375,15 @@
                     <label class="se-spot-only" style="font-size:11px; color:#cbd5e1;">Stillig Tijd (s):</label>
                     <input class="se-spot-only" id="seObjMooringTime" type="number" value="30" min="0"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
+                    <label class="se-coin-only" style="font-size:11px; color:#cbd5e1;">Richtingsmunt:</label>
+                    <input class="se-coin-only" id="seObjCoinDirectional" type="checkbox"
+                        style="width:16px; height:16px; accent-color:#fbbf24;">
+                    <label class="se-coin-direction-only" style="font-size:11px; color:#cbd5e1;">Richting (graden):</label>
+                    <input class="se-coin-direction-only" id="seObjCoinDirection" type="number" value="0" min="0" max="359" step="15"
+                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
+                    <label class="se-coin-direction-only" style="font-size:11px; color:#cbd5e1;">Tolerantie (graden):</label>
+                    <input class="se-coin-direction-only" id="seObjCoinTolerance" type="number" value="45" min="1" max="180" step="5"
+                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
                 </div>
             </div>
 
@@ -1426,6 +1435,9 @@
                     <button class="se-tool" data-se-tool="coin"
                         style="background:#1e293b; border:1px solid #f59e0b; color:#fbbf24; padding:6px 4px; border-radius:5px; cursor:pointer; font-size:11px;">🟡
                         Munt</button>
+                    <button class="se-tool" data-se-tool="direction-coin"
+                        style="background:#1e293b; border:1px solid #f59e0b; color:#fbbf24; padding:6px 4px; border-radius:5px; cursor:pointer; font-size:11px;">-&gt;
+                        Pijlmunt</button>
                     <button class="se-tool" data-se-tool="boatstart"
                         style="background:#1e293b; border:1px solid #3b82f6; color:#60a5fa; padding:6px 4px; border-radius:5px; cursor:pointer; font-size:11px;">⛵
                         Start</button>

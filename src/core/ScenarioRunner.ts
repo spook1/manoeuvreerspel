@@ -12,6 +12,7 @@
 
 import { GameState } from './GameState';
 import { HarborMooringSpot, HarborCoin } from '../data/harbors';
+import { Constants } from './Constants';
 
 export interface RuntimeSpot {
     data: HarborMooringSpot;
@@ -112,6 +113,18 @@ export class ScenarioRunner {
         return !c.completed && (c.data.order ?? 1) === this.currentOrder && c.activatedAt !== null;
     }
 
+    private isCoinDirectionMatched(c: HarborCoin, gs: GameState): boolean {
+        if (c.direction === undefined) return true;
+
+        const speed = Math.hypot(gs.boat.vx, gs.boat.vy);
+        if (speed < Constants.PX_PER_KNOT * 0.2) return false;
+
+        const travelDeg = (Math.atan2(gs.boat.vy, gs.boat.vx) * 180 / Math.PI + 360) % 360;
+        const targetDeg = ((c.direction % 360) + 360) % 360;
+        const diff = Math.abs(((travelDeg - targetDeg + 540) % 360) - 180);
+        return diff <= (c.directionTolerance ?? 45);
+    }
+
     // ─── Per-frame update ───────────────────────────────────────────────────
 
     update(gs: GameState, _dt: number) {
@@ -188,6 +201,7 @@ export class ScenarioRunner {
             if (!this.isCoinActive(rc) || rc.completed) continue;
             const c = rc.data;
             if (Math.hypot(gs.boat.x - c.x, gs.boat.y - c.y) < 20) {
+                if (!this.isCoinDirectionMatched(c, gs)) continue;
                 rc.completed = true;
                 gs.score += c.value;
                 console.log(`[ScenarioRunner] Coin verzameld! +${c.value} punten`);

@@ -59,6 +59,29 @@ export class HarborEditor {
         this.setupKeyboard();
     }
 
+    private drawCoinArrow(ctx: CanvasRenderingContext2D, x: number, y: number, direction: number, scale: number = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(direction * Math.PI / 180);
+        ctx.strokeStyle = '#78350f';
+        ctx.fillStyle = '#78350f';
+        ctx.lineWidth = 2 * scale;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(-7 * scale, 0);
+        ctx.lineTo(7 * scale, 0);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(9 * scale, 0);
+        ctx.lineTo(2 * scale, -5 * scale);
+        ctx.lineTo(2 * scale, 5 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
     setupToolbar() {
         const tools = document.querySelectorAll('.editor-tool');
         tools.forEach(btn => {
@@ -549,7 +572,11 @@ export class HarborEditor {
                 ctx.font = 'bold 10px system-ui';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(c.value.toString(), c.x, c.y);
+                if (c.direction !== undefined) {
+                    this.drawCoinArrow(ctx, c.x, c.y, c.direction, 0.9);
+                } else {
+                    ctx.fillText(c.value.toString(), c.x, c.y);
+                }
                 ctx.restore();
             });
         }

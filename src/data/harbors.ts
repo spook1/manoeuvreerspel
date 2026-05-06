@@ -48,6 +48,8 @@ export interface HarborCoin {
     id?: number;
     order?: number;      // Volgorde (1-gebaseerd). Zelfde nr = tegelijk actief
     timeLimit?: number;  // Seconden dat dit object actief/zichtbaar is nadat het unlocked is (default 30)
+    direction?: number;  // Optioneel: vereiste vaarrichting in graden (0=rechts, 90=onder)
+    directionTolerance?: number; // Toegestane afwijking in graden
 }
 
 /** Een scenario-stap binnen een game */

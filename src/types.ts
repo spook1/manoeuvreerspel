@@ -52,6 +52,8 @@ export interface Coin {
     y: number;
     collected: boolean;
     radius: number;
+    direction?: number;
+    directionTolerance?: number;
 }
 
 export interface User {

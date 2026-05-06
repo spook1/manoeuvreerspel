@@ -96,6 +96,8 @@ export function wireScenarioEditorUI() {
         fenderPenaltyHard: 3
     });
 
+    const normalizeDegrees = (value: number) => ((value % 360) + 360) % 360;
+
     const penaltyInputs = () => [
         g<HTMLInputElement>('seSpeedSoftKnots'),
         g<HTMLInputElement>('seSpeedHardKnots'),
@@ -243,6 +245,8 @@ export function wireScenarioEditorUI() {
         if (gameState.selectedSEObject) {
             const obj = gameState.selectedSEObject;
             const isSpot = obj.width !== undefined;
+            const isCoin = obj.value !== undefined;
+            const isDirectionalCoin = isCoin && obj.direction !== undefined;
             if (dObjSet) dObjSet.style.display = 'flex';
             if (dObjSetTitle) {
                 dObjSetTitle.textContent = isSpot ? '⚙️ Aanlegplaats (Spot) Instellingen' : '⚙️ Munt Instellingen';
@@ -251,11 +255,20 @@ export function wireScenarioEditorUI() {
             document.querySelectorAll('.se-spot-only').forEach(el => {
                 (el as HTMLElement).style.display = isSpot ? 'inline-block' : 'none';
             });
+            document.querySelectorAll('.se-coin-only').forEach(el => {
+                (el as HTMLElement).style.display = isCoin ? 'inline-block' : 'none';
+            });
+            document.querySelectorAll('.se-coin-direction-only').forEach(el => {
+                (el as HTMLElement).style.display = isDirectionalCoin ? 'inline-block' : 'none';
+            });
 
             const oOrder = g<HTMLInputElement>('seObjOrder');
             const oTime = g<HTMLInputElement>('seObjTimeLimit');
             const oLines = g<HTMLInputElement>('seObjLines');
             const oMooring = g<HTMLInputElement>('seObjMooringTime');
+            const oCoinDirectional = g<HTMLInputElement>('seObjCoinDirectional');
+            const oCoinDirection = g<HTMLInputElement>('seObjCoinDirection');
+            const oCoinTolerance = g<HTMLInputElement>('seObjCoinTolerance');
 
             if (isSpot) {
                 if (oOrder) oOrder.value = (obj.order ?? 1).toString();
@@ -265,6 +278,9 @@ export function wireScenarioEditorUI() {
             } else {
                 if (oOrder) oOrder.value = (obj.order ?? obj.sequenceIndex ?? 1).toString();
                 if (oTime) oTime.value = (obj.timeLimit ?? obj.timeout ?? gameState.scenario?.coinSettings?.timeLimit ?? 30).toString();
+                if (oCoinDirectional) oCoinDirectional.checked = isDirectionalCoin;
+                if (oCoinDirection) oCoinDirection.value = normalizeDegrees(obj.direction ?? 0).toString();
+                if (oCoinTolerance) oCoinTolerance.value = (obj.directionTolerance ?? 45).toString();
             }
         } else {
             if (dObjSet) dObjSet.style.display = 'none';
@@ -289,6 +305,18 @@ export function wireScenarioEditorUI() {
             const oMooring = g<HTMLInputElement>('seObjMooringTime');
             if (oLines) obj.linesRequired = parseInt(oLines.value, 10) || 3;
             if (oMooring) obj.mooringTimeRequired = parseInt(oMooring.value, 10) || 30;
+        } else if (obj.value !== undefined) {
+            const oCoinDirectional = g<HTMLInputElement>('seObjCoinDirectional');
+            const oCoinDirection = g<HTMLInputElement>('seObjCoinDirection');
+            const oCoinTolerance = g<HTMLInputElement>('seObjCoinTolerance');
+
+            if (oCoinDirectional?.checked) {
+                obj.direction = normalizeDegrees(parseFloat(oCoinDirection?.value ?? `${obj.direction ?? 0}`) || 0);
+                obj.directionTolerance = Math.max(1, Math.min(180, parseFloat(oCoinTolerance?.value ?? `${obj.directionTolerance ?? 45}`) || 45));
+            } else {
+                delete obj.direction;
+                delete obj.directionTolerance;
+            }
         }
     };
 
@@ -296,6 +324,12 @@ export function wireScenarioEditorUI() {
     g('seObjTimeLimit')?.addEventListener('input', syncObjSettings);
     g('seObjLines')?.addEventListener('input', syncObjSettings);
     g('seObjMooringTime')?.addEventListener('input', syncObjSettings);
+    g('seObjCoinDirection')?.addEventListener('input', syncObjSettings);
+    g('seObjCoinTolerance')?.addEventListener('input', syncObjSettings);
+    g('seObjCoinDirectional')?.addEventListener('change', () => {
+        syncObjSettings();
+        updateSEPropertiesPanel();
+    });
 
 
 
@@ -306,6 +340,8 @@ export function wireScenarioEditorUI() {
         coin: '🟡 Klik op de haven om een munt te plaatsen',
         boatstart: '⛵ Klik om de startpositie van de boot in te stellen'
     };
+
+    toolHints['direction-coin'] = 'Klik op de haven om een gele pijlmunt te plaatsen';
 
     activeSETool = 'select';
 
@@ -484,7 +520,7 @@ export function wireScenarioEditorUI() {
             gameState.selectedHarborObjectId = null;
             gameState.selectedSEObject = newSpot;
             _switchToSelectTool();
-        } else if (activeSETool === 'coin') {
+        } else if (activeSETool === 'coin' || activeSETool === 'direction-coin') {
             const valInput = g<HTMLInputElement>('seCoinValue');
             const orderInput = g<HTMLInputElement>('seObjOrder');
             const timeInput = g<HTMLInputElement>('seObjTimeLimit');
@@ -496,6 +532,10 @@ export function wireScenarioEditorUI() {
                 order: orderInput ? parseInt(orderInput.value, 10) || 1 : 1,
                 timeLimit: timeInput ? parseInt(timeInput.value, 10) || sc.coinSettings?.timeLimit || 30 : sc.coinSettings?.timeLimit || 30
             };
+            if (activeSETool === 'direction-coin') {
+                (newCoin as any).direction = 0;
+                (newCoin as any).directionTolerance = 45;
+            }
             sc.coins.push(newCoin);
             gameState.selectedHarborObjectId = null;
             gameState.selectedSEObject = newCoin;

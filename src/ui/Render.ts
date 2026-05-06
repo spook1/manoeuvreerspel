@@ -749,6 +749,30 @@ export class Render {
         }
     }
 
+    private drawCoinArrow(cx: number, cy: number, direction: number, scale: number = 1) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(direction * Math.PI / 180);
+        ctx.strokeStyle = '#78350f';
+        ctx.fillStyle = '#78350f';
+        ctx.lineWidth = 2 * scale;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(-7 * scale, 0);
+        ctx.lineTo(7 * scale, 0);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(9 * scale, 0);
+        ctx.lineTo(2 * scale, -5 * scale);
+        ctx.lineTo(2 * scale, 5 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
     private drawCoins(gameState: GameState) {
         if (gameState.coins.length === 0) return;
         const ctx = this.ctx;
@@ -785,10 +809,13 @@ export class Render {
             ctx.fill();
 
             // Star
-            ctx.fillStyle = '#92400e';
+            ctx.fillStyle = coin.direction !== undefined ? 'rgba(0,0,0,0)' : '#92400e';
             ctx.font = 'bold 10px system-ui';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
+            if (coin.direction !== undefined) {
+                this.drawCoinArrow(cx, cy, coin.direction, 0.9);
+            }
             ctx.fillText('★', cx, cy);
 
             ctx.restore();
