@@ -258,6 +258,8 @@ export class GameBuilderController {
     static async saveGame() {
         const nameInput = document.getElementById('gbGameNameInput') as HTMLInputElement;
         const descInput = document.getElementById('gbGameDescInput') as HTMLTextAreaElement;
+        const startPointsInput = document.getElementById('gbStartPointsInput') as HTMLInputElement | null;
+        const targetPointsInput = document.getElementById('gbTargetPointsInput') as HTMLInputElement | null;
 
         if (!nameInput.value.trim()) {
             alert('Geef je game een naam!');
@@ -298,6 +300,15 @@ export class GameBuilderController {
         }
 
         const description = descInput.value;
+        const readPoints = (input: HTMLInputElement | null, fallback: number) => {
+            const value = Number.parseInt(input?.value ?? '', 10);
+            return Number.isFinite(value) && value >= 0 ? value : fallback;
+        };
+        const startPoints = readPoints(startPointsInput, activeGame.startPoints ?? 100);
+        const targetPoints = readPoints(targetPointsInput, activeGame.targetPoints ?? 80);
+        activeGame.startPoints = startPoints;
+        activeGame.targetPoints = targetPoints;
+
         // The API expects numeric scenario IDs. For 'custom' ones, they are just integers. 's1' standard ones... wait. The database scenarios table only stores custom scenarios! 
         // We have to extract numeric DB IDs for custom scenarios, but how do we reference static built-in scenarios (e.g. 's1') in the database pivot table? 
         // This is tricky. Let's see how `ApiClient` works later or assume we only use cloud scenarios. For now we will pass integer IDs if possible. 
@@ -321,8 +332,8 @@ export class GameBuilderController {
             description: description,
             is_public: false,
             scenario_ids: validIds,
-            start_points: parseInt((document.getElementById('gbStartPointsInput') as HTMLInputElement).value) || 100,
-            target_points: parseInt((document.getElementById('gbTargetPointsInput') as HTMLInputElement).value) || 0
+            start_points: startPoints,
+            target_points: targetPoints
         };
 
         const btn = document.getElementById('gbSaveBtn');

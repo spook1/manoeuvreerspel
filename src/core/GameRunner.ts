@@ -103,7 +103,7 @@ export class GameRunner {
         if(modal && titleEl && descEl) {
             titleEl.textContent = title;
             descEl.textContent = desc;
-            modal.style.display = 'block';
+            modal.style.display = 'flex';
 
             // Find the button (assuming there's only one button inside the modal for OK)
             const btn = modal.querySelector('button');
