@@ -44,13 +44,14 @@ export class World {
 
         if (penalty > 0) {
             this.lastCollisionTime[key] = now;
+            const contactStr = isFender ? 'Fender' : 'Romp';
             gameState.score -= penalty;
-            console.log(`[Penalty] ${typeStr} met ${objectId} (${vKnot.toFixed(1)} kn) → -${penalty} pt. Score: ${gameState.score}`);
+            console.log(`[Penalty] ${typeStr} ${contactStr} met ${objectId} (${vKnot.toFixed(1)} kn) -> -${penalty} pt. Score: ${gameState.score}`);
 
             const status = document.getElementById('status');
             const box = document.getElementById('status-message-box');
             if (status && box) {
-                status.textContent = `${typeStr}! -${penalty}pt`;
+                status.textContent = `${typeStr} ${contactStr}! -${penalty}pt`;
                 status.style.color = '#ef4444';
                 box.style.display = 'block';
                 setTimeout(() => box.style.display = 'none', 2000);

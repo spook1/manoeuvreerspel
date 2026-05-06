@@ -16,11 +16,12 @@ export class Camera {
     private viewportW: number = 800;
     private viewportH: number = 600;
 
-    private followSmoothness: number = 0.1;
+    private followSmoothness: number = 0.035;
     private targetX: number = 0;
     private targetY: number = 0;
     private targetZoom: number = 1.0;
     private autoZoomActive: boolean = true;
+    private followWhenThrottle: boolean = false;
     
     // Drag/Pan state
     private isDragging: boolean = false;
@@ -39,6 +40,7 @@ export class Camera {
             const delta = e.deltaY > 0 ? 0.9 : 1.1;
             this.mode = 'free';
             this.autoZoomActive = false;
+            this.followWhenThrottle = false;
             this.setZoom(this.zoom * delta);
         }, { passive: false });
 
@@ -58,6 +60,7 @@ export class Camera {
             this.y -= dy;
             this.mode = 'free'; // Break out of follow mode
             this.autoZoomActive = false;
+            this.followWhenThrottle = false;
             
             this.lastDragX = e.clientX;
             this.lastDragY = e.clientY;
@@ -88,6 +91,7 @@ export class Camera {
                 this.isDragging = false; // prioritize pinch over drag
                 this.mode = 'free';
                 this.autoZoomActive = false;
+                this.followWhenThrottle = false;
                 lastPinchDist = Math.hypot(
                     canvasTouches[0].clientX - canvasTouches[1].clientX,
                     canvasTouches[0].clientY - canvasTouches[1].clientY
@@ -122,6 +126,7 @@ export class Camera {
                     this.y -= dy;
                     this.mode = 'free';
                     this.autoZoomActive = false;
+                    this.followWhenThrottle = false;
                 }
 
                 this.lastDragX = canvasTouches[0].clientX;
@@ -130,6 +135,7 @@ export class Camera {
                 this.isDragging = false;
                 this.mode = 'free';
                 this.autoZoomActive = false;
+                this.followWhenThrottle = false;
                 const dist = Math.hypot(
                     canvasTouches[0].clientX - canvasTouches[1].clientX,
                     canvasTouches[0].clientY - canvasTouches[1].clientY
@@ -183,11 +189,19 @@ export class Camera {
     public recenter() {
         this.mode = 'follow';
         this.autoZoomActive = true;
+        this.followWhenThrottle = false;
     }
 
     public beginFollow() {
         this.mode = 'follow';
         this.autoZoomActive = true;
+        this.followWhenThrottle = false;
+    }
+
+    public waitForThrottleThenFollow() {
+        this.mode = 'overview';
+        this.autoZoomActive = false;
+        this.followWhenThrottle = true;
     }
 
     public fitToGameState(gameState: GameState, immediate: boolean = true) {
@@ -204,6 +218,7 @@ export class Camera {
         this.targetZoom = Math.min(this.ZOOM_MAX, Math.max(this.zoomMin, fitZoom));
         this.mode = 'overview';
         this.autoZoomActive = false;
+        this.followWhenThrottle = false;
 
         if (immediate) {
             this.x = this.targetX;
@@ -249,6 +264,12 @@ export class Camera {
     public update(gameState: GameState) {
         const boat = gameState.boat;
 
+        if (this.followWhenThrottle && Math.abs(boat.throttle) > 0.01) {
+            this.mode = 'follow';
+            this.autoZoomActive = true;
+            this.followWhenThrottle = false;
+        }
+
         if (this.mode === 'overview') {
             this.x += (this.targetX - this.x) * 0.12;
             this.y += (this.targetY - this.y) * 0.12;
@@ -267,7 +288,7 @@ export class Camera {
                 this.y += (targetY - this.y) * this.followSmoothness;
             }
             if (this.autoZoomActive) {
-                this.zoom += (desiredZoom - this.zoom) * 0.06;
+                this.zoom += (desiredZoom - this.zoom) * 0.018;
             }
         }
 

@@ -82,7 +82,7 @@ export class GameRunner {
             // Override callbacks
             scenarioRunner.onComplete = () => this.onScenarioComplete();
             scenarioRunner.onFail = () => this.onScenarioFail();
-            camera.beginFollow();
+            camera.waitForThrottleThenFollow();
             scenarioRunner.start(gameState);
         });
     }

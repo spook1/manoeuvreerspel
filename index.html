@@ -1388,26 +1388,27 @@
                     <option value="">Kies object...</option>
                 </select>
                 <div id="seObjectPenaltiesSubtitle" style="font-size:10px; color:#94a3b8;">Kies een object om strafpunten in te stellen.</div>
+                <div style="font-size:10px; color:#64748b;">Romp en fender hebben aparte strafpunten voor zacht en hard.</div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; align-items:center;">
                     <div style="grid-column:1 / -1; color:#fbbf24; font-size:11px; font-weight:700; margin-top:2px;">Zachte botsing</div>
                     <label style="font-size:11px; color:#cbd5e1;">Zacht bots. > (kn):</label>
                     <input id="seSpeedSoftKnots" type="number" value="1" min="0" step="0.5"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
-                    <label style="font-size:11px; color:#cbd5e1;">Zacht: Fender pt:</label>
-                    <input id="seFenderPenaltySoft" type="number" value="1" min="0"
-                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
-                    <label style="font-size:11px; color:#cbd5e1;">Zacht: Romp pt:</label>
+                    <label style="font-size:11px; color:#cbd5e1;">Romp zacht pt:</label>
                     <input id="seHullPenaltySoft" type="number" value="2" min="0"
+                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
+                    <label style="font-size:11px; color:#cbd5e1;">Fender zacht pt:</label>
+                    <input id="seFenderPenaltySoft" type="number" value="1" min="0"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
                     <div style="grid-column:1 / -1; color:#ef4444; font-size:11px; font-weight:700; margin-top:6px;">Harde botsing</div>
                     <label style="font-size:11px; color:#cbd5e1;">Hard bots. > (kn):</label>
                     <input id="seSpeedHardKnots" type="number" value="2" min="0" step="0.5"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
-                    <label style="font-size:11px; color:#cbd5e1;">Hard: Fender pt:</label>
-                    <input id="seFenderPenaltyHard" type="number" value="3" min="0"
-                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
-                    <label style="font-size:11px; color:#cbd5e1;">Hard: Romp pt:</label>
+                    <label style="font-size:11px; color:#cbd5e1;">Romp hard pt:</label>
                     <input id="seHullPenaltyHard" type="number" value="40" min="0"
+                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
+                    <label style="font-size:11px; color:#cbd5e1;">Fender hard pt:</label>
+                    <input id="seFenderPenaltyHard" type="number" value="3" min="0"
                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:4px; border-radius:4px; font-size:11px;">
                 </div>
             </div>
