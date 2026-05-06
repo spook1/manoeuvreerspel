@@ -161,15 +161,20 @@ export class Boat {
             // =====================================================
             // 5. PROPWASH PARTICLES
             // =====================================================
-            if (boat.throttle > 0) {
-                if (Math.random() < boat.throttle * 3) {
+            const washPower = Math.abs(boat.throttle);
+            if (washPower > 0) {
+                if (Math.random() < washPower * 3) {
                     const spread = (Math.random() - 0.5) * 12;
                     const backDist = boat.length / 2 + 2;
                     const px = boat.x - (backDist * cosH) - (spread * sinH);
                     const py = boat.y - (backDist * sinH) + (spread * cosH);
 
-                    const washSpeed = 10 + Math.random() * 20 + boat.throttle * 30;
-                    const angle = boat.heading + Math.PI + (Math.random() - 0.5) * 0.4;
+                    const washSpeed = 10 + Math.random() * 20 + washPower * 30;
+                    const spreadAngle = (Math.random() - 0.5) * 0.4;
+                    const reverseWalkAngle = boat.propDirection === 'rechts' ? 0.25 : -0.25;
+                    const angle = boat.throttle > 0
+                        ? boat.heading + Math.PI + spreadAngle
+                        : boat.heading + reverseWalkAngle + spreadAngle;
 
                     gameState.propwashParticles.push({
                         x: px, y: py,
