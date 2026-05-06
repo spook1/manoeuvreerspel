@@ -12,6 +12,9 @@ export class TouchUI {
     private throttleModeLabel?: HTMLElement;
     private lastThrottleMode: 'forward' | 'neutral' | 'reverse' = 'neutral';
     private gestureGuardsInstalled: boolean = false;
+    private readonly idleThrottleStep = 0.027;
+    private readonly cruiseThrottleStep = 0.067;
+    private readonly cruiseStepThreshold = 0.16;
 
     constructor() {
         this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
@@ -119,7 +122,7 @@ export class TouchUI {
                 position: absolute;
                 bottom: calc(env(safe-area-inset-bottom, 0px) + 2px);
                 right: calc(env(safe-area-inset-right, 0px) + 8px);
-                width: 68px;
+                width: 84px;
                 padding: 0;
                 pointer-events: auto;
                 touch-action: none;
@@ -134,8 +137,8 @@ export class TouchUI {
                 gap: 0;
             }
             .throttle-slider-shell {
-                width: 40px;
-                height: 160px;
+                width: 56px;
+                height: 204px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -143,8 +146,8 @@ export class TouchUI {
             }
             .throttle-track {
                 position: relative;
-                width: 10px;
-                height: 128px;
+                width: 12px;
+                height: 168px;
                 border-radius: 6px;
                 background: rgba(255,255,255,0.1);
             }
@@ -153,7 +156,7 @@ export class TouchUI {
                 position: absolute;
                 left: 50%;
                 top: 50%;
-                width: 18px;
+                width: 24px;
                 height: 2px;
                 background: rgba(250, 204, 21, 0.75);
                 transform: translate(-50%, -50%);
@@ -183,8 +186,8 @@ export class TouchUI {
                 position: absolute;
                 top: 50%;
                 left: 50%;
-                width: 34px;
-                height: 22px;
+                width: 46px;
+                height: 30px;
                 background: linear-gradient(180deg, #facc15, #ca8a04);
                 border: 2px solid rgba(255,255,255,0.32);
                 border-radius: 7px;
@@ -218,9 +221,9 @@ export class TouchUI {
                 .rudder-panel { width: 206px; left: calc(env(safe-area-inset-left, 0px) + 2px); }
                 .rudder-wheel-viewport { height: 94px; }
                 .rudder-wheel-image { width: 218px; height: 218px; top: 8px; }
-                .throttle-panel { width: 64px; right: calc(env(safe-area-inset-right, 0px) + 2px); }
-                .throttle-slider-shell { height: 142px; }
-                .throttle-track { height: 112px; }
+                .throttle-panel { width: 78px; right: calc(env(safe-area-inset-right, 0px) + 2px); }
+                .throttle-slider-shell { width: 52px; height: 184px; }
+                .throttle-track { height: 148px; }
             }
         `;
         document.head.appendChild(style);
@@ -368,7 +371,7 @@ export class TouchUI {
         const reverseFill = this.throttleReverseFill;
         if (!thumb || !forwardFill || !reverseFill) return 0;
 
-        const DETENT = 0.08;
+        const DETENT = 0.001;
         let signed = Math.max(-1, Math.min(1, rawSigned));
         if (Math.abs(signed) < DETENT) {
             signed = 0;
@@ -418,8 +421,33 @@ export class TouchUI {
         return signed;
     }
 
+    private getThrottleDetents(): number[] {
+        const values = [0];
+        let value = 0;
+        while (value < Constants.MAX_THROTTLE) {
+            const step = Math.abs(value) < this.cruiseStepThreshold ? this.idleThrottleStep : this.cruiseThrottleStep;
+            value = Math.min(Constants.MAX_THROTTLE, Math.round((value + step) * 1000) / 1000);
+            values.push(value);
+        }
+        return values;
+    }
+
+    private snapThrottle(throttle: number): number {
+        const sign = Math.sign(throttle);
+        const magnitude = Math.abs(throttle);
+        const detents = this.getThrottleDetents();
+        let nearest = detents[0];
+        for (const detent of detents) {
+            if (Math.abs(detent - magnitude) < Math.abs(nearest - magnitude)) {
+                nearest = detent;
+            }
+        }
+        return sign * nearest;
+    }
+
     private setThrottleSigned(rawSigned: number, withHaptic: boolean) {
-        const signed = this.renderThrottleSigned(rawSigned, withHaptic);
+        const steppedThrottle = this.snapThrottle(rawSigned * Constants.MAX_THROTTLE);
+        const signed = this.renderThrottleSigned(steppedThrottle / Constants.MAX_THROTTLE, withHaptic);
         input.touchThrottleOverride = signed * Constants.MAX_THROTTLE;
     }
 
