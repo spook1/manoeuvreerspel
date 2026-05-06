@@ -2,7 +2,7 @@
 
 > **Laatst bijgewerkt:** 6 Mei 2026
 > **Fase:** Beta/MVP+ (core game + cloud editors + admin basis staan)  
-> **Globale voortgang:** ongeveer 90%
+> **Globale voortgang:** ongeveer 92%
 
 ---
 
@@ -13,6 +13,18 @@
 - [x] Knop `Start Spel` start nu de officiële standaardgame met titel `Demospel`.
 - [x] Knop `Tutorial` start nu de officiële standaardgame met titel `Tutorial`.
 - [x] Oude hardcoded client-tutorial (`src/core/Tutorial.ts` + overlay) verwijderd; officiële games uit de database zijn leidend.
+- [x] Game editor lijst is scrollbaar gemaakt, zodat alle games bereikbaar zijn.
+- [x] Game start/uitleg modal op desktop gecentreerd.
+- [x] Startpunten worden correct opgeslagen in de Game Editor.
+- [x] Scenario editor ondersteunt botsingstraffen per objecttype en optionele object-specifieke overrides.
+- [x] Vier aparte botsingstraffen beschikbaar: zacht romp, zacht fender, hard romp, hard fender.
+- [x] Game-over triggert direct zodra de score negatief wordt.
+- [x] Coin timers gebruiken `timeLimit`/`timeout` consistent.
+- [x] Slimme camera toegevoegd: start met haven-overview, blijft staan tot de speler gas geeft, daarna trage autozoom/follow.
+- [x] Schroefwater wordt ook bij achteruit varen getoond, met afwijking op basis van schroefrichting.
+- [x] Richtingsmunten toegevoegd: gele pijlmunten leveren alleen punten op bij juiste vaarrichting.
+- [x] `Kopie opslaan` toegevoegd aan Scenario Editor, Haven Editor en Game Editor.
+- [x] Save-semantiek rechtgetrokken: `Opslaan` werkt op bestaand ID; `Kopie opslaan` maakt altijd nieuw.
 
 ### Voltooid op 3 Mei 2026
 - [x] Scenario-save bug opgelost: bewerken slaat nu op scenario-ID op (niet meer op naam-match), waardoor wind/settings betrouwbaar op het juiste scenario landen.
@@ -26,6 +38,9 @@
 ### Nog open na deze sessie (direct vervolg)
 - [ ] Cloudcontent nalopen: officiële games `Demospel` en `Tutorial` moeten bestaan, gepubliceerd zijn en actuele stuurwiel/gashendel-teksten bevatten.
 - [ ] Mobiele QA ronde op echte devices: volledige flow `intro -> spelstart -> message/help modal -> controls -> save`.
+- [ ] Regressietest cloud-save flow: scenario/haven/game `Opslaan` versus `Kopie opslaan`.
+- [ ] Regressietest scenario completion: spots, munten, richtingsmunten, order-batches en overgang naar volgend scenario binnen een game.
+- [ ] Camera QA op mobiel: overview, throttle-trigger, autozoom, pinch/pan en focusknop.
 - [ ] Backend autorisatie verder aanscherpen volgens rollenmodel (server-side afdwinging).
 
 ### Klaar en werkend
@@ -44,6 +59,7 @@
 - [ ] **Backend autorisatie aanscherpen**: rechten server-side afdwingen volgens doelmodel (speler: haven, pro: scenario/opname, gamemaster: games/delen, super_admin: alles).
 - [ ] **Admin full-management API's** voor alle havens/scenario's/games (nu deels via losse editors en toggles).
 - [ ] **Mobiele QA ronde** op echte devices (Android + iOS): ergonomie, touch-gedrag, pinch/zoom regressies, safe-area gedrag.
+- [ ] **Gameplay QA ronde**: scenario completion, pijlmunten, score/game-over, overgang tussen scenario's en eindscherm valideren.
 - [x] **Guest-save funnel**: als niet-ingelogde gebruiker op "Opslaan" klikt, direct register/login-flow tonen en na succesvolle account-aanmaak de save automatisch afronden.
 - [ ] **UX polish**:
   - [ ] eenduidige iconset (nu mix van emoji en teksticonen),
@@ -57,6 +73,51 @@
 | `pro` | ja | scenario's + opnames | beperkt (eigen pro-content) | nee |
 | `gamemaster` | ja | games/reeksen | ja (delen met doelgroep) | nee |
 | `super_admin` | ja | alles | alles | ja |
+
+---
+
+## Volgende Sprint: QA, Consistentie & Release Stabilisatie (Sprint 8 afronden)
+*Doel: de nieuwe cloud/editor/gameplay features betrouwbaar maken voordat er grotere Pro/community features bijkomen.*
+
+### Sprintdoelen
+1. **End-to-end speeltest**
+   - [ ] `Demospel` en `Tutorial` in de cloud nalopen op inhoud, publicatie en juiste scenario-volgorde.
+   - [ ] Complete game-flow testen: intro -> game start -> scenario 1 -> volgende scenario's -> eindscherm.
+   - [ ] Scoreverloop testen: startpunten, penalties, richtingsmunten, target points en game-over bij negatieve score.
+   - [ ] Bij niet halen van een level/scenario een duidelijke knop tonen om hetzelfde level opnieuw te proberen.
+
+2. **Editor-save regressietest**
+   - [ ] Scenario Editor: `Opslaan` hernoemt/bijwerkt bestaand scenario; `Kopie opslaan` laat origineel bestaan.
+   - [ ] Haven Editor: zelfde gedrag voor havens.
+   - [ ] Game Editor: zelfde gedrag voor games, inclusief startpunten/targetpunten en scenario-reeks.
+
+3. **Mobiele camera en controls QA**
+   - [ ] Overview blijft zichtbaar na modal tot throttle/gas.
+   - [ ] Autozoom/follow voelt rustig genoeg op mobiel.
+   - [ ] Pinch/pan en focusknop herstellen logisch gedrag.
+   - [ ] Stuurwiel/gashendel op echte iOS/Android devices testen.
+   - [ ] Viewportverschil desktop/mobiel onderzoeken: desktop toont zwarte balken links/rechts en editor lijkt dat havengebied niet te tonen, terwijl mobiel wel het hele scherm gebruikt.
+
+4. **Scenario-object QA**
+   - [ ] Order-batches testen met gemixte spots, gewone munten en richtingsmunten.
+   - [ ] Coin timers en timeouts testen.
+   - [ ] Botsingstraffen testen per objecttype en per specifiek object.
+
+5. **Mobiele Haven Editor QA**
+   - [ ] Objecten kunnen verwijderen op mobiel zonder fysiek toetsenbord (`Delete`/prullenbakactie voor selectie).
+   - [ ] Scrollen/pannen/uitzoomen in de haveneditor op mobiel herstellen.
+   - [ ] Zorgen dat de volledige haven op mobiel bereikbaar en zichtbaar is in de editor.
+
+6. **Release polish**
+   - [ ] Blauwe cirkelfragmentlijn/boog vóór de boot verwijderen of alleen achter debug-visualisatie tonen.
+   - [ ] Teksten in modals en editorlabels nalopen op Nederlands en nautische consistentie.
+   - [ ] Open regressies prioriteren: alleen fixes, geen grote nieuwe features.
+
+### Daarna pas oppakken
+- Backend autorisatie server-side aanscherpen.
+- Consistente iconenset en verdere UI professionalisering.
+- Pro/Gamemaster entitlement model en deel/publiceer-flow.
+- Deelbare game-links, voortgang/profielen en later geavanceerde gameplay zoals stroming/ondiepte/ankeren.
 
 ---
 
