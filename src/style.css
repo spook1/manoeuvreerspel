@@ -213,6 +213,10 @@ body.playing-session #playHud {
     font-size: 18px;
 }
 
+.hud-reset-btn {
+    font-size: 18px;
+}
+
 .se-exit-hamburger {
     width: 34px;
     height: 34px;
