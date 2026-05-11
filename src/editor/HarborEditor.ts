@@ -262,7 +262,7 @@ export class HarborEditor {
 
         expandHarborBoundsToContent(gs.harbor, gs.scenario);
         camera.active = true;
-        camera.fitToGameState(gs, true);
+        camera.fitToGameState(gs, true, camera.zoomMin);
         camera.mode = 'free';
 
         // Wire grid controls

@@ -184,6 +184,14 @@ export class Camera {
         }
     }
 
+    private getLegacyOverviewMinZoom(): number {
+        const minRequiredWorldW = 1200;
+        const currentWorldWAtZoom1 = this.viewportW / Constants.GAME_SCALE;
+        return currentWorldWAtZoom1 < minRequiredWorldW
+            ? currentWorldWAtZoom1 / minRequiredWorldW
+            : 1.0;
+    }
+
     /** Reset to follow boat */
     public recenter() {
         this.mode = 'follow';
@@ -203,7 +211,7 @@ export class Camera {
         this.followWhenThrottle = true;
     }
 
-    public fitToGameState(gameState: GameState, immediate: boolean = true) {
+    public fitToGameState(gameState: GameState, immediate: boolean = true, minZoom: number = this.getLegacyOverviewMinZoom()) {
         const bounds = this.calculateSceneBounds(gameState);
         const padding = 80;
         const bw = Math.max(1, bounds.maxX - bounds.minX + padding * 2);
@@ -214,7 +222,7 @@ export class Camera {
 
         this.targetX = (bounds.minX + bounds.maxX) / 2;
         this.targetY = (bounds.minY + bounds.maxY) / 2;
-        this.targetZoom = Math.min(this.ZOOM_MAX, Math.max(this.zoomMin, fitZoom));
+        this.targetZoom = Math.min(this.ZOOM_MAX, Math.max(minZoom, fitZoom));
         this.mode = 'overview';
         this.autoZoomActive = false;
         this.followWhenThrottle = false;
