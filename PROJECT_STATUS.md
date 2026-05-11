@@ -1,12 +1,23 @@
 # Project Roadmap & Sprint Planning
 
-> **Laatst bijgewerkt:** 6 Mei 2026
+> **Laatst bijgewerkt:** 11 Mei 2026
 > **Fase:** Beta/MVP+ (core game + cloud editors + admin basis staan)  
-> **Globale voortgang:** ongeveer 92%
+> **Globale voortgang:** ongeveer 93%
 
 ---
 
-## Status Snapshot (6 Mei 2026)
+## Status Snapshot (11 Mei 2026)
+
+### Voltooid vandaag (11 Mei 2026)
+- [x] Camera-follow ontgrensd: buiten het ontworpen havengebied is nu oneindig water en de camera blijft de boot volgen.
+- [x] Hardcoded cameraclamp op `1200 x 800` verwijderd; oude start/overview-zoomgrens is hersteld zodat bestaande havens niet te ver uitgezoomd openen.
+- [x] Dynamische haven-bounds toegevoegd (`HarborBounds`): bestaande havens krijgen fallback-bounds en nieuwe/gewijzigde havens groeien automatisch mee met objecten.
+- [x] Haven Editor gebruikt nu wereldcoordinaten met camera-transform; scroll=zoom en middel/rechts slepen=pan.
+- [x] Hardcoded visuele kade verwijderd uit `Render.ts`; kades/steigers worden voortaan als echte havenobjecten getekend.
+- [x] Hardcoded onzichtbare kadebotsing op `y=150` verwijderd uit `World.ts`; botsing gebeurt alleen nog tegen echte havenobjecten.
+- [x] Canvas/wrapper fullscreen gemaakt op desktop; zwarte balken naast de haven/HUD verwijderd.
+- [x] Haven-save payload uitgebreid met `bounds`, `wind`, `mooringSpots` en `coins`, zodat grotere havens en oude legacy-velden betrouwbaar opgeslagen blijven.
+- [x] Build geverifieerd met `npx tsc --noEmit` en `npm run build`.
 
 ### Voltooid vandaag (6 Mei 2026)
 - [x] Intro modal verwijst niet meer naar hardcoded spelcontent.
@@ -40,7 +51,7 @@
 - [ ] Mobiele QA ronde op echte devices: volledige flow `intro -> spelstart -> message/help modal -> controls -> save`.
 - [ ] Regressietest cloud-save flow: scenario/haven/game `Opslaan` versus `Kopie opslaan`.
 - [ ] Regressietest scenario completion: spots, munten, richtingsmunten, order-batches en overgang naar volgend scenario binnen een game.
-- [ ] Camera QA op mobiel: overview, throttle-trigger, autozoom, pinch/pan en focusknop.
+- [ ] Camera QA op desktop en mobiel: oneindig water, throttle-trigger, autozoom, pinch/pan, focusknop en grote havens.
 - [ ] Backend autorisatie verder aanscherpen volgens rollenmodel (server-side afdwinging).
 
 ### Klaar en werkend
@@ -54,6 +65,8 @@
   - [x] Controls zonder zware kaarten, transparante overlay-stijl voor meer zichtbaar speelveld.
 - [x] Speel-HUD met hamburger + centreer-op-boot knop.
 - [x] Scenario/Haven editor belangrijke bugs opgelost (o.a. save-crash, standaard-toggle, exit-flow).
+- [x] Beeldvullend canvas met HUD-overlay; geen desktop-letterboxing naast de haven.
+- [x] Oneindig water buiten het ontworpen havengebied; camera-follow blijft de boot volgen.
 
 ### Nog te doen (belangrijkste open punten)
 - [ ] **Backend autorisatie aanscherpen**: rechten server-side afdwingen volgens doelmodel (speler: haven, pro: scenario/opname, gamemaster: games/delen, super_admin: alles).
@@ -96,7 +109,8 @@
    - [ ] Autozoom/follow voelt rustig genoeg op mobiel.
    - [ ] Pinch/pan en focusknop herstellen logisch gedrag.
    - [ ] Stuurwiel/gashendel op echte iOS/Android devices testen.
-   - [ ] Viewportverschil desktop/mobiel onderzoeken: desktop toont zwarte balken links/rechts en editor lijkt dat havengebied niet te tonen, terwijl mobiel wel het hele scherm gebruikt.
+   - [x] Viewportverschil desktop/mobiel opgelost: canvas is beeldvullend en HUD ligt op de haven in plaats van naast een venster.
+   - [ ] Regressietest grote haven + oneindig water op desktop, tablet en mobiel.
 
 4. **Scenario-object QA**
    - [ ] Order-batches testen met gemixte spots, gewone munten en richtingsmunten.
@@ -105,8 +119,9 @@
 
 5. **Mobiele Haven Editor QA**
    - [ ] Objecten kunnen verwijderen op mobiel zonder fysiek toetsenbord (`Delete`/prullenbakactie voor selectie).
-   - [ ] Scrollen/pannen/uitzoomen in de haveneditor op mobiel herstellen.
-   - [ ] Zorgen dat de volledige haven op mobiel bereikbaar en zichtbaar is in de editor.
+   - [x] Scrollen/pannen/uitzoomen in de haveneditor hersteld via camera-transform en editor-pan/zoom.
+   - [x] Havengebied groeit automatisch mee met objecten, zodat grote havens bereikbaar en zichtbaar blijven.
+   - [ ] Regressietest editor-pan/zoom op echte touch devices.
 
 6. **Release polish**
    - [ ] Blauwe cirkelfragmentlijn/boog vóór de boot verwijderen of alleen achter debug-visualisatie tonen.
@@ -314,7 +329,7 @@ Op basis van een uitgebreide analyse wordt de interface aanzienlijk geprofession
 #### 6. UC-806: Mobiele Controls & Camera (doorlopend verbeterd)
 - [x] **Fase 1**: Action Layer Architectuur (`InputState` ipv hardcoded keys in de gameloop).
 - [x] **Fase 2**: Touch UI Overlay ontwikkeld (4-button helm + stopknop) via `TouchUI.ts`. Weergave reageert autonoom op Touch-devices. Buttons horizontaal geplaatst ("Meer Gas", "Geen Gas", "Minder Gas").
-- [x] **Camera Systeem**: `Camera.ts` toegevoegd inclusief **Strict Bounds Panning** en **Handmatige Pinch-Zoom**. Inclusief 🎯 Focus Knop & 'C' shortcut.
+- [x] **Camera Systeem**: `Camera.ts` toegevoegd met handmatige pinch/zoom, focusknop en follow-camera. Strict bounds zijn vervangen door oneindig water buiten het ontworpen havengebied.
 - [x] **Vastlopend Roer & URL Balk Fix**: State-machine van touch/keyboard volledig gescheiden ter voorkoming van hangend roer. CSS PWA `manifest.json` en `100dvh` geïmplementeerd om navigatiebalken van mobile browsers permanent te verbergen.
 - [x] **Nieuwe mobiele controls**: roerslider vervangen door draaibaar stuurwiel; gashendel naar compacte kaartloze overlay.
 
@@ -356,7 +371,8 @@ Op basis van een uitgebreide analyse wordt de interface aanzienlijk geprofession
 - [x] **C.** Smooth interpolatie naar doelzoom/overview zodat de zoom niet schokkerig is.
 - [x] **D.** Vlag `autoZoomActive: boolean` in Camera — handmatig zoomen/pannen zet slimme follow tijdelijk uit.
 - [x] **E.** Focus-knop (🎯) zet `autoZoomActive` terug op `true` én centreert op de boot.
-- [ ] **F.** QA: snap-to-bounds voorkomen dat camera buiten havengrenzen zoemt.
+- [x] **F.** Camera-clamp verwijderd: buiten de ontworpen haven is oneindig water en follow blijft altijd bij de boot.
+- [ ] **G.** QA: grote havens, oneindig water, startzoom en editor-pan/zoom testen op desktop en mobiel.
 
 #### 11. UC-811: Mobiele Editor — Touch Input & Volledig Scherm (Nieuw — 2 Mei 2026) 📱
 *Wens: in de Haven Editor op mobiel werken steigers/oevers tekenen en rechthoek-selectie niet goed door touch-conflicten. Daarnaast moet de editor in volledig scherm kunnen werken met een verbergbaar menu.*
@@ -423,6 +439,7 @@ Op basis van een uitgebreide analyse wordt de interface aanzienlijk geprofession
 | `src/data/harbors.ts` | Types, lege template, dynamische arrays, helper functies |
 | `src/core/GameState.ts` | Globale spel-staat (boot, haven, scenario, modus) |
 | `src/core/GameManager.ts` | Modus-wisseling, selectors, API integratie, game loop |
+| `src/core/HarborBounds.ts` | Dynamische haven-bounds, auto-expand en backwards-compatible fallback voor oude havens |
 | `src/core/ApiClient.ts` | Alle API communicatie |
 | `src/core/ScenarioRunner.ts` | Scenario gameplay logica (coins, spots, timer) |
 | `src/editor/HarborEditor.ts` | Haven editor (tekenen, alignment, cloud save, admin toggle) |
