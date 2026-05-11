@@ -20,6 +20,7 @@ import { GameBuilderController } from '../editor/GameBuilderController';
 import { GameRunner } from './GameRunner';
 import { hasCreatorAccess } from './roles';
 import { camera } from './Camera';
+import { normalizeHarborBounds } from './HarborBounds';
 
 export class GameManager {
     private customScenarios: ScenarioData[] = [];
@@ -162,6 +163,7 @@ export class GameManager {
             shores: hData.shores || [],
             npcs: hData.npcs || []
         };
+        normalizeHarborBounds(gameState.harbor);
     }
 
     // ── MODE ENTRY POINTS ────────────────────────────────────────────────────
@@ -785,6 +787,7 @@ export class GameManager {
                 if (heSelector.value === 'nieuw') {
                     gameState.harbor = JSON.parse(JSON.stringify(EMPTY_HARBOR_TEMPLATE));
                     gameState.harbor.id = `h_new_${Date.now()}`;
+                    normalizeHarborBounds(gameState.harbor);
                 } else {
                     const harbor = getHarborById(heSelector.value) || this.customHarbors.find(h => h.id === heSelector.value);
                     if (harbor) this.loadHarborState(harbor);

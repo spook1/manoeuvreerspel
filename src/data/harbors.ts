@@ -110,6 +110,14 @@ export interface BoatStart {
     heading: number; // degrees
 }
 
+/** Ontwerpvlak van een haven. Geen harde wereldgrens: water loopt door buiten deze bounds. */
+export interface HarborBounds {
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+}
+
 /**
  * HAVEN: De fysieke haven — steigers, palen, kikkers en standaard bootpositie.
  * Dit is de basis die de scenario-editor gebruikt als achtergrond.
@@ -121,6 +129,7 @@ export interface HarborData {
     jetties: HarborJetty[];
     piles: HarborPile[];
     boatStart: BoatStart;  // Standaard startpositie voor oefenmodus
+    bounds?: HarborBounds;  // Dynamisch ontwerpvlak voor editor/overview
 
     // Nieuwe objecten
     shores?: HarborShore[];   // Oeverstroken (rots, riet, beton)
@@ -167,6 +176,7 @@ export const EMPTY_HARBOR_TEMPLATE: HarborData = {
     name: 'Nieuwe Haven',
     version: '1.0',
     boatStart: { x: 200, y: 500, heading: 0 },
+    bounds: { minX: 0, minY: 0, maxX: 1200, maxY: 800 },
     wind: { direction: 0, force: 0 },
     jetties: [],
     piles: []

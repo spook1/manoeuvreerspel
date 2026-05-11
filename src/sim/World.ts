@@ -124,74 +124,7 @@ export class World {
         const mass = Constants.MASS;
         const inertia = Constants.INERTIA;
 
-        // 1. QUAY COLLISION (Y <= QUAY_Y)
-        // Hull points for Quay check (8 points)
-        const hullPoints = [
-            { lx: L * 0.92, ly: 0, name: 'bow' },
-            { lx: -L, ly: 0, name: 'stern' },
-            { lx: L * 0.70, ly: -(W * 0.8), name: 'port_shoulder' },
-            { lx: L * 0.70, ly: (W * 0.8), name: 'star_shoulder' },
-            { lx: L * 0.5, ly: -(W + Constants.FENDER_RADIUS), name: 'port_f' },
-            { lx: L * 0.5, ly: (W + Constants.FENDER_RADIUS), name: 'star_f' },
-            { lx: -L * 0.5, ly: -(W + Constants.FENDER_RADIUS), name: 'port_a' },
-            { lx: -L * 0.5, ly: (W + Constants.FENDER_RADIUS), name: 'star_a' },
-        ];
-
-        let maxOverlap = 0;
-        let totalImpulseVy = 0;
-        let totalImpulseVx = 0;
-        let totalImpulseOmega = 0;
-        for (const hp of hullPoints) {
-            const wx = boat.x + hp.lx * cosH - hp.ly * sinH;
-            const wy = boat.y + hp.lx * sinH + hp.ly * cosH;
-
-            if (wy < Constants.QUAY_Y) {
-                const overlap = Constants.QUAY_Y - wy;
-                if (overlap > maxOverlap) maxOverlap = overlap;
-
-                const rx = hp.lx * cosH - hp.ly * sinH;
-                const ry = hp.lx * sinH + hp.ly * cosH;
-
-                const vContactX = boat.vx - boat.omega * ry;
-                const vContactY = boat.vy + boat.omega * rx;
-
-                // Block motion into quay (Y < 0)
-                if (vContactY < 0) {
-                    const effectiveMass = 1 / (1 / mass + (rx * rx) / inertia);
-                    const j = -vContactY * effectiveMass; // Inelastic
-                    const impulse = Math.max(0, j);
-
-                    // Friction
-                    const mu = Constants.FENDER_FRICTION;
-                    let jX = -vContactX / (1 / mass + (ry * ry) / inertia);
-                    const maxFriction = mu * impulse;
-                    jX = Math.max(-maxFriction, Math.min(maxFriction, jX));
-
-                    totalImpulseVy += impulse / mass;
-                    totalImpulseVx += jX / mass;
-                    totalImpulseOmega += (rx * impulse - ry * jX) / inertia;
-
-                    if (gameState.showForces) {
-                        gameState.debugVectors.push({
-                            x: wx, y: wy,
-                            vx: jX, vy: impulse,
-                            color: '#ef4444' // Red for collision
-                        });
-                    }
-                }
-            }
-        }
-
-        if (Math.abs(totalImpulseVy) > 1e-4 || Math.abs(totalImpulseVx) > 1e-4) {
-            boat.vy += totalImpulseVy;
-            boat.vx += totalImpulseVx;
-            boat.omega += totalImpulseOmega;
-        }
-        if (maxOverlap > 0) {
-            boat.y += maxOverlap;
-        }
-
-        // 2. JETTY COLLISION
+        // 1. JETTY COLLISION
         // Check both Hull Corners AND Fenders against Jetty AABBs
         // Hull axial points (Bow, Stern, Beam)
         const corners = [

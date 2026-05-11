@@ -271,39 +271,6 @@ export class Render {
     drawHarbor(gameState: GameState) {
         const ctx = this.ctx;
 
-        // Base wood - Draw across a massive width to act as an infinite shoreline
-        const quayWidth = 5000; 
-
-        const quayGrad = ctx.createLinearGradient(0, 0, 0, Constants.QUAY_Y);
-        quayGrad.addColorStop(0, '#5c3d1e');
-        quayGrad.addColorStop(0.3, '#7c4f2a');
-        quayGrad.addColorStop(0.7, '#6b4226');
-        quayGrad.addColorStop(1, '#4a2e14');
-        ctx.fillStyle = quayGrad;
-        ctx.fillRect(-1000, 0, quayWidth + 1000, Constants.QUAY_Y);
-
-        // Horizontal plank lines
-        ctx.strokeStyle = 'rgba(0,0,0,0.15)';
-        ctx.lineWidth = 0.5;
-        for (let y = 12; y < Constants.QUAY_Y; y += 18) {
-            ctx.beginPath();
-            ctx.moveTo(-1000, y);
-            ctx.lineTo(quayWidth, y);
-            ctx.stroke();
-        }
-
-        // Quay edge (dark bottom border)
-        ctx.fillStyle = '#3a2010';
-        ctx.fillRect(-1000, Constants.QUAY_Y - 3, quayWidth + 1000, 3);
-
-        // Edge highlight
-        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-1000, Constants.QUAY_Y - 3);
-        ctx.lineTo(quayWidth, Constants.QUAY_Y - 3);
-        ctx.stroke();
-
         // === SHORES (drawn first, so they appear beneath jetties) ===
         this.drawShores(ctx, gameState);
 
@@ -312,9 +279,6 @@ export class Render {
 
         // === JETTIES (wood planks, on top of shores and NPCs) ===
         for (const j of gameState.harbor.jetties) {
-            // Skip the quay body itself (full-width, y=0 jetties)
-            if (j.y === 0 && j.w > 100) continue;
-
             ctx.save();
             // Rotation Logic (Center Pivot)
             if (j.angle && j.angle !== 0) {

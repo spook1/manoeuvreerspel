@@ -1,5 +1,6 @@
 import { GameState } from './GameState';
 import { Constants } from './Constants';
+import { getHarborBounds } from './HarborBounds';
 
 /**
  * Camera: overview, manual zoom/pan, plus a smart follow mode.
@@ -11,7 +12,8 @@ export class Camera {
     public active: boolean = true;
     public mode: 'overview' | 'follow' | 'free' = 'follow';
 
-    public zoomMin: number = 1.0; // Dynamically calculated max zoom out
+    public zoomMin: number = 0.12; // Max zoom out
+    private readonly ZOOM_MIN = 0.12;
     private readonly ZOOM_MAX = 3.0; // Max zoom in
     private viewportW: number = 800;
     private viewportH: number = 600;
@@ -33,6 +35,8 @@ export class Camera {
     }
 
     private setupControls() {
+        const isHarborEditorActive = () => document.body.classList.contains('mode-harbor-edit');
+
         // Desktop Scroll / Drag
         window.addEventListener('wheel', (e) => {
             if (!this.active) return;
@@ -45,6 +49,7 @@ export class Camera {
         }, { passive: false });
 
         window.addEventListener('mousedown', (e) => {
+            if (isHarborEditorActive()) return;
             if (!this.active || e.target !== document.getElementById('simCanvas')) return;
             this.isDragging = true;
             this.lastDragX = e.clientX;
@@ -78,6 +83,7 @@ export class Camera {
         };
 
         window.addEventListener('touchstart', (e) => {
+            if (isHarborEditorActive()) return;
             if (!this.active) return;
             const canvasTouches = getCanvasTouches(e.touches);
             if (canvasTouches.length === 0) return;
@@ -100,6 +106,7 @@ export class Camera {
         }, { passive: true });
 
         window.addEventListener('touchmove', (e) => {
+            if (isHarborEditorActive()) return;
             if (!this.active) return;
 
             const canvasTouches = getCanvasTouches(e.touches);
@@ -149,6 +156,7 @@ export class Camera {
         }, { passive: true });
 
         window.addEventListener('touchend', (e) => {
+            if (isHarborEditorActive()) return;
             const canvasTouches = getCanvasTouches(e.touches);
             if (canvasTouches.length === 0) {
                 this.isDragging = false;
@@ -169,16 +177,7 @@ export class Camera {
     public setViewport(w: number, h: number) {
         this.viewportW = w;
         this.viewportH = h;
-        
-        // Mobile screens are narrow, calculate the zoom required to see at least 1200 units width
-        const minRequiredWorldW = 1200;
-        const currentWorldWAtZoom1 = w / Constants.GAME_SCALE;
-        
-        if (currentWorldWAtZoom1 < minRequiredWorldW) {
-            this.zoomMin = currentWorldWAtZoom1 / minRequiredWorldW;
-        } else {
-            this.zoomMin = 1.0;
-        }
+        this.zoomMin = this.ZOOM_MIN;
 
         if (this.zoom < this.zoomMin) {
             this.zoom = this.zoomMin;
@@ -240,6 +239,13 @@ export class Camera {
             addPoint(x! + rw, y! + rh);
         };
 
+        const harborBounds = getHarborBounds(gameState.harbor);
+        addRect(
+            harborBounds.minX,
+            harborBounds.minY,
+            harborBounds.maxX - harborBounds.minX,
+            harborBounds.maxY - harborBounds.minY
+        );
         addPoint(gameState.boat.x, gameState.boat.y);
         addPoint(gameState.activeBoatStart?.x, gameState.activeBoatStart?.y);
         (gameState.harbor.jetties || []).forEach(j => addRect(j.x, j.y, j.w, j.h));
@@ -292,29 +298,7 @@ export class Camera {
             }
         }
 
-        // --- CONSTRAIN CAMERA ---
-        // Let's establish the bounds of the "scene".
-        // On desktop, the scene is exactly the viewport size at zoom=1.0.
-        // On mobile, to see the whole scene we need to pretend the scene is at least 1200 x 800.
-        const sceneW = Math.max(1200, this.viewportW / Constants.GAME_SCALE);
-        const sceneH = Math.max(800, this.viewportH / Constants.GAME_SCALE);
-        
-        // Current visible dimensions
-        const viewW_world = (this.viewportW / Constants.GAME_SCALE) / this.zoom;
-        const viewH_world = (this.viewportH / Constants.GAME_SCALE) / this.zoom;
-        
-        // Boundaries so the camera never shows space outside [0, sceneW] and [0, sceneH]
-        const minX = viewW_world / 2;
-        const maxX = Math.max(minX, sceneW - (viewW_world / 2));
-        
-        const minY = viewH_world / 2;
-        const maxY = Math.max(minY, sceneH - (viewH_world / 2));
-        
-        if (this.x < minX) this.x = minX;
-        if (this.x > maxX) this.x = maxX; 
-        
-        if (this.y < minY) this.y = minY;
-        if (this.y > maxY) this.y = maxY;
+        // Geen clamp: buiten het ontwerpvlak is oneindig water en follow blijft altijd bij de boot.
     }
 
     public applyTransform(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number) {

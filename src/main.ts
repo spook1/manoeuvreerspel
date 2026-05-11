@@ -178,8 +178,9 @@ function syncGameplayChrome() {
 }
 
 function loop() {
+    const isHarborEdit = gameState.gameMode === 'harbor-edit';
     const isEdit = gameState.gameMode === 'edit'
-        || gameState.gameMode === 'harbor-edit'
+        || isHarborEdit
         || gameState.gameMode === 'scenario-edit';
 
     if (!isEdit) {
@@ -194,6 +195,8 @@ function loop() {
             scenarioRunner.update(gameState, 16.666);
             GameRunner.checkGameOver();
         }
+    } else if (isHarborEdit) {
+        camera.active = true;
     } else {
         camera.active = false;
     }

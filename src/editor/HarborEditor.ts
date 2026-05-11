@@ -3,6 +3,8 @@ import { Constants } from '../core/Constants';
 import { ApiClient } from '../core/ApiClient';
 import { hasOfficialCurationAccess } from '../core/roles';
 import { drawShores, drawNPCBoats } from '../ui/DrawHarborEnvironment';
+import { camera } from '../core/Camera';
+import { expandHarborBoundsToContent, getHarborBounds } from '../core/HarborBounds';
 
 interface EditorAction {
     type: 'add' | 'delete' | 'move' | 'rotate';
@@ -25,7 +27,9 @@ export class HarborEditor {
     // Interaction State
     isDragging: boolean = false;
     isMarqueeSelecting: boolean = false;
+    isCameraPanning: boolean = false;
     dragStart: { x: number, y: number } | null = null;
+    lastPanClient: { x: number, y: number } | null = null;
     mousePos: { x: number, y: number } = { x: 0, y: 0 };
 
     // Selection
@@ -239,7 +243,7 @@ export class HarborEditor {
         if (!hint) return;
 
         switch (this.activeTool) {
-            case 'select': hint.textContent = 'Klik om te selecteren. Shift+Klik voor meer. Sleep om te verplaatsen. R=Roteer (10°), Del=Verwijder, Ctrl+C/V'; break;
+            case 'select': hint.textContent = 'Klik om te selecteren. Sleep om te verplaatsen. Scroll=zoom, middel/rechts slepen=pan. R=Roteer, Del=Verwijder, Ctrl+C/V'; break;
             case 'jetty': hint.textContent = 'Sleep om een steiger te trekken'; break;
             case 'pile': hint.textContent = 'Klik om een paal te plaatsen'; break;
             case 'cleat': hint.textContent = 'Klik om een kikker te plaatsen'; break;
@@ -255,6 +259,11 @@ export class HarborEditor {
         if (overlay) overlay.style.display = 'flex';
         const settings = document.getElementById('settingsPanel');
         if (settings) settings.style.display = 'none';
+
+        expandHarborBoundsToContent(gs.harbor, gs.scenario);
+        camera.active = true;
+        camera.fitToGameState(gs, true);
+        camera.mode = 'free';
 
         // Wire grid controls
         const gridSel = document.getElementById('heGridSize') as HTMLSelectElement | null;
@@ -299,6 +308,8 @@ export class HarborEditor {
         if (btnScenEdit) btnScenEdit.classList.remove('active');
 
         gameState.gameMode = 'practice';
+        this.isCameraPanning = false;
+        this.lastPanClient = null;
         this.unbindEvents();
     }
 
@@ -490,22 +501,10 @@ export class HarborEditor {
 
     draw(ctx: CanvasRenderingContext2D) {
         // ── GRID OVERLAY ──────────────────────────────────────────────────────
-        if (this.showGrid && this.gridSize > 1 && gameState.gameMode === 'harbor-edit') {
-            const cw = ctx.canvas.width / Constants.GAME_SCALE;
-            const ch = ctx.canvas.height / Constants.GAME_SCALE;
-            const gs = this.gridSize;
-
-            ctx.save();
-            ctx.strokeStyle = 'rgba(148, 163, 253, 0.10)';
-            ctx.lineWidth = 0.5;
-
-            for (let x = 0; x < cw; x += gs) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
-            }
-            for (let y = 0; y < ch; y += gs) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
-            }
-            ctx.restore();
+        if (gameState.gameMode === 'harbor-edit') {
+            expandHarborBoundsToContent(gameState.harbor);
+            this.drawDesignBounds(ctx);
+            this.drawGrid(ctx);
         }
 
         // Draw Ghost Jetty
@@ -715,16 +714,91 @@ export class HarborEditor {
         }
     }
 
+    private getVisibleWorldRect(ctx: CanvasRenderingContext2D) {
+        const cw = ctx.canvas.width / Constants.GAME_SCALE;
+        const ch = ctx.canvas.height / Constants.GAME_SCALE;
+        if (!camera.active) return { left: 0, top: 0, right: cw, bottom: ch };
+
+        const w = cw / camera.zoom;
+        const h = ch / camera.zoom;
+        return {
+            left: camera.x - w / 2,
+            top: camera.y - h / 2,
+            right: camera.x + w / 2,
+            bottom: camera.y + h / 2
+        };
+    }
+
+    private drawDesignBounds(ctx: CanvasRenderingContext2D) {
+        const bounds = getHarborBounds(gameState.harbor);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeRect(bounds.minX, bounds.minY, bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.95)';
+        ctx.font = 'bold 12px system-ui';
+        ctx.textBaseline = 'top';
+        ctx.fillText(
+            `${Math.round(bounds.maxX - bounds.minX)} x ${Math.round(bounds.maxY - bounds.minY)}`,
+            bounds.minX + 10,
+            bounds.minY + 10
+        );
+        ctx.restore();
+    }
+
+    private drawGrid(ctx: CanvasRenderingContext2D) {
+        if (!this.showGrid || this.gridSize <= 1) return;
+
+        const gs = this.gridSize;
+        const visible = this.getVisibleWorldRect(ctx);
+        const startX = Math.floor(visible.left / gs) * gs;
+        const endX = Math.ceil(visible.right / gs) * gs;
+        const startY = Math.floor(visible.top / gs) * gs;
+        const endY = Math.ceil(visible.bottom / gs) * gs;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 253, 0.10)';
+        ctx.lineWidth = 0.5;
+
+        for (let x = startX; x <= endX; x += gs) {
+            ctx.beginPath(); ctx.moveTo(x, visible.top); ctx.lineTo(x, visible.bottom); ctx.stroke();
+        }
+        for (let y = startY; y <= endY; y += gs) {
+            ctx.beginPath(); ctx.moveTo(visible.left, y); ctx.lineTo(visible.right, y); ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     /** Snap a value to the current grid */
     private snap(v: number): number {
         if (this.gridSize <= 1) return v;
         return Math.round(v / this.gridSize) * this.gridSize;
     }
 
-    private handlePointerDown = (e: PointerEvent) => {
+    private pointerToWorld(e: PointerEvent): { x: number, y: number } {
         const rect = this.canvas.getBoundingClientRect();
-        const x = this.snap((e.clientX - rect.left) / Constants.GAME_SCALE);
-        const y = this.snap((e.clientY - rect.top) / Constants.GAME_SCALE);
+        const world = camera.screenToWorld(e.clientX, e.clientY, rect);
+        return {
+            x: this.snap(world.x),
+            y: this.snap(world.y)
+        };
+    }
+
+    private handlePointerDown = (e: PointerEvent) => {
+        if (gameState.gameMode === 'harbor-edit' && (e.button === 1 || e.button === 2)) {
+            e.preventDefault();
+            this.isCameraPanning = true;
+            this.lastPanClient = { x: e.clientX, y: e.clientY };
+            return;
+        }
+
+        const pos = this.pointerToWorld(e);
+        const x = pos.x;
+        const y = pos.y;
         this.dragStart = { x, y };
 
         if (this.activeTool === 'select') {
@@ -816,9 +890,19 @@ export class HarborEditor {
     };
 
     private handlePointerMove = (e: PointerEvent) => {
-        const rect = this.canvas.getBoundingClientRect();
-        this.mousePos.x = this.snap((e.clientX - rect.left) / Constants.GAME_SCALE);
-        this.mousePos.y = this.snap((e.clientY - rect.top) / Constants.GAME_SCALE);
+        if (this.isCameraPanning && this.lastPanClient) {
+            const dx = (e.clientX - this.lastPanClient.x) / (Constants.GAME_SCALE * camera.zoom);
+            const dy = (e.clientY - this.lastPanClient.y) / (Constants.GAME_SCALE * camera.zoom);
+            camera.x -= dx;
+            camera.y -= dy;
+            camera.mode = 'free';
+            this.lastPanClient = { x: e.clientX, y: e.clientY };
+            return;
+        }
+
+        const pos = this.pointerToWorld(e);
+        this.mousePos.x = pos.x;
+        this.mousePos.y = pos.y;
 
         // Resize Interaction
         if (this.isDragging && this.resizeHandle && this.resizeStartGeometry && this.dragStart) {
@@ -919,6 +1003,12 @@ export class HarborEditor {
     };
 
     private handlePointerUp = (e?: PointerEvent) => {
+        if (this.isCameraPanning) {
+            this.isCameraPanning = false;
+            this.lastPanClient = null;
+            return;
+        }
+
         if (!this.dragStart) return;
 
         // Finish Resize
@@ -1026,6 +1116,7 @@ export class HarborEditor {
             gameState.harbor.wind.force = parseFloat(force.toFixed(1));
         }
 
+        expandHarborBoundsToContent(gameState.harbor);
         this.isDragging = false;
         this.isMarqueeSelecting = false;
         this.dragStart = null;
@@ -1198,15 +1289,20 @@ export class HarborEditor {
     }
 
     private buildHarborData(name: string) {
+        const bounds = expandHarborBoundsToContent(gameState.harbor);
         return {
             id: gameState.harbor.id || `custom_${Date.now()}`,
             name: name,
             version: "1.0",
             boatStart: gameState.harbor.boatStart || { x: 200, y: 500, heading: 0 },
+            bounds,
+            wind: gameState.harbor.wind,
             jetties: gameState.harbor.jetties,
             piles: gameState.harbor.piles,
             npcs: gameState.harbor.npcs,
-            shores: gameState.harbor.shores
+            shores: gameState.harbor.shores,
+            mooringSpots: gameState.harbor.mooringSpots,
+            coins: gameState.harbor.coins
         };
     }
 
@@ -1325,15 +1421,20 @@ export class HarborEditor {
             const currentDbId = Number((gameState.harbor as any).db_id);
             const hasCurrentDbId = Number.isFinite(currentDbId) && currentDbId > 0;
 
+            const bounds = expandHarborBoundsToContent(gameState.harbor);
             const harborData = {
                 id: saveAsCopy ? `custom_${Date.now()}` : (gameState.harbor.id || `custom_${Date.now()}`),
                 name: name,
                 version: "1.0",
                 boatStart: gameState.harbor.boatStart || { x: 200, y: 500, heading: 0 },
+                bounds,
+                wind: gameState.harbor.wind,
                 jetties: gameState.harbor.jetties,
                 piles: gameState.harbor.piles,
                 npcs: gameState.harbor.npcs,
-                shores: gameState.harbor.shores
+                shores: gameState.harbor.shores,
+                mooringSpots: gameState.harbor.mooringSpots,
+                coins: gameState.harbor.coins
             };
 
             if (!saveAsCopy && hasCurrentDbId) {
