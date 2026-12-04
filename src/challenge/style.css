@@ -24,8 +24,6 @@ h1 { font-size: clamp(20px, 3vw, 29px); margin: 4px 0 0; letter-spacing: -.6px; 
 .instruments button { padding: 6px 12px; margin-left: auto; }
 .instruments button + button { margin-left: 0; }
 .instruments { flex-wrap: wrap; }
-.mission #action-feedback { margin: 10px 0 0; color: #c8dce0; font-size: 14px; }
-.mission #action-feedback:empty { display: none; }
 .continue-routes { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px; }
 .continue-routes[hidden] { display: none; }
 .continue-routes a { color: #f4cb69; font-size: 16px; padding: 8px 0; }
