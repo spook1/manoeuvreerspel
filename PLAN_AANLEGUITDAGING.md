@@ -1,5 +1,75 @@
 # Bouwplan voor de eerste aanleguitdaging
 
+## Actueel overdrachtsplan voor de volgende werksessie — 4 december 2026
+
+De gebruiker wil nu uitsluitend een plan, geen verdere bouw of uitrol. Deze sectie is het actuele uitgangspunt; oudere passages hieronder beschrijven eerdere keuzes en voortgang. De nieuwe registratie-eis vervangt eerdere aannames dat gasten alle officiële levels mogen laden of delen.
+
+### Uitgangssituatie
+
+- Werkmap: `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`; branch: `codex/delen-en-wereldgrens`.
+- Werkende codebasis: commit `0d77b24`; eerdere vervolgplannen staan in `e06d27f` en `7104480`. Er is nog geen productie-uitrol van deze uitbreiding gedaan. De oorspronkelijke branch `codex/aanleguitdaging` blijft het terugvalpunt.
+- Gebouwd: drie beginnersoefeningen; routeweergave en delen in lessen en hoofdspel; routekaart bij voltooiing; een wereldgrens tekenen/opslaan in de haveneditor; duidelijke links naar het startscherm vanuit de beginnersoefeningen. De huidige lessen hebben nog een afzonderlijke omgeving en route-opname. Tussentijds bekijken beëindigt daar de poging: dat moet aangepast worden.
+- Laatste technische controle: productiebouw, twaalf Node-tests en acht Laravel-tests met veertig assertions geslaagd. Dit bewijst niet dat het nieuwe navigatieplan, routevolgen of de nieuwe registratiegrenzen al werken; die zijn nog niet gebouwd. De Laravel-tests zijn met tijdelijke SQLite-opslag uitgevoerd, niet op productiegegevens.
+- Lokale preview: `http://localhost:4322/`, met een afzonderlijke API-simulatie. Testmaker: `preview@local.test` / `haven`. Deellinks en opslag uit die preview werken alleen lokaal. Startscript buiten de repository: `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/local-preview/implementation.mjs`.
+
+### 1. Wat moet nog gebeuren, in bouwvolgorde?
+
+1. **Eén startlogica bouwen.** Leren manoeuvreren gaat direct naar de tutorialles waar je aan toe bent, met een lessenoverzicht om te herhalen. Spel spelen en Spel bovenin openen hetzelfde speloverzicht met Verdergaan en andere games. Vrij oefenen opent de havenkeuze. Stop het automatisch starten van het Demospel vanaf slechts één ingang. Zet de tutorial uitsluitend onder Leren manoeuvreren.
+2. **Oude en nieuwe tutorial samenvoegen.** Hergebruik de zes bestaande tutoriallevels en de verbeterde oefeningen, uitleg en vormgeving. Maak één leerlijn zonder dubbele versies. Voorstel leerdoelen: bediening/vooruit, sturen, achteruit varen, stilliggen op open water, langszij met drie landvasten en manoeuvreren met wind. Behoud originele inhoud/ID's als terugval en leg de mapping vast. Laat teksten en controles voor snelheid, houdtijd en lijnen overeenkomen.
+3. **Routes overal standaard maken.** Eén gedeelde route-opname en dezelfde routeweergave/resultaatkaart voor tutorial, games, vrij oefenen en eigen havens. Route & delen is altijd bereikbaar tijdens een poging en na succes of mislukking. Bekijken/delen pauzeert de boot en timers; sluiten laat dezelfde poging doorgaan. Herstart begint een nieuw spoor. Een deellink bevat de route tot het deelmoment en dezelfde opgeslagen haven/opdracht/instellingen. Leg na de eerste les kort uit hoe delen werkt.
+4. **Voortgang en registratie invoeren.** Bewaar bereikte en afgeronde levels per game/leerlijn en bied Verdergaan aan. Hervat een level vanaf het begin van de poging; bewaar geen halve fysieke simulatie als eerste uitvoering. Herhalen/herstarten mag geen punten verdubbelen of voortgang wissen. Begin met browseropslag onder de juiste accountidentiteit; zet gastpogingen apart. Synchroniseren tussen apparaten is een aparte vervolgstap en mag niet stilzwijgend beloofd worden. Bouw de toegangsregels uit sectie 2 zowel in de interface als de backend.
+5. **Routevolgen toevoegen.** Nieuw opdrachttype met doelroute, start, finish, opeenvolgende controlepunten en instelbare tolerantiestrook. Toon doelroute en eigen spoor verschillend. Controleer volgorde en afsnijden, ook bij lussen en kruisingen. Maak in de scenario-editor routes tekenen, punten aanpassen en een gevaren spoor als basis gebruiken mogelijk. Voeg Vaar mijn route na toe aan gedeelde routes. Houd deze losse uitdaging gescheiden van campagnevoortgang.
+6. **Havens en wereldgrenzen afronden.** Test tekenen, wissen, undo/redo, opslaan en herladen. Geef Muiderzand en de gebruikte oefenhavens bewust een geschikte grens; dit is nog niet automatisch voor bestaande havens gedaan. Controleer bootstart en doelen binnen het speelgebied. Kustvormen blijven aparte oeverobjecten.
+7. **Gebruikertest, herstellen en technische controle.** Voer de opdrachten uit sectie 3 uit, herstel gevonden blokkades en test opnieuw. Vul automatische controles aan voor toegang, voortgang, pauzeren/delen en routevolgen. Controleer naast de lokale simulatie ook de echte backend op een geïsoleerde testomgeving.
+8. **Publiceren.** Commit en push de featurebranch, maak een productiebackup en bewaar de huidige live frontend/backend. Publiceer backend en migratie vóór de frontend, controleer tutorialindeling en speldata, en test via HTTPS op twee apparaten met een gast en twee afzonderlijke accounts. Volg OPS_MANUAL.md voor uitrol/terugval. De eerder gemelde automatische certificaatvernieuwing/DirectAdmin-licentie moet bij livegang opnieuw gecontroleerd worden.
+
+### 2. Ontvanger speelt gratis de gedeelde route; het hele spel vraagt registratie
+
+**Productregel:** een deellink geeft gasttoegang tot precies die gedeelde uitdaging. De ontvanger kan starten, uitleg lezen, opnieuw proberen, de routes vergelijken en een eigen poging binnen dezelfde gedeelde haven/opdracht delen. Er verschijnt geen registratieblokkade vóór de eerste poging. Tutorial, andere games/levels, algemeen vrij oefenen, persoonlijke voortgang en editors vragen daarna inloggen of registreren. Haven- en scenario-editors vereisen bovendien de bestaande makersrechten.
+
+**Gewenste gastflow:**
+
+1. Open deellink → zie haven, voorbeeldroute, korte opdracht en Probeer deze route.
+2. Speel de losse uitdaging → bekijk eigen route naast de doelroute → Opnieuw of Deel mijn poging blijven beschikbaar zonder account.
+3. Kies Verder leren, Hele spel spelen of Vrij oefenen → toon één duidelijk venster met Maak een gratis account en Ik heb al een account. Terug naar de gedeelde uitdaging blijft mogelijk.
+4. Na registratie/inloggen → ga naar de gekozen bestemming; laat de speler niet opnieuw zoeken. Bewaar daarvoor het bedoelde scherm en eventueel de deeltoken. Bied aan het gastresultaat aan het account te bewaren; schrijf een gastuitdaging niet automatisch als voltooid campagnelevel weg.
+5. Het startscherm en de bediening van de gedeelde uitdaging blijven bereikbaar. Een ongeldige/verwijderde link toont een begrijpelijke melding en een ingang naar registreren/inloggen, zonder een leeg speelveld.
+
+**Backend en toegang:**
+
+- Behandel de bestaande lange willekeurige deeltoken als toegang tot één onveranderlijke kopie van haven/opdracht/doelroute. Geef via die token geen toegang tot de gehele havenbibliotheek, andere levels, accountgegevens of bewerken. Iedereen die de link krijgt kan deze ene kopie spelen; registratie voorkomt niet dat de oorspronkelijke ontvanger de link doorstuurt.
+- Beperk gastverzoeken tot de gedeelde kopie en, waar toegestaan, het delen van een eigen poging uit diezelfde kopie. Een gast mag geen willekeurige officiële haven/scenario-ID meegeven om daarmee een nieuwe deelkopie van een ander level op te halen.
+- De huidige code laat officiële games/havens/scenario's publiek laden en gasten daarvan nieuwe links maken. Pas die routes en de aanroepers aan: de volledige catalogus en normale speldata vereisen authenticatie; gasten krijgen alleen de gegevens van hun geldige gedeelde uitdaging. Alleen knoppen verbergen is onvoldoende.
+- Controleer ook oude URL's, `?start=game`, rechtstreekse scenario-aanvragen en de los ingebouwde lessen. Volledige lesinhoud die hardcoded in publiek JavaScript staat is niet af te schermen met uitsluitend een loginvenster; verplaats beschermde leveldefinities naar de geautoriseerde laadroute. De bediening en spelcode zelf kunnen publiek blijven.
+- Een aangemelde speler mag officiële opdrachten delen; het publiceren van een eigen privé-haven/opdracht blijft eigendom plus makersrechten vereisen. Een gastantwoord erft uitsluitend de gedeelde kopie. Houd deze regels gescheiden van beheerrechten en het openbaar publiceren van de bronhaven.
+- Zorg voor duidelijke meldingen bij verlopen login, onvoldoende rechten en ontbrekende bron. Behoud de bestaande snelheidslimiet op het aanmaken van deellinks. De lokale preview moet deze regels kunnen nabootsen, maar de echte backend is beslissend.
+
+**Acceptatie toegang:** test in een schone browsersessie zonder account, als gewone speler, als maker en als een andere eigenaar. Een gast kan de gedeelde uitdaging uitspelen en opnieuw delen, maar geen tweede willekeurig level via UI of API openen. Registreren/inloggen keert terug naar de gekozen bestemming. Deellinks blijven werken zonder bewerktoegang tot de oorspronkelijke privé-haven. Test ook afmelden en een andere account op dezelfde computer, zodat voortgang niet wordt vermengd.
+
+### 3. Hoe testen we de gebruiksvriendelijkheid?
+
+Doe eerst een korte proef met vijf mensen die het spel nog niet kennen: bijvoorbeeld drie beginners en twee mensen met vaarervaring, verdeeld over desktop en telefoon. Dit is een eerste ronde om problemen te vinden; het is geen bewijs dat alle gebruikers goed uitkomen. Plan ongeveer twintig minuten per persoon. De bouwer geeft doelen en observeert, maar legt de knoppen vooraf niet uit. Laat deelnemers hardop vertellen wat ze verwachten. Als iemand vastloopt, noteer eerst waar en waarom voordat je helpt.
+
+| Testopdracht | Waarop letten? |
+| --- | --- |
+| Open als gast een deellink en probeer de route | Begrijpt de speler wat gedeeld is, wat het doel is en hoe hij start, zonder voortijdig registratieverzoek? |
+| Vaar achteruit en leg de boot stil | Zijn gas, neutraal, resterende vaart en onder 0,5 kn duidelijk? Kan de speler voorwaarden en feedback begrijpen? |
+| Bekijk tijdens een poging de route en ga verder | Vindt de speler Route & delen? Pauzeren boot en timers, en blijft de poging behouden? |
+| Deel jouw poging en laat iemand de link openen | Vindt de ander dezelfde haven/opdracht en herkent hij voorbeeldroute versus eigen spoor? Is kopiëren/delen duidelijk? |
+| Ga verder naar het volledige spel en registreer/log in | Is duidelijk waarom dit nodig is, is teruggaan mogelijk en eindigt de speler na aanmelden op de bedoelde plek? |
+| Rond een level af, herlaad en ga verder | Zijn bereikt level, Verdergaan en opnieuw proberen voorspelbaar? Zijn startmenu en bovenbalk consistent? |
+| Maak als maker een haven met grens en test die | Begrijpt de maker de wereldgrens, blijft die na opslaan/herladen behouden en klopt de begrenzing tijdens varen? |
+
+Laat niet iedereen alle opdrachten doen als de sessie daardoor te lang wordt; verdeel de makerstaak over deelnemers met de juiste rol. Test routevolgen pas zodra het bestaat, inclusief een gewone bocht en een lus/kruising. Laat deelnemers aan het einde vertellen wat de drie hoofdingangen doen en wat er met een deellink wordt gedeeld.
+
+Noteer per taak: gelukt zonder hulp, tijd tot eerste bruikbare actie, verkeerde kliks, hulpvragen, concrete uitspraken en apparaat. Vraag daarna hoe makkelijk de taak voelde op een schaal van 1–5. Zet bevindingen op volgorde: blokkeert spelen/registreren, veroorzaakt verwarring/fouten, cosmetisch. Behandel technische fouten en onduidelijke bediening afzonderlijk zodat een tekstaanpassing geen defect maskeert.
+
+Voorlopig acceptatiedoel voor de eerste ronde: minstens vier van vijf testers kunnen hun eerste uitdaging starten, de route vinden/delen en de juiste vervolgingang herkennen zonder hulp. Elke fout die voortgang kwijtraakt, een gast buiten zijn gedeelde uitdaging laat komen, of registratie laat vastlopen moet vóór livegang verholpen zijn. Herhaal de belangrijkste opdrachten met enkele nieuwe testers na de verbeteringen. Test echte telefoonbediening en het delen naar een tweede apparaat op de gehoste testomgeving; localhost-links zijn daarvoor niet geschikt.
+
+### Startinstructie voor de volgende keer
+
+Lees deze actuele sectie en OPS_MANUAL.md, controleer branch/status en begin met de centrale navigatie en samenvoeging van de tutorial. Bouw de registratiegrens als onderdeel van die navigatie, inclusief de backendbeperkingen. Werk daarna gedeelde routefuncties, voortgang en routevolgen uit in de bovenstaande volgorde. Behoud de werkende codebasis en bestaande content; voer geen productie-uitrol uit op basis van alleen de lokale API-simulatie. Deze werksessie wijzigt uitsluitend het plan.
+
 ## Doel en eerste oplevering
 
 Een speler opent op telefoon of desktop een link, ziet de boot en de ligplaats, legt achteruit aan en krijgt direct feedback op de manoeuvre. Eén druk start een nieuwe poging onder dezelfde omstandigheden. Een vriend kan via de gedeelde link dezelfde uitdaging openen zonder account.
