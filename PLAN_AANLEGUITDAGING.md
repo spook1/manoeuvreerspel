@@ -113,3 +113,29 @@ Spel in de bovenbalk opent exact hetzelfde overzicht als Spel spelen op het star
 De huidige testversie staat op `http://localhost:4322/`. Dit is de versie vóór dit nieuwe navigatieplan. De lokale API gebruikt een kopie van openbare inhoud en afzonderlijke testopslag. Testmaker: `preview@local.test` / `haven`. Deellinks werken alleen op deze computer. Een test met een tweede apparaat volgt op een gehoste testomgeving of na uitrol. De planwijziging zelf vereist geen nieuwe build of speltests.
 
 Bij de volgende ronde: begin bij stap 1 en 2; bouw niet nog een derde instaproute. Neem de bestaande code, gedeelde routes en haveneditor mee. De oorspronkelijke featurebranch en scenario-ID's moeten terugzetten mogelijk houden.
+
+## Aanvulling: routes als vaste spelmogelijkheid en als opdracht
+
+Expliciete eis: bij **ieder** tutoriallevel, spellevel en vrije oefening wordt de eigen gevaren route opgenomen en zichtbaar getekend, zoals in de huidige losse beginnersoefeningen. Route bekijken en delen blijven tijdens de poging bereikbaar, ook voordat het level voltooid is en na een mislukte poging. Een deelactie pauzeert de poging en de timers. De gedeelde link legt het spoor tot dat moment en de bijbehorende haven/opdracht vast; de speler kan daarna verder varen. Deelknoppen mogen niet uitsluitend op het succesvenster staan. Eigen havens volgen de bestaande makersrechten.
+
+### Nieuw opdrachttype: volg een route
+
+Een maker kan in de scenario-editor een route tekenen met opeenvolgende punten, punten verplaatsen/verwijderen en begin/eind instellen. Een gevaren spoor kan ook als basis dienen. Toon de doelroute met een duidelijke start, finish, richting en zichtbare tolerantiestrook. De eigen gevaren route krijgt een andere kleur.
+
+De speler moet de route in de juiste volgorde doorvaren. Gebruik een tolerantiestrook en opeenvolgende controlepunten zodat een bocht afsnijden of direct naar de finish varen geen voltooiing geeft. De toegestane afwijking is instelbaar en moet bij de bootgrootte passen. Geef tijdens varen begrijpelijke feedback: volgende controlepunt, routevoortgang en te ver buiten de route. Het eerdere tijdverloop hoeft niet exact nagevaren te worden. Beoordeel eerst correct volgen en veilig manoeuvreren; een tijdvergelijking is aanvullend. Laat de maker alleen voorwaarden kiezen die het spel daadwerkelijk controleert.
+
+### Elkaar uitdagen via een gedeeld spoor
+
+1. Speler A vaart in een level of haven en kiest Route delen.
+2. De gedeelde pagina toont de haven en het spoor met twee duidelijke acties: Dezelfde opdracht proberen en Vaar mijn route na.
+3. Vaar mijn route na maakt van het gedeelde spoor de doelroute voor een losse routevolg-uitdaging. De ontvanger kan als gast meteen beginnen, zonder editorrechten op de oorspronkelijke haven.
+4. Na afloop ziet speler B beide routes en het resultaat: route gevolgd, afwijking, eventuele aanrakingen en tijd. De eigen poging kan weer gedeeld worden als antwoord of nieuwe uitdaging; het spel verstuurt zelf geen berichten.
+5. Een te kort spoor of een spoor met alleen stilstand levert geen routevolg-uitdaging op. Laat de speler weten wat er ontbreekt. Vereenvoudig lange sporen zonder bochten en betekenisvolle bewegingen te verliezen.
+
+Maak in de opgeslagen opdracht onderscheid tussen de doelroute en de route van een poging. Bewaar havenkopie, relevante vaarinstellingen, routevolgvoorwaarden en versie in de deellinkgegevens. Een routevolg-uitdaging verandert de oorspronkelijke opdracht of eigen leerlijnvoortgang niet. Gedeelde resultaten zijn informele vergelijkingen; een betrouwbare openbare ranglijst vraagt afzonderlijke validatie en valt buiten de eerste uitvoering.
+
+### Uitvoering en acceptatie
+
+Na het gelijk trekken van startmenu/tutorial en de gezamenlijke routecomponent: voeg het routevolg-opdrachttype toe, vervolgens route tekenen in de scenario-editor en daarna Vaar mijn route na bij gedeelde sporen. Makers kunnen routelevels opslaan in eigen havens; spelers kunnen losse uitdagingen starten vanuit reeds gedeelde havenkopieën.
+
+Controleer tussentijds delen bij alle speltypen, doorvaren na sluiten van het deelvenster, route blijven tekenen na herstart en gastlinks op een tweede apparaat. Test bij routevolgen een geldige route, afsnijden, verkeerde volgorde, lussen/kruisingen, omgekeerde richting, buiten de tolerantiestrook varen en een ongeldig kort spoor. Deze uitbreiding is een bouwplan voor de volgende ronde en is nog niet geïmplementeerd.
