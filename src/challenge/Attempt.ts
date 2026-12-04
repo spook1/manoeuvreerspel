@@ -1,6 +1,8 @@
 import type { BoatState } from '../types';
 
-export const BERTH = { x: 380, y: 350, width: 145, height: 85, angle: 0 };
+// The water-side edge of the quay and the assessment area share the same boundary.
+export const QUAY = { x: 330, y: 330, width: 270, height: 12 };
+export const BERTH = { x: 350, y: QUAY.y + QUAY.height, width: 230, height: 48, angle: 0 };
 export const MAX_SPEED = 0.5;
 export const HOLD_SECONDS = 3;
 export const MAX_SECONDS = 180;
@@ -13,9 +15,9 @@ export const LEVELS = [
       rule: 'Onder 0,5 knoop · 3 seconden · op open water',
       help: 'Je begint met achterwaartse vaart. Geef een beetje vooruit om af te remmen. Zet daarna neutraal. Blijf 3 seconden onder 0,5 knoop in de cirkel.',
       success: 'Je hebt de boot stilgelegd.' },
-    { title: 'Aanleggen en vastmaken', task: 'Vaar achteruit de ligplaats in en maak 3 landvasten vast.',
+    { title: 'Langszij aanleggen', task: 'Leg achteruit langszij de wal aan en maak 3 landvasten vast.',
       rule: 'Onder 0,5 knoop · 3 landvasten · 3 seconden',
-      help: 'Vaar achteruit de ligplaats in, met de boeg naar rechts. Rem af. Klik of tik op een kruisje op de boot en daarna op een paal om een landvast vast te maken. Herhaal voor 3 lijnen. Blijf 3 seconden onder 0,5 knoop.',
+      help: 'Vaar achteruit naast de wal, met de boeg naar rechts. Leg de boot dicht langs de wal in de gele strook. Rem af. Klik of tik op een kruisje op de boot en daarna op een paal aan de wal om een landvast vast te maken. Herhaal voor 3 lijnen. Blijf 3 seconden onder 0,5 knoop.',
       success: 'Aangelegd en vastgemaakt.' }
 ];
 const PIXELS_PER_KNOT = 3.43;
@@ -45,6 +47,7 @@ export class Attempt {
     previousX: number;
     track: { x: number; y: number }[] = [];
     private sampleTime = 0;
+    private reverseDistance = 0;
 
     constructor(start: { x: number; y: number }, public readonly level = 3) {
         this.previousX = start.x;
@@ -61,12 +64,10 @@ export class Attempt {
         }
         const longitudinalSpeed = boat.vx * Math.cos(boat.heading) + boat.vy * Math.sin(boat.heading);
         const forwardFacing = Math.cos(boat.heading) > Math.cos(20 * Math.PI / 180);
-        const mouthX = BERTH.x + BERTH.width;
-        if (this.previousX >= mouthX && boat.x < mouthX) {
-            this.enteredBackwards = longitudinalSpeed < 0 && forwardFacing
-                && boat.y > BERTH.y && boat.y < BERTH.y + BERTH.height;
+        if (longitudinalSpeed < 0 && forwardFacing) {
+            this.reverseDistance += Math.max(0, this.previousX - boat.x);
+            this.enteredBackwards ||= this.reverseDistance >= 10;
         }
-        if (boat.x > mouthX) this.enteredBackwards = false;
         this.previousX = boat.x;
         const speed = Math.hypot(boat.vx, boat.vy) / PIXELS_PER_KNOT;
         if (this.level === 1) {
@@ -93,8 +94,8 @@ export class Attempt {
         } else if (this.elapsed >= MAX_SECONDS) {
             this.finished = true;
         }
-        if (!inPlace) return 'Vaar achteruit het gele vak in. Houd je boeg naar buiten.';
-        if (!forwardFacing || !this.enteredBackwards) return 'Vaar naar buiten en steek achteruit in, met de boeg naar rechts.';
+        if (!inPlace) return 'Leg de boot dicht langszij de wal, binnen de gele strook.';
+        if (!forwardFacing || !this.enteredBackwards) return 'Vaar een stukje achteruit langs de wal, met de boeg naar rechts.';
         if (speed >= MAX_SPEED) return 'Bijna! Rem rustig af tot onder 0,5 knoop.';
         if (lines < 3) return `Maak nu 3 landvasten vast. Er zitten ${lines} vast.`;
         return 'Goed zo. Houd de boot hier nog even rustig.';

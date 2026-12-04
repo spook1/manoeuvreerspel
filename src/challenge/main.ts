@@ -6,7 +6,7 @@ import { Boat } from '../sim/Boat';
 import { Render } from '../ui/Render';
 import { camera } from '../core/Camera';
 import { touchUI } from '../ui/TouchUI';
-import { Attempt, BERTH, LEVELS } from './Attempt';
+import { Attempt, BERTH, LEVELS, QUAY } from './Attempt';
 
 const render = new Render('simCanvas', '#153f50');
 render.setGameState(gameState);
@@ -58,14 +58,12 @@ function restart() {
         boatStart: { x: 620, y: 392, heading: 0 },
         wind: { direction: 0, force: 0 },
         piles: level === 3 ? [
-            { id: 'paal-a', type: 'pile', x: 405, y: 344 },
-            { id: 'paal-b', type: 'pile', x: 455, y: 344 },
-            { id: 'paal-c', type: 'pile', x: 495, y: 440 }
+            { id: 'paal-a', type: 'pile', x: 395, y: 340 },
+            { id: 'paal-b', type: 'pile', x: 455, y: 340 },
+            { id: 'paal-c', type: 'pile', x: 515, y: 340 }
         ] : [],
         jetties: level === 3 ? [
-            { id: 'boven-' + attemptNumber, x: 350, y: 330, w: 190, h: 12, angle: 0 },
-            { id: 'onder-' + attemptNumber, x: 350, y: 443, w: 190, h: 12, angle: 0 },
-            { id: 'achter-' + attemptNumber, x: 338, y: 330, w: 12, h: 125, angle: 0 }
+            { id: 'wal-' + attemptNumber, x: QUAY.x, y: QUAY.y, w: QUAY.width, h: QUAY.height, angle: 0 }
         ] : []
     };
     gameState.resetBoat();
@@ -135,7 +133,7 @@ function drawBerth(ctx: CanvasRenderingContext2D) {
     ctx.fillStyle = '#f4cb69';
     ctx.font = '12px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText('LIGPLAATS', BERTH.x + BERTH.width / 2, BERTH.y - 22);
+    ctx.fillText('LANGSZIJ AANLEGGEN', BERTH.x + BERTH.width / 2, BERTH.y - 22);
 }
 
 function drawTrack(ctx: CanvasRenderingContext2D) {

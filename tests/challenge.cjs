@@ -12,7 +12,7 @@ const compiledModule = new Module('challenge');
 compiledModule._compile(compiled, 'challenge.cjs');
 const { Attempt, insideBerth } = compiledModule.exports;
 const boat = (changes = {}) => ({
-    x: 450, y: 392, heading: 0, vx: 0, vy: 0, length: 72, width: 24,
+    x: 450, y: 358, heading: 0, vx: 0, vy: 0, length: 72, width: 24,
     ...changes
 });
 function enter(attempt, changes = {}) {
@@ -32,7 +32,7 @@ test('requires a backwards entrance and three slow seconds with the entire hull 
     assert.ok(attempt.track.length > 1);
 });
 test('a forward entrance, excessive speed, wrong heading or partial hull cannot finish', () => {
-    for (const invalid of [{ vx: 3 }, { heading: Math.PI / 2 }, { x: 510 }]) {
+    for (const invalid of [{ vx: 3 }, { heading: Math.PI / 2 }, { x: 570 }]) {
         const attempt = new Attempt({ x: 620, y: 392 });
         enter(attempt);
         settle(attempt, invalid);
@@ -42,7 +42,18 @@ test('a forward entrance, excessive speed, wrong heading or partial hull cannot 
     enter(forward, { vx: 1 });
     settle(forward);
     assert.equal(forward.success, false);
-    assert.equal(insideBerth(boat({ x: 510 })), false);
+    assert.equal(insideBerth(boat({ x: 570 })), false);
+});
+test('a moored boat close to the quay counts, while open water and overlapping the quay do not', () => {
+    for (const y of [355, 358, 370]) {
+        assert.equal(insideBerth(boat({ y })), true);
+        const attempt = new Attempt({ x: 620, y: 392 }, 3);
+        enter(attempt);
+        settle(attempt, { y });
+        assert.equal(attempt.success, true);
+    }
+    assert.equal(insideBerth(boat({ y: 392 })), false);
+    assert.equal(insideBerth(boat({ y: 346 })), false);
 });
 test('a new attempt has a fresh clock, track, entrance and hold state', () => {
     const first = new Attempt({ x: 620, y: 392 });
