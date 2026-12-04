@@ -4,6 +4,7 @@ import { attachLocalPoint, getAttachmentWorld } from '../core/Utils';
 import { editor } from '../editor/HarborEditor';
 import { drawShores, drawNPCBoats } from './DrawHarborEnvironment';
 import { camera } from '../core/Camera';
+import { validWorldBounds } from '../core/WorldBounds';
 
 export class Render {
     canvas: HTMLCanvasElement;
@@ -178,6 +179,21 @@ export class Render {
 
         this.ctx.fillStyle = this.waterColor;
         this.ctx.fillRect(left, top, w, h);
+        const bounds = gameState.harbor.worldBounds;
+        if (validWorldBounds(bounds)) {
+            const ctx = this.ctx;
+            ctx.save();
+            ctx.fillStyle = '#345646';
+            ctx.beginPath();
+            ctx.rect(left, top, w, h);
+            ctx.rect(bounds.minX, bounds.minY, bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
+            ctx.fill('evenodd');
+            ctx.strokeStyle = '#f4cb69';
+            ctx.setLineDash([8, 8]);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bounds.minX, bounds.minY, bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
+            ctx.restore();
+        }
         
         this.drawWaves(gameState, left, top, w, h);
     }

@@ -21,6 +21,8 @@ import { GameRunner } from './GameRunner';
 import { hasCreatorAccess } from './roles';
 import { camera } from './Camera';
 import { normalizeHarborBounds } from './HarborBounds';
+import { voyage, type SharedVoyage } from './Voyage';
+import { clearSharedRoute, showVoyagePanel } from '../ui/VoyagePanel';
 
 export class GameManager {
     private customScenarios: ScenarioData[] = [];
@@ -148,6 +150,7 @@ export class GameManager {
     }
 
     private loadHarborState(harbor: any) {
+        if (harbor.id !== 'shared') clearSharedRoute();
         const hData = JSON.parse(JSON.stringify(harbor));
 
         // Ensure all harbor objects have an ID for scenario referencing
@@ -412,9 +415,11 @@ export class GameManager {
 
     resetCurrentLevel() {
         if (gameState.gameMode === 'game') {
-            if (gameState.scenario) this.startScenario(gameState.scenario.id);
+            if (GameRunner.isPlaying) GameRunner.playCurrentScenario();
+            else if (gameState.scenario) this.startScenario(gameState.scenario);
         } else {
             gameState.resetBoat();
+            voyage.begin(gameState);
         }
     }
 
@@ -429,6 +434,7 @@ export class GameManager {
         gameState.scenario = null;
         Constants.reset(); // Voorkom dat scenario-physics blijven hangen na een game
         this.applyBodyMode('practice');
+        clearSharedRoute();
 
         const dash = document.getElementById('gameDashboard');
         if (dash) dash.style.display = 'grid';
@@ -441,6 +447,31 @@ export class GameManager {
         const scenarioOverlay = document.getElementById('scenarioEditorOverlay');
         if (scenarioOverlay) scenarioOverlay.style.display = 'none';
         this.syncWindControlsToActiveWind();
+        voyage.begin(gameState);
+    }
+
+    openSharedVoyage(snapshot: SharedVoyage) {
+        if (!snapshot.harbor) throw new Error('Deze deellink bevat geen haven.');
+        const harbor = structuredClone(snapshot.harbor);
+        // Keep shared snapshots separate from the cloud catalog, which refreshes asynchronously.
+        this.sharedHarbor = harbor;
+        if (snapshot.scenario) {
+            this.startScenario(snapshot.scenario, false, { deferRunner: true, overview: true });
+        } else {
+            this.loadHarborState(harbor);
+            this.startPracticeMode();
+            if (snapshot.practicePhysics) this.applyScenarioPhysics(snapshot.practicePhysics);
+            gameState.resetBoat();
+            voyage.begin(gameState);
+            camera.fitToGameState(gameState);
+            (window as any).practiceMenuClosed = true;
+        }
+    }
+
+    private sharedHarbor: HarborData | null = null;
+
+    harborIdForDatabaseId(id: number): string {
+        return officialHarbors.some(h => h.id === `official_${id}`) ? `official_${id}` : `custom_${id}`;
     }
 
     startGameMode() {
@@ -471,7 +502,8 @@ export class GameManager {
 
         if (!scenario) { console.error(`Scenario niet gevonden!`); return; }
 
-        const harbor = getHarborById(scenario.harborId) || this.customHarbors.find(h => h.id === scenario.harborId);
+        const harbor = (scenario.harborId === 'shared' ? this.sharedHarbor : null)
+            || getHarborById(scenario.harborId) || this.customHarbors.find(h => h.id === scenario.harborId);
         if (!harbor) { console.error(`Haven '${scenario.harborId}' niet gevonden!`); return; }
 
         this.loadHarborState(harbor);
@@ -483,9 +515,11 @@ export class GameManager {
         
         gameState.coins = [];
 
+        Constants.reset();
         if (scenario.physics) this.applyScenarioPhysics(scenario.physics);
 
         gameState.resetBoat();
+        voyage.begin(gameState);
         this.updateUI();
         this.syncWindControlsToActiveWind();
 
@@ -498,14 +532,8 @@ export class GameManager {
         }
 
         scenarioRunner.onComplete = () => {
-            const status = document.getElementById('status');
-            const box = document.getElementById('status-message-box');
-            if (status && box) {
-                status.textContent = `Scenario voltooid! Score: ${Math.floor(gameState.score)}`;
-                status.style.color = '#4ade80';
-                box.style.display = 'block';
-                setTimeout(() => box.style.display = 'none', 4000);
-            }
+            showVoyagePanel({ title: 'Opdracht voltooid!', next: 'Opnieuw proberen',
+                onContinue: () => this.resetCurrentLevel() });
         };
 
         scenarioRunner.onFail = () => {
@@ -747,6 +775,7 @@ export class GameManager {
                         this.loadHarborState(harbor);
                         gameState.scenario = null;
                         gameState.resetBoat();
+                        voyage.begin(gameState);
                         this.updateWindDisplay();
                         (window as any).practiceMenuClosed = true;
                     }

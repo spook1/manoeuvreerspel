@@ -129,3 +129,19 @@ Het spel gebruikt het gedeelde certificaat `/usr/local/directadmin/data/users/ad
 
 DirectAdmin meldt dat de licentie is verlopen en stelt daarom een gevraagde certificaatvernieuwing uit. De bestaande standalone client kan worden gestart met `/usr/local/directadmin/scripts/letsencrypt.sh renew netwerkspel.nl 4096`. Deze behoudt de domeinnamen uit het bestaande certificaat. Controleer na een geslaagde aanvraag `httpd -t` en laad Apache opnieuw met `systemctl reload httpd`. Verifieer vervolgens de certificaatketen en vervaldatum vanaf buiten de server. Herstel de DirectAdmin-licentie om de automatische taakverwerking weer te laten functioneren.
 Herstel geslaagd. Het nieuwe certificaat is geldig tot 4 maart 2027. Apache is na een geslaagde configuratiecontrole herladen. Een externe HTTPS-controle geeft HTTP 200 en de officiële game-API is bereikbaar.
+
+## Routes delen en wereldgrenzen — nog uit te rollen
+
+Branch `codex/delen-en-wereldgrens` is gebaseerd op `2e1a031` van `codex/aanleguitdaging`. De bron staat in de lokale worktree `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`. De oorspronkelijke branch blijft beschikbaar als terugvalpunt.
+
+De frontend gebruikt nu `POST /api/shared-voyages` en `GET /api/shared-voyages/{token}`. Publiceer de backend en voer de nieuwe migratie `2026_12_04_160000_create_shared_voyages_table.php` uit voordat de nieuwe frontend wordt gepubliceerd. Gebruik de bestaande deploymentprocedure, maak eerst een databasebackup en voer daarna in de backendcontainer `php artisan migrate --force` en `php artisan optimize:clear` uit. De backend gebruikt de reeds aanwezige Sanctum-authenticatie. De nieuwe tabel bevat een kopie van haven/opdracht en route; bestaande havens en scenario's worden niet gewijzigd. Controleer de openstaande migraties vooraf: oudere role-migraties zijn MySQL-specifiek.
+
+Een link geeft iedereen die de link heeft lees- en speeltoegang tot deze kopie. Officiële opdrachten en de drie ingebouwde lessen kunnen gasten delen. Een eigen privé-haven/opdracht delen vereist eigendom en de rol pro, gamemaster of beheerder; beheerders kunnen ook andere bronnen delen. Een ontvanger mag een gedeelde kopie opnieuw delen met een eigen route. Dit geeft geen bewerkrechten op de oorspronkelijke haven. De routes zijn voorbeeldsporen, geen geverifieerde ranglijstresultaten. De bronhaven en opdracht moeten vooraf zijn opgeslagen. De kopie wordt op het moment van delen uit de opgeslagen bron gemaakt.
+
+`worldBounds` is een optioneel veld in de haven-JSON. Het beperkt de hele cameraviewport en de boot tijdens het varen. De editor blijft vrij beweegbaar. Bestaande havens krijgen niet automatisch een grens: teken die per haven met Wereldgrens en sla op. Een grens is een rechthoekig speelgebied; kustvormen blijven aparte oeverobjecten.
+
+Verificatie: productiebouw en twaalf Node-tests geslaagd; acht echte Laravel API-tests met veertig assertions geslaagd in een tijdelijke containerdirectory met SQLite in het geheugen. Productiegegevens zijn hierbij niet gebruikt. Browsercontrole bevestigt route delen/openen en terugkeren vanuit de lesuitleg naar het startscherm. Haven tekenen/opslaan/herladen en echte mobiele bediening vragen nog een gebruikersproef.
+
+De lokale preview op `http://localhost:4322/` gebruikt een afzonderlijke API-simulatie en lokale opslag, geen productiebackend. Lokale testmaker: `preview@local.test`, wachtwoord `haven`. Deellinks uit deze preview werken alleen op deze computer. Startscript buiten de repository: `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/local-preview/implementation.mjs`.
+
+Terugdraaien: publiceer de vooraf bewaarde frontend/backendversie `2e1a031` opnieuw. De nieuwe tabel kan blijven bestaan, zodat gedeelde gegevens behouden blijven bij een volgende uitrol. Een rollback van de tabel wist de deellinks en is voor terugzetten van de spelversie niet nodig.

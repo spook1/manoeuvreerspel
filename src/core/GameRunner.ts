@@ -3,6 +3,7 @@ import { gameState } from './GameState';
 import { GameManager } from './GameManager';
 import { scenarioRunner } from './ScenarioRunner';
 import { camera } from './Camera';
+import { showVoyagePanel } from '../ui/VoyagePanel';
 
 export class GameRunner {
     static activeGame: any = null;
@@ -27,6 +28,7 @@ export class GameRunner {
             this.isPlaying = true;
             this.gameOverShown = false;
             this.updateUI();
+            await manager.populateHarborSelector();
             this.playCurrentScenario();
         } catch(e) {
             console.error("Could not load game:", e);
@@ -53,7 +55,7 @@ export class GameRunner {
             instructions: raw.json_data?.instructions,
             harborId: raw.harbor
                 ? (raw.harbor.is_official ? `official_${raw.harbor_id}` : `custom_${raw.harbor_id}`)
-                : `official_${raw.harbor_id}`,
+                : this.gameManager.harborIdForDatabaseId(raw.harbor_id),
             is_official: raw.is_official || false,
             wind: raw.json_data?.wind || { direction: 0, force: 0 },
             mooringSpots: raw.json_data?.mooringSpots || [],
@@ -128,8 +130,13 @@ export class GameRunner {
 
     static onScenarioComplete() {
         if (!this.isPlaying) return;
-        this.currentIndex++;
-        this.playCurrentScenario();
+        const firstTutorial = this.currentIndex === 0 && /tutorial/i.test(this.activeGame?.name ?? '');
+        showVoyagePanel({ title: 'Level voltooid!',
+            explanation: firstTutorial ? 'Dit is jouw gevaren route. Met Route delen maak je een link naar deze opdracht en jouw route. De ontvanger kan meteen zelf varen. Dat kan bij ieder level, ook in een eigen haven.' : undefined,
+            next: 'Volgende stap', onContinue: () => {
+                this.currentIndex++;
+                this.playCurrentScenario();
+            } });
     }
 
     static onScenarioFail() {

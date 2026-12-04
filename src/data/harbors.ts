@@ -130,6 +130,7 @@ export interface HarborData {
     piles: HarborPile[];
     boatStart: BoatStart;  // Standaard startpositie voor oefenmodus
     bounds?: HarborBounds;  // Dynamisch ontwerpvlak voor editor/overview
+    worldBounds?: HarborBounds; // Vast speelgebied, afzonderlijk getekend door de havenmaker
 
     // Nieuwe objecten
     shores?: HarborShore[];   // Oeverstroken (rots, riet, beton)

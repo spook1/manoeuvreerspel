@@ -7,6 +7,12 @@ import { Render } from '../ui/Render';
 import { camera } from '../core/Camera';
 import { touchUI } from '../ui/TouchUI';
 import { Attempt, BERTH, LEVELS, QUAY } from './Attempt';
+import { ApiClient } from '../core/ApiClient';
+import type { TrackPoint } from '../core/Voyage';
+
+let exampleRoute: TrackPoint[] = [];
+let sharedLevel: number | null = null;
+let currentShareUrl = '';
 
 const render = new Render('simCanvas', '#153f50');
 render.setGameState(gameState);
@@ -45,6 +51,7 @@ function fitCamera() {
 }
 
 function restart() {
+    currentShareUrl = '';
     if (result.open) result.close();
     if (help.open) help.close();
     resetInput();
@@ -137,6 +144,15 @@ function drawBerth(ctx: CanvasRenderingContext2D) {
 }
 
 function drawTrack(ctx: CanvasRenderingContext2D) {
+    if (sharedLevel === level && exampleRoute.length) {
+        ctx.save();
+        ctx.strokeStyle = '#f4cb6988';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        exampleRoute.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        ctx.stroke(); ctx.restore();
+    }
     ctx.strokeStyle = '#bdeee1';
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
@@ -156,7 +172,7 @@ function finish() {
     element('result-title').textContent = attempt.success ? LEVELS[level - 1].success : 'Nog een keer proberen?';
     const seconds = Math.round(attempt.elapsed);
     element('result-detail').textContent = attempt.success
-        ? `Niveau ${level} voltooid in ${seconds} s. ${level === 3 ? 'Je ligt vast met 3 landvasten.' : 'Klaar voor de volgende stap?'}`
+        ? `Niveau ${level} voltooid in ${seconds} s. ${level === 3 ? 'Je ligt vast met 3 landvasten.' : level === 1 ? 'Dit is jouw route. Met Route delen stuur je deze oefening en jouw route naar iemand die het zelf kan proberen. Dit kan bij ieder level, ook in een eigen haven.' : 'Klaar voor de volgende stap?'}`
         : `Je poging duurde ${seconds} s. ${LEVELS[level - 1].help}`;
     element('next').hidden = !attempt.success || level === 3;
     element('continue-routes').hidden = !attempt.success || level !== 3;
@@ -228,15 +244,23 @@ function frame(now: number) {
 }
 
 async function share() {
-    const url = new URL(`uitdaging.html?v=2&niveau=${level}`, location.href).href;
     const text = attempt.success
         ? `Ik haalde niveau ${level} in ${Math.round(attempt.elapsed)} seconden. Lukt het jou ook?`
         : `Probeer niveau ${level} van het manoeuvreerspel.`;
     const field = element<HTMLInputElement>('share-link');
-    field.hidden = false;
-    field.value = text + ' ' + url;
-    element('share-status').textContent = 'De link naar deze uitdaging staat hieronder.';
+    const button = element<HTMLButtonElement>('share');
+    button.disabled = true;
+    element('share-status').textContent = 'Deellink met je route maken…';
     try {
+        if (!currentShareUrl) {
+            const track = attempt.track.map((point, index) => ({ ...point, t: Math.min(attempt.elapsed, index * 0.15) }));
+            const created = await ApiClient.createSharedVoyage({ lesson: level, track });
+            currentShareUrl = new URL(`uitdaging.html?share=${created.token}`, location.href).href;
+        }
+        const url = currentShareUrl;
+        field.hidden = false;
+        field.value = url;
+        element('share-status').textContent = 'De link bevat deze oefening en jouw voorbeeldroute.';
         if (navigator.share) await navigator.share({ title: 'Achteruit aanleggen', text, url });
         else {
             await navigator.clipboard.writeText(text + ' ' + url);
@@ -244,9 +268,9 @@ async function share() {
         }
     } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
-        field.select();
-        element('share-status').textContent = 'Kopieer deze link om iemand uit te dagen.';
-    }
+        if (currentShareUrl) { field.select(); element('share-status').textContent = 'Kopieer deze link om iemand uit te dagen.'; }
+        else element('share-status').textContent = (error as Error).message;
+    } finally { button.disabled = false; }
 }
 
 element('restart').onclick = restart;
@@ -291,6 +315,26 @@ window.addEventListener('focus', () => {
     previousTime = performance.now();
     element('paused').hidden = true;
 });
-restart();
-help.showModal();
-requestAnimationFrame(frame);
+async function initialize() {
+    const token = new URLSearchParams(location.search).get('share');
+    if (token) {
+        try {
+            const snapshot = await ApiClient.getSharedVoyage(token);
+            if (!snapshot.lesson) {
+                location.replace(`index.html?share=${encodeURIComponent(token)}`);
+                return;
+            }
+            level = snapshot.lesson;
+            sharedLevel = level;
+            exampleRoute = snapshot.track;
+        } catch (error) {
+            element('share-status').textContent = (error as Error).message;
+            alert('De gedeelde route kon niet worden geladen. Je kunt de oefening wel zelf proberen.');
+        }
+    }
+    restart();
+    if (exampleRoute.length) element('level-help').textContent += ' De gestippelde gele lijn is de gedeelde voorbeeldroute.';
+    help.showModal();
+    requestAnimationFrame(frame);
+}
+void initialize();

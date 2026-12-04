@@ -6,10 +6,13 @@ use App\Http\Controllers\HarborController;
 use App\Http\Controllers\ScenarioController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SharedVoyageController;
 
 // Public routes (Iedereen mag dit)
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/shared-voyages', [SharedVoyageController::class, 'store'])->middleware('throttle:10,1');
+Route::get('/shared-voyages/{token}', [SharedVoyageController::class, 'show'])->where('token', '[a-zA-Z0-9]{40}');
 
 // Public: officiële havens zijn voor iedereen beschikbaar
 // Public: officiële havens en scnario's zijn voor iedereen beschikbaar

@@ -9,7 +9,7 @@
 <body>
   <canvas id="simCanvas" tabindex="0" aria-label="Boot en ligplaats in de proefhaven"></canvas>
   <header class="topbar">
-    <div><a href="./index.html" class="brand">Manoeuvreerspel</a><h1 id="level-title">Achteruit varen</h1></div>
+    <div><a href="./index.html" class="brand">← Startscherm</a><h1 id="level-title">Achteruit varen</h1></div>
     <div class="top-actions"><button id="review" class="quiet">Bekijk poging</button><button id="restart" class="quiet">Opnieuw <kbd>R</kbd></button></div>
   </header>
   <section class="mission">
@@ -34,13 +34,14 @@
     <p>In neutraal vaart de boot nog door. Geef kort vooruit om achterwaartse vaart af te remmen. Het water is windstil.</p>
     <p>Ben je buiten beeld gevaren? Kies Opnieuw om met de boot op de startpositie te beginnen.</p>
     <button id="close-help">Verder varen</button>
+    <a class="dialog-home" href="./index.html">← Startscherm</a>
   </dialog>
   <dialog id="result">
     <p class="eyebrow">Jouw manoeuvre</p>
     <h2 id="result-title">Mooi aangelegd</h2>
     <p id="result-detail"></p>
     <canvas id="track-map" width="640" height="300" aria-label="Kaart met je gevaren spoor"></canvas>
-    <div class="result-actions"><button id="next" hidden>Volgend niveau</button><button id="again">Nog een poging</button><button id="share" class="quiet">Daag iemand uit</button></div>
+    <div class="result-actions"><button id="next" hidden>Volgend niveau</button><button id="again">Nog een poging</button><button id="share" class="quiet">Route delen</button><a class="dialog-home" href="./index.html">← Startscherm</a></div>
     <div id="continue-routes" class="continue-routes" hidden><a href="./index.html?start=game">Verder met het spel</a><a href="./index.html?start=practice">Vrij oefenen</a></div>
     <p id="share-status" role="status"></p>
     <input id="share-link" aria-label="Link naar deze uitdaging" readonly hidden>

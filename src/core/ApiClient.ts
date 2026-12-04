@@ -8,6 +8,13 @@ const API_Base_URL = import.meta.env.VITE_API_URL || (isLocal ? 'http://localhos
  * Handle API communication for Authentication and Harbor Management.
  */
 export class ApiClient {
+    static createSharedVoyage(payload: unknown): Promise<{ token: string }> {
+        return this.request('/shared-voyages', 'POST', payload);
+    }
+
+    static getSharedVoyage(token: string): Promise<import('./Voyage').SharedVoyage> {
+        return this.request('/shared-voyages/' + encodeURIComponent(token));
+    }
     private static tokenKey = 'auth_token';
 
     static getToken(): string | null {

@@ -56,3 +56,22 @@ Het welkomstscherm biedt Leren manoeuvreren, Spel spelen en Vrij oefenen. De bes
 De nieuwe knoppen heten Gas uit en Toon oefengebied. Na gebruik volgt een korte uitleg in beeld. Gas uit zet de aandrijving in neutraal en laat de resterende vaart bestaan. Toon oefengebied herstelt de camera. De uitleg noemt beide handelingen.
 
 TypeScript, acht regressietests en de productiebouw slagen. De browsercontrole bevestigt het welkomstscherm, het openen van de oefenreeks en de meldingen bij de knoppen. De directe ingang naar vrij oefenen is gecontroleerd. De database-inhoud van het Demospel vraagt verificatie op een omgeving met bereikbare API. De wijzigingen zijn lokaal opgeslagen op de proefbranch.
+
+## Stand voor gebruikerstest: delen, wereldgrens en terugknop
+
+De knoppen Gas uit en Toon oefengebied zijn inmiddels verwijderd. De uitleg noemt Spatie/neutraal en Opnieuw. De lessen hebben een zichtbare Startscherm-link bovenin, in het uitlegvenster en bij het resultaat, ook op lage schermen.
+
+Alle drie lessen delen nu ook het gevaren spoor. Het bestaande spel toont na ieder voltooid level dezelfde routekaart met deelknop. Na de eerste tutorialopdracht wordt dit uitgelegd. Vrij oefenen heeft Route & delen. Gedeelde links laden een kopie van de opgeslagen haven en opdracht met de voorbeeldroute; eigen havens volgen de bestaande makersrechten.
+
+De haveneditor heeft Wereldgrens: sleep een rechthoek, neem de bootstart mee, sla de haven op. Ongedaan maken, opnieuw uitvoeren en Grens wissen ondersteunen deze instelling. Tijdens varen blijven boot en camera binnen de grens.
+
+Nog handmatig testen voor publicatie:
+
+1. Alle drie oefeningen: begrijpelijke bediening, achteruit varen, onder 0,5 kn blijven en drie landvasten bij de langswal.
+2. Terug naar Startscherm vanuit uitleg, tijdens varen en na een poging, op desktop en telefoon.
+3. Eerste tutorialopdracht en Demospel: routekaart, uitleg, volgende stap en herstart met behoud van spelscore.
+4. Route delen, link openen als gast, dezelfde opdracht en voorbeeldroute zien, eigen route opnieuw delen.
+5. Als maker een eigen haven met wereldgrens opslaan, herladen, erin varen en delen; als gast de link openen. Probeer camera en boot buiten de grens te bewegen. Controleer ook ongedaan maken en Grens wissen.
+6. Na uitrol van backend/migratie/frontend dezelfde deelproef met de echte HTTPS-URL op een tweede apparaat. Lokale links werken alleen op deze computer.
+
+Technische controles: build en twaalf Node-tests geslaagd; acht Laravel-tests met veertig assertions voor delen, privé-rechten, snapshots en ongeldige invoer geslaagd. Uitrol en terugvalprocedure staan in OPS_MANUAL.md. Deze uitbreiding is nog niet op productie uitgerold.

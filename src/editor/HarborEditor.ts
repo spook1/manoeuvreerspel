@@ -5,20 +5,23 @@ import { hasOfficialCurationAccess } from '../core/roles';
 import { drawShores, drawNPCBoats } from '../ui/DrawHarborEnvironment';
 import { camera } from '../core/Camera';
 import { expandHarborBoundsToContent, getHarborBounds } from '../core/HarborBounds';
+import type { HarborBounds } from '../data/harbors';
 
 interface EditorAction {
-    type: 'add' | 'delete' | 'move' | 'rotate';
+    type: 'add' | 'delete' | 'move' | 'rotate' | 'bounds';
     objects: any[];
     // For move/rotate:
     prevState?: { x: number, y: number, angle?: number }[];
     newState?: { x: number, y: number, angle?: number }[];
+    previousBounds?: HarborBounds;
+    nextBounds?: HarborBounds;
 }
 
 export class HarborEditor {
     private static readonly pendingCloudSaveKey = 'manoeuvreerspel.pendingHarborSave';
     private isResumingPendingSave = false;
     canvas: HTMLCanvasElement;
-    activeTool: 'select' | 'jetty' | 'pile' | 'cleat' | 'wind' | 'coin' | 'spot' | 'shore' | 'npc' = 'select';
+    activeTool: 'select' | 'jetty' | 'pile' | 'cleat' | 'wind' | 'coin' | 'spot' | 'shore' | 'npc' | 'bounds' = 'select';
 
     // Sub-tool settings
     shoreType: 'rock' | 'reed' | 'concrete' = 'rock';
@@ -87,6 +90,11 @@ export class HarborEditor {
     }
 
     setupToolbar() {
+        document.getElementById('clearWorldBounds')?.addEventListener('click', () => {
+            this.pushAction({ type: 'bounds', objects: [], previousBounds: gameState.harbor.worldBounds });
+            delete gameState.harbor.worldBounds;
+            this.showEditorStatus('Wereldgrens verwijderd.', 'ok');
+        });
         const tools = document.querySelectorAll('.editor-tool');
         tools.forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -250,6 +258,7 @@ export class HarborEditor {
             case 'coin': hint.textContent = 'Klik om een munt te plaatsen'; break;
             case 'spot': hint.textContent = 'Sleep om een aanlegplaats te maken'; break;
             case 'wind': hint.textContent = 'Sleep om wind in te stellen'; break;
+            case 'bounds': hint.textContent = 'Sleep de rechthoek voor het speelgebied. Neem bootstart en vaarwater mee. Ctrl+Z maakt de wijziging ongedaan.'; break;
         }
     }
 
@@ -509,7 +518,7 @@ export class HarborEditor {
 
         // Draw Ghost Jetty
 
-        if (this.activeTool === 'jetty' && this.ghostJetty) {
+        if ((this.activeTool === 'jetty' || this.activeTool === 'bounds') && this.ghostJetty) {
             ctx.strokeStyle = '#fff';
             ctx.setLineDash([5, 5]);
             ctx.strokeRect(this.ghostJetty.x, this.ghostJetty.y, this.ghostJetty.w, this.ghostJetty.h);
@@ -730,7 +739,7 @@ export class HarborEditor {
     }
 
     private drawDesignBounds(ctx: CanvasRenderingContext2D) {
-        const bounds = getHarborBounds(gameState.harbor);
+        const bounds = gameState.harbor.worldBounds ?? getHarborBounds(gameState.harbor);
 
         ctx.save();
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
@@ -743,7 +752,7 @@ export class HarborEditor {
         ctx.font = 'bold 12px system-ui';
         ctx.textBaseline = 'top';
         ctx.fillText(
-            `${Math.round(bounds.maxX - bounds.minX)} x ${Math.round(bounds.maxY - bounds.minY)}`,
+            `${gameState.harbor.worldBounds ? 'Wereldgrens' : 'Ontwerpvlak (geen grens)'} · ${Math.round(bounds.maxX - bounds.minX)} x ${Math.round(bounds.maxY - bounds.minY)}`,
             bounds.minX + 10,
             bounds.minY + 10
         );
@@ -871,7 +880,7 @@ export class HarborEditor {
             gameState.harbor.coins.push(newCoin);
             this.pushAction({ type: 'add', objects: [newCoin] });
         }
-        else if (this.activeTool === 'jetty' || this.activeTool === 'spot' || this.activeTool === 'shore') {
+        else if (this.activeTool === 'jetty' || this.activeTool === 'spot' || this.activeTool === 'shore' || this.activeTool === 'bounds') {
             // All drag-to-draw tools
             this.isDragging = true;
         }
@@ -981,7 +990,7 @@ export class HarborEditor {
                     }
                 });
             }
-            else if (this.activeTool === 'jetty' || this.activeTool === 'spot' || this.activeTool === 'shore') {
+            else if (this.activeTool === 'jetty' || this.activeTool === 'spot' || this.activeTool === 'shore' || this.activeTool === 'bounds') {
                 const w = this.mousePos.x - this.dragStart.x;
                 const h = this.mousePos.y - this.dragStart.y;
                 this.ghostJetty = {
@@ -1066,7 +1075,22 @@ export class HarborEditor {
             }
         }
 
-        if (this.activeTool === 'jetty' && this.ghostJetty) {
+        if (this.activeTool === 'bounds' && this.ghostJetty) {
+            const box = this.ghostJetty;
+            const start = gameState.harbor.boatStart;
+            if (box.w < 160 || (box.h ?? 0) < 140) {
+                this.showEditorStatus('Maak het speelgebied minstens 160 bij 140 groot.', 'warn');
+            } else if (start.x < box.x || start.x > box.x + box.w || start.y < box.y || start.y > box.y + box.h) {
+                this.showEditorStatus('Neem de startpositie van de boot mee in het speelgebied.', 'warn');
+            } else {
+                const nextBounds = { minX: box.x, minY: box.y, maxX: box.x + box.w, maxY: box.y + box.h };
+                this.pushAction({ type: 'bounds', objects: [], previousBounds: gameState.harbor.worldBounds, nextBounds });
+                gameState.harbor.worldBounds = nextBounds;
+                this.showEditorStatus('Wereldgrens ingesteld. Deze wordt met de haven opgeslagen.', 'ok');
+            }
+            this.ghostJetty = null;
+        }
+        else if (this.activeTool === 'jetty' && this.ghostJetty) {
             if (this.ghostJetty.w > 5 && this.ghostJetty.h > 5) {
                 const newJetty = { ...this.ghostJetty, angle: 0 };
                 gameState.harbor.jetties.push(newJetty);
@@ -1193,6 +1217,7 @@ export class HarborEditor {
         if (this.historyIndex < 0) return;
 
         const action = this.history[this.historyIndex];
+        if (action.type === 'bounds') gameState.harbor.worldBounds = action.previousBounds;
 
         if (action.type === 'add') {
             // Un-add = delete
@@ -1229,6 +1254,7 @@ export class HarborEditor {
 
         this.historyIndex++;
         const action = this.history[this.historyIndex];
+        if (action.type === 'bounds') gameState.harbor.worldBounds = action.nextBounds;
 
         if (action.type === 'add') {
             // Re-add
@@ -1296,6 +1322,7 @@ export class HarborEditor {
             version: "1.0",
             boatStart: gameState.harbor.boatStart || { x: 200, y: 500, heading: 0 },
             bounds,
+            worldBounds: gameState.harbor.worldBounds,
             wind: gameState.harbor.wind,
             jetties: gameState.harbor.jetties,
             piles: gameState.harbor.piles,
@@ -1428,6 +1455,7 @@ export class HarborEditor {
                 version: "1.0",
                 boatStart: gameState.harbor.boatStart || { x: 200, y: 500, heading: 0 },
                 bounds,
+                worldBounds: gameState.harbor.worldBounds,
                 wind: gameState.harbor.wind,
                 jetties: gameState.harbor.jetties,
                 piles: gameState.harbor.piles,

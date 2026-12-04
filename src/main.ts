@@ -10,6 +10,11 @@ import { touchUI } from './ui/TouchUI';
 import { camera } from './core/Camera';
 import { GameRunner } from './core/GameRunner';
 import { AdminPanel } from './ui/AdminPanel';
+import { voyage } from './core/Voyage';
+import { ApiClient } from './core/ApiClient';
+import { Constants } from './core/Constants';
+import { validWorldBounds, keepBoatInWorld } from './core/WorldBounds';
+import { mountVoyageButton, voyagePanelOpen, sharedRoute, setSharedRoute, strokeRoute } from './ui/VoyagePanel';
 
 new UserBar(); // instantiated for DOM side-effects
 AdminPanel.mount();
@@ -17,6 +22,14 @@ const render = new Render('simCanvas');
 render.setGameState(gameState);
 const gameManager = new GameManager();
 gameManager.setupGlobalbindings();
+mountVoyageButton();
+const boundaryNotice = document.createElement('p');
+boundaryNotice.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#102e3b;color:#f4cb69;padding:10px 18px;border-radius:10px;z-index:45;pointer-events:none';
+boundaryNotice.textContent = 'Wereldgrens bereikt. Vaar terug de haven in.';
+boundaryNotice.hidden = true;
+document.body.append(boundaryNotice);
+let boundaryUntil = 0;
+let previousFrame = performance.now();
 
 function makeDraggable(headerId: string, panelId: string) {
     const header = document.getElementById(headerId);
@@ -183,31 +196,48 @@ function loop() {
         || isHarborEdit
         || gameState.gameMode === 'scenario-edit';
 
-    if (!isEdit) {
+    const now = performance.now();
+    const dt = Math.min((now - previousFrame) / 1000, 0.1);
+    previousFrame = now;
+    camera.setWorldBounds(isEdit ? undefined : gameState.harbor.worldBounds);
+    const modalOpen = voyagePanelOpen || ['introModal', 'messageModal'].some(id => document.getElementById(id)?.style.display === 'flex');
+    if (!isEdit && !modalOpen) {
         camera.active = true;
         input.applyToBoat(gameState.boat);
         camera.update(gameState);
 
         // Physics
         Boat.updatePhysics(gameState);
+        if (validWorldBounds(gameState.harbor.worldBounds) && keepBoatInWorld(gameState.boat, gameState.harbor.worldBounds)) boundaryUntil = now + 2500;
+        if (voyage.harbor?.id !== gameState.harbor.id) voyage.begin(gameState);
+        voyage.update(gameState, dt);
 
         if (gameState.gameMode === 'game') {
             scenarioRunner.update(gameState, 16.666);
             GameRunner.checkGameOver();
         }
-    } else if (isHarborEdit) {
+    } else if (!isEdit || isHarborEdit) {
         camera.active = true;
     } else {
         camera.active = false;
     }
 
     syncGameplayChrome();
+    boundaryNotice.hidden = now > boundaryUntil || isEdit;
 
     // Touch controls visibility
     touchUI.syncVisibility(gameState.gameMode);
 
     // Render
     render.draw(gameState);
+    if (!isEdit) {
+        render.ctx.save();
+        render.ctx.scale(Constants.GAME_SCALE, Constants.GAME_SCALE);
+        camera.applyTransform(render.ctx, render.canvas.width, render.canvas.height);
+        strokeRoute(render.ctx, sharedRoute, '#f4cb6988');
+        strokeRoute(render.ctx, voyage.track);
+        render.ctx.restore();
+    }
 
     requestAnimationFrame(loop);
 }
@@ -221,7 +251,26 @@ showIntroModal();
 requestAnimationFrame(loop);
 
 async function openRequestedMode() {
-    const mode = new URLSearchParams(window.location.search).get('start');
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('share');
+    if (token) {
+        try {
+            const snapshot = await ApiClient.getSharedVoyage(token);
+            if (snapshot.lesson) {
+                location.replace(`uitdaging.html?share=${encodeURIComponent(token)}`);
+                return;
+            }
+            gameManager.openSharedVoyage(snapshot);
+            setSharedRoute(snapshot, token);
+            GameRunner.showTransitionScreen('Gedeelde route', 'De gele lijn is de voorbeeldroute. Je eigen route verschijnt lichtgroen. Probeer deze haven of opdracht zelf en deel daarna jouw route.', () => {
+                if (gameState.scenario) scenarioRunner.start(gameState);
+            });
+        } catch (error) {
+            GameRunner.showTransitionScreen('Route niet beschikbaar', (error as Error).message, showIntroModal);
+        }
+        return;
+    }
+    const mode = params.get('start');
     if (mode === 'practice') {
         gameManager.startPracticeMode();
     } else if (mode === 'game') {

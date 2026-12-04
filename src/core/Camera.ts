@@ -1,6 +1,8 @@
 import { GameState } from './GameState';
 import { Constants } from './Constants';
 import { getHarborBounds } from './HarborBounds';
+import type { HarborBounds } from '../data/harbors';
+import { validWorldBounds, boundedCamera } from './WorldBounds';
 
 /**
  * Camera: overview, manual zoom/pan, plus a smart follow mode.
@@ -17,6 +19,18 @@ export class Camera {
     private readonly ZOOM_MAX = 3.0; // Max zoom in
     private viewportW: number = 800;
     private viewportH: number = 600;
+    private worldBounds?: HarborBounds;
+
+    public setWorldBounds(bounds?: HarborBounds) {
+        this.worldBounds = validWorldBounds(bounds) ? bounds : undefined;
+        this.clampToWorld();
+    }
+
+    private clampToWorld() {
+        if (!this.worldBounds) return;
+        Object.assign(this, boundedCamera(this.x, this.y, this.zoom,
+            this.viewportW / Constants.GAME_SCALE, this.viewportH / Constants.GAME_SCALE, this.worldBounds));
+    }
 
     private followSmoothness: number = 0.035;
     private targetX: number = 0;
@@ -306,11 +320,14 @@ export class Camera {
             }
         }
 
-        // Geen clamp: buiten het ontwerpvlak is oneindig water en follow blijft altijd bij de boot.
+        this.clampToWorld();
     }
 
     public applyTransform(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number) {
         if (!this.active) return;
+        this.viewportW = canvasWidth;
+        this.viewportH = canvasHeight;
+        this.clampToWorld();
         const centerX = (canvasWidth / Constants.GAME_SCALE) / 2;
         const centerY = (canvasHeight / Constants.GAME_SCALE) / 2;
         ctx.translate(centerX, centerY);
