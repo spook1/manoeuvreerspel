@@ -6,7 +6,7 @@ import { Boat } from '../sim/Boat';
 import { Render } from '../ui/Render';
 import { camera } from '../core/Camera';
 import { touchUI } from '../ui/TouchUI';
-import { Attempt, BERTH } from './Attempt';
+import { Attempt, BERTH, LEVELS } from './Attempt';
 
 const render = new Render('simCanvas', '#153f50');
 render.setGameState(gameState);
@@ -19,7 +19,10 @@ let previousTime = performance.now();
 let hasStarted = false;
 let suspended = false;
 let attemptNumber = 0;
+const requestedLevel = Number(new URLSearchParams(location.search).get('niveau'));
+let level = [1, 2, 3].includes(requestedLevel) ? requestedLevel : 1;
 const step = Constants.DT;
+const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 
 function resetInput() {
     input.resetSteer();
@@ -33,12 +36,12 @@ function resetInput() {
 }
 
 function fitCamera() {
-    const availableHeight = Math.max(100, innerHeight - 260);
+    const availableHeight = Math.max(100, innerHeight - 330);
     camera.mode = 'free';
     camera.zoom = Math.min(1.7, (innerWidth - 60) / (530 * Constants.GAME_SCALE),
         availableHeight / (210 * Constants.GAME_SCALE));
     camera.x = 530;
-    camera.y = 392 - 55 / (camera.zoom * Constants.GAME_SCALE);
+    camera.y = 392 - 90 / (camera.zoom * Constants.GAME_SCALE);
 }
 
 function restart() {
@@ -54,22 +57,41 @@ function restart() {
         id: 'achteruit-v1', name: 'De eerste ligplaats', version: '1',
         boatStart: { x: 620, y: 392, heading: 0 },
         wind: { direction: 0, force: 0 },
-        piles: [],
-        jetties: [
+        piles: level === 3 ? [
+            { id: 'paal-a', type: 'pile', x: 405, y: 344 },
+            { id: 'paal-b', type: 'pile', x: 455, y: 344 },
+            { id: 'paal-c', type: 'pile', x: 495, y: 440 }
+        ] : [],
+        jetties: level === 3 ? [
             { id: 'boven-' + attemptNumber, x: 350, y: 330, w: 190, h: 12, angle: 0 },
             { id: 'onder-' + attemptNumber, x: 350, y: 443, w: 190, h: 12, angle: 0 },
             { id: 'achter-' + attemptNumber, x: 338, y: 330, w: 12, h: 125, angle: 0 }
-        ]
+        ] : []
     };
     gameState.resetBoat();
     gameState.boat.propDirection = 'rechts';
     gameState.selectedPrefix = null;
     gameState.score = 100;
-    attempt = new Attempt(gameState.boat);
-    hasStarted = false;
+    if (level === 2) gameState.boat.vx = -Constants.PX_PER_KNOT;
+    attempt = new Attempt(gameState.boat, level);
+    hasStarted = level === 2;
     accumulator = 0;
     previousTime = performance.now();
-    element('instruction').textContent = 'Vaar achteruit het gele vak in. Houd je boeg naar buiten.';
+    const lesson = LEVELS[level - 1];
+    element('instruction').textContent = lesson.task;
+    element('level-title').textContent = lesson.title;
+    element('level-help').textContent = lesson.help;
+    element('help-title').textContent = lesson.title;
+    element('rule').textContent = lesson.rule;
+    element('controls-hint').textContent = isTouch
+        ? 'Stuurwiel links · gas rechts · tik Neutraal voor geen gas'
+        : level === 2 ? 'Tik ↑ om af te remmen · Spatie neutraal · houd ← → vast om te sturen'
+            : 'Tik ↓ voor achteruit · houd ← → vast om te sturen · Spatie neutraal';
+    document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach(button => {
+        if (Number(button.dataset.level) === level) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+    });
+    element('hold').hidden = level === 1;
     element('speed').textContent = '0,0';
     element('engine').textContent = 'Neutraal';
     element('clock').textContent = '0 s';
@@ -82,6 +104,27 @@ function restart() {
 }
 
 function drawBerth(ctx: CanvasRenderingContext2D) {
+    if (level < 3) {
+        ctx.strokeStyle = '#f4cb69';
+        ctx.fillStyle = '#f4cb6918';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        if (level === 1) {
+            ctx.moveTo(540, 300);
+            ctx.lineTo(540, 480);
+        } else {
+            ctx.arc(560, 392, 95, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f4cb69';
+        ctx.font = '12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(level === 1 ? 'VAAR ACHTERUIT VOORBIJ DEZE LIJN' : 'STILLIGGEN · MINDER DAN 0,5 kn', 530, 280);
+        return;
+    }
     ctx.fillStyle = '#f4cb6925';
     ctx.strokeStyle = '#f4cb69';
     ctx.lineWidth = 2;
@@ -112,11 +155,12 @@ function finish() {
     gameState.boat.throttle = 0;
     touchUI.syncVisibility('edit');
     resetInput();
-    element('result-title').textContent = attempt.success ? 'Mooi aangelegd.' : 'Nog een keer proberen?';
+    element('result-title').textContent = attempt.success ? LEVELS[level - 1].success : 'Nog een keer proberen?';
     const seconds = Math.round(attempt.elapsed);
     element('result-detail').textContent = attempt.success
-        ? `In ${seconds} s achteruit aangelegd. ${attempt.contacts} contactmomenten boven 1 knoop.`
-        : `Je poging duurde ${seconds} s. Neem gas terug voordat je het vak bereikt en rem met een beetje vooruit.`;
+        ? `Niveau ${level} voltooid in ${seconds} s. ${level === 3 ? 'Je ligt vast met 3 landvasten.' : 'Klaar voor de volgende stap?'}`
+        : `Je poging duurde ${seconds} s. ${LEVELS[level - 1].help}`;
+    element('next').hidden = !attempt.success || level === 3;
     const map = element<HTMLCanvasElement>('track-map');
     const ctx = map.getContext('2d')!;
     ctx.fillStyle = '#153f50';
@@ -142,7 +186,7 @@ function finish() {
     ctx.fill();
     ctx.restore();
     result.showModal();
-    element('again').focus();
+    element(attempt.success && level < 3 ? 'next' : 'again').focus();
 }
 
 function frame(now: number) {
@@ -158,7 +202,7 @@ function frame(now: number) {
                 const oldScore = gameState.score;
                 Boat.updatePhysics(gameState);
                 if (gameState.score < oldScore) attempt.contacts++;
-                element('instruction').textContent = attempt.update(gameState.boat, step);
+                element('instruction').textContent = attempt.update(gameState.boat, step, gameState.lines.length);
             }
             accumulator -= step;
         }
@@ -176,6 +220,7 @@ function frame(now: number) {
     ctx.restore();
     const speed = Math.hypot(gameState.boat.vx, gameState.boat.vy) / Constants.PX_PER_KNOT;
     element('speed').textContent = speed.toFixed(1).replace('.', ',');
+    element('speed').classList.toggle('speed-ready', level > 1 && speed < 0.5);
     element('engine').textContent = gameState.boat.throttle === 0 ? 'Neutraal'
         : `${gameState.boat.throttle > 0 ? 'Vooruit' : 'Achteruit'} ${Math.round(Math.abs(gameState.boat.throttle) * 100)}%`;
     element('clock').textContent = Math.floor(attempt.elapsed) + ' s';
@@ -184,10 +229,10 @@ function frame(now: number) {
 }
 
 async function share() {
-    const url = new URL('uitdaging.html?v=1', location.href).href;
+    const url = new URL(`uitdaging.html?v=2&niveau=${level}`, location.href).href;
     const text = attempt.success
-        ? `Ik legde achteruit aan in ${Math.round(attempt.elapsed)} seconden. Lukt het jou ook?`
-        : 'Krijg jij deze boot achteruit in het vak?';
+        ? `Ik haalde niveau ${level} in ${Math.round(attempt.elapsed)} seconden. Lukt het jou ook?`
+        : `Probeer niveau ${level} van het manoeuvreerspel.`;
     const field = element<HTMLInputElement>('share-link');
     field.hidden = false;
     field.value = text + ' ' + url;
@@ -206,6 +251,18 @@ async function share() {
 }
 
 element('restart').onclick = restart;
+function selectLevel(selected: number) {
+    level = selected;
+    const url = new URL(location.href);
+    url.searchParams.set('niveau', String(level));
+    history.replaceState(null, '', url);
+    restart();
+    help.showModal();
+}
+document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach(button => {
+    button.onclick = () => selectLevel(Number(button.dataset.level));
+});
+element('next').onclick = () => selectLevel(level + 1);
 element('review').onclick = () => {
     attempt.finished = true;
     finish();
@@ -243,8 +300,6 @@ window.addEventListener('focus', () => {
     previousTime = performance.now();
     element('paused').hidden = true;
 });
-if (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) {
-    element('controls-hint').textContent = 'Stuurwiel links · gas rechts';
-}
 restart();
+help.showModal();
 requestAnimationFrame(frame);

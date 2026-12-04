@@ -41,3 +41,8 @@ De proef bevat een vaste windstille ligplaats, achteruit insteken, een volledige
 Verificatie uitgevoerd met `node --test tests/challenge.cjs`, TypeScript en een productiebouw. Vier regressietests slagen. De browsercontrole omvat laden, uitleg, gas, neutraal, herstart, het bekijken van een poging en de kaart met het spoor. De weergave is ook op een viewport van 390 bij 844 pixels bekeken. Sturen op een echte telefoon en de native deeloptie vragen nog een apparaatproef. De bestaande cloudroutes en hun eerder gevonden problemen blijven open werk uit stap 2 en 6. Het hoofdspel staat op `index.html`.
 
 De huidige preview werkt op deze computer. Voor spelers op andere apparaten is een aparte gehoste preview nodig. Bij publicatie krijgen de links de URL van die preview. De gebruikerstest met vijf mensen volgt daarna.
+## Oefenreeks met drie niveaus
+
+De testversie begint nu met achteruit varen op open water. Niveau 1 vraagt recht achteruit varen met de hele boot voorbij een lijn. Niveau 2 begint met achterwaartse vaart en vraagt afremmen en 3 seconden onder 0,5 knoop in een cirkel op open water. Niveau 3 vraagt achteruit insteken, afremmen en 3 landvasten vastmaken in de ligplaats. Elke oefening toont vooraf eigen uitleg en tijdens het varen een opvallende regel met de voorwaarden. De niveaus kunnen via knoppen worden gekozen. Na succes is het volgende niveau direct beschikbaar. De deellink bevat het gekozen niveau.
+
+Zeven regressietests, TypeScript en de productiebouw slagen. De browsercontrole bevestigt de nieuwe uitleg, de niveaukeuze, de cirkel op open water en de ligplaats met palen. De voorlopige grens van 0,5 knoop en de wachttijd van 3 seconden staan klaar voor de gebruikerstest.

@@ -20,7 +20,7 @@ function enter(attempt, changes = {}) {
     attempt.update(boat({ x: 524, vx: -1, ...changes }), 1 / 60);
 }
 function settle(attempt, changes = {}) {
-    for (let i = 0; i < 181; i++) attempt.update(boat(changes), 1 / 60);
+    for (let i = 0; i < 181; i++) attempt.update(boat(changes), 1 / 60, 3);
 }
 
 test('requires a backwards entrance and three slow seconds with the entire hull in the berth', () => {
@@ -57,10 +57,32 @@ test('a new attempt has a fresh clock, track, entrance and hold state', () => {
 test('leaving the berth restarts the required hold and timeout ends a failed attempt', () => {
     const attempt = new Attempt({ x: 620, y: 392 });
     enter(attempt);
-    attempt.update(boat(), 1);
+    attempt.update(boat(), 1, 3);
     attempt.update(boat({ y: 440 }), 1 / 60);
     assert.equal(attempt.held, 0);
     for (let i = 0; i < 180 * 60; i++) attempt.update(boat({ x: 620 }), 1 / 60);
     assert.equal(attempt.finished, true);
     assert.equal(attempt.success, false);
+});
+test('level 1 requires reverse travel past the line and does not require stopping', () => {
+    const attempt = new Attempt({ x: 620, y: 392 }, 1);
+    attempt.update(boat({ x: 500, vx: 4 }), 1 / 60);
+    assert.equal(attempt.success, false);
+    attempt.update(boat({ x: 500, vx: -4 }), 1 / 60);
+    assert.equal(attempt.success, true);
+});
+test('level 2 requires three seconds below 0.5 knots on open water', () => {
+    const attempt = new Attempt({ x: 620, y: 392 }, 2);
+    for (let i = 0; i < 240; i++) attempt.update(boat({ x: 560, vx: 0.5 * 3.43 }), 1 / 60);
+    assert.equal(attempt.success, false);
+    for (let i = 0; i < 181; i++) attempt.update(boat({ x: 560 }), 1 / 60);
+    assert.equal(attempt.success, true);
+});
+test('level 3 requires three mooring lines before the hold can complete', () => {
+    const attempt = new Attempt({ x: 620, y: 392 }, 3);
+    enter(attempt);
+    for (let i = 0; i < 240; i++) attempt.update(boat(), 1 / 60, 2);
+    assert.equal(attempt.success, false);
+    settle(attempt);
+    assert.equal(attempt.success, true);
 });
