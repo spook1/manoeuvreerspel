@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#092d39">
+  <title>Achteruit aanleggen · Manoeuvreerspel</title>
+</head>
+<body>
+  <canvas id="simCanvas" tabindex="0" aria-label="Boot en ligplaats in de proefhaven"></canvas>
+  <header class="topbar">
+    <div><a href="./index.html" class="brand">Manoeuvreerspel</a><h1>Achteruit aanleggen</h1></div>
+    <div class="top-actions"><button id="review" class="quiet">Bekijk poging</button><button id="restart" class="quiet">Opnieuw <kbd>R</kbd></button></div>
+  </header>
+  <section class="mission">
+    <p id="instruction">Vaar achteruit het gele vak in. Houd je boeg naar buiten.</p>
+    <div class="instruments">
+      <span><b id="speed">0,0</b> kn</span>
+      <span id="engine">Neutraal</span>
+      <span id="clock">0 s</span>
+      <button id="neutral" class="quiet">Neutraal</button>
+      <button id="overview" class="quiet">Overzicht</button>
+      <button id="help" class="quiet" aria-label="Uitleg van de bediening">?</button>
+    </div>
+    <progress id="hold" max="3" value="0" aria-label="Rustig in het vak liggen"></progress>
+  </section>
+  <aside id="controls-hint" class="hint">Tik op ↓ voor achteruit · ← → sturen · Spatie neutraal</aside>
+  <div id="paused" class="pause-note" hidden>Gepauzeerd · ga terug naar het spel om verder te varen</div>
+  <dialog id="help-dialog">
+    <h2>Rustig achteruit</h2>
+    <p>Vaar met de achtersteven het vak in. De hele boot moet in het vak liggen, met de boeg naar buiten. Blijf daar 3 seconden onder 0,5 knoop.</p>
+    <p class="desktop-help">Tik ↑ of ↓ voor meer of minder gas. Houd ← of → vast om te sturen. Twee snelle tikken geven meer uitslag. Spatie zet de motor in neutraal. R begint opnieuw.</p>
+    <p class="touch-help">Sleep het stuurwiel en de gashendel. De hendel onder het midden geeft achteruit. Tik op Neutraal om gas weg te nemen.</p>
+    <p>Neutraal haalt het gas weg. De boot vaart nog door. Geef kort vooruit om af te remmen. Het water is windstil.</p>
+    <button id="close-help">Verder varen</button>
+  </dialog>
+  <dialog id="result">
+    <p class="eyebrow">Jouw manoeuvre</p>
+    <h2 id="result-title">Mooi aangelegd</h2>
+    <p id="result-detail"></p>
+    <canvas id="track-map" width="640" height="300" aria-label="Kaart met je gevaren spoor"></canvas>
+    <div class="result-actions"><button id="again">Nog een poging</button><button id="share" class="quiet">Daag iemand uit</button></div>
+    <p id="share-status" role="status"></p>
+    <input id="share-link" aria-label="Link naar deze uitdaging" readonly hidden>
+  </dialog>
+  <script type="module" src="/src/challenge/main.ts"></script>
+</body>
+</html>

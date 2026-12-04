@@ -10,7 +10,7 @@ export class Render {
     ctx: CanvasRenderingContext2D;
     gameStateRef: GameState | null = null;
 
-    constructor(canvasId: string) {
+    constructor(canvasId: string, private waterColor: string = '#1e3a8a') {
         this.canvas = document.getElementById(canvasId) as HTMLCanvasElement;
         this.ctx = this.canvas.getContext('2d')!;
 
@@ -176,7 +176,7 @@ export class Render {
         const left = camera.x - w / 2;
         const top = camera.y - h / 2;
 
-        this.ctx.fillStyle = '#1e3a8a';
+        this.ctx.fillStyle = this.waterColor;
         this.ctx.fillRect(left, top, w, h);
         
         this.drawWaves(gameState, left, top, w, h);

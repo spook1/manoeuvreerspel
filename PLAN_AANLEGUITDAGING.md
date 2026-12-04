@@ -31,3 +31,13 @@ De eerste versie bevat één korte proef met de werknaam **Achteruit aanleggen**
 De bestaande GitHub Actions-workflow publiceert de frontend bij een push naar `master` of `main`. Houd de proef op de werkbranch gedurende ontwikkeling en gebruik een afzonderlijke previewbestemming. Controleer vóór samenvoegen welke versie op productie draait en bewaar de bijbehorende build. Neem een besluit over publicatie na de spelersproef.
 
 Moet een latere release worden teruggedraaid, publiceer dan de bewaarde vorige build of draai uitsluitend de releasecommit terug met een nieuwe revertcommit. Controleer daarna de startpagina, Tutorial en Oefenen. De basistag kan lokaal op elk moment naast de proef worden geopend.
+
+## Eerste lokale testversie op 4 december 2026
+
+Open bij een draaiende ontwikkelserver `http://localhost:4318/uitdaging.html`. Start de server vanuit de repository met `npm run dev -- --host localhost --port 4318 --strictPort --open false`.
+
+De proef bevat een vaste windstille ligplaats, achteruit insteken, een volledige boot binnen het vak, maximaal 20 graden koersafwijking, 3 seconden onder 0,5 knoop, een poging van maximaal 180 seconden, herstart, hulp, neutraalknop, spoorweergave en een versiegebonden deellink. Deze oefenwaarden zijn voorlopige ontwerpkeuzes voor gebruikerstests. De proef gebruikt de bestaande bootfysica, camera, renderer en invoer met een eigen sessie en een vaste simulatiestap. De pagina heet `uitdaging.html` zodat een statische server haar rechtstreeks kan openen.
+
+Verificatie uitgevoerd met `node --test tests/challenge.cjs`, TypeScript en een productiebouw. Vier regressietests slagen. De browsercontrole omvat laden, uitleg, gas, neutraal, herstart, het bekijken van een poging en de kaart met het spoor. De weergave is ook op een viewport van 390 bij 844 pixels bekeken. Sturen op een echte telefoon en de native deeloptie vragen nog een apparaatproef. De bestaande cloudroutes en hun eerder gevonden problemen blijven open werk uit stap 2 en 6. Het hoofdspel staat op `index.html`.
+
+De huidige preview werkt op deze computer. Voor spelers op andere apparaten is een aparte gehoste preview nodig. Bij publicatie krijgen de links de URL van die preview. De gebruikerstest met vijf mensen volgt daarna.

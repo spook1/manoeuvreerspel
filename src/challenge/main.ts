@@ -1,0 +1,250 @@
+import './style.css';
+import { gameState } from '../core/GameState';
+import { Constants } from '../core/Constants';
+import { input } from '../core/Input';
+import { Boat } from '../sim/Boat';
+import { Render } from '../ui/Render';
+import { camera } from '../core/Camera';
+import { touchUI } from '../ui/TouchUI';
+import { Attempt, BERTH } from './Attempt';
+
+const render = new Render('simCanvas', '#153f50');
+render.setGameState(gameState);
+const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const result = element<HTMLDialogElement>('result');
+const help = element<HTMLDialogElement>('help-dialog');
+let attempt: Attempt;
+let accumulator = 0;
+let previousTime = performance.now();
+let hasStarted = false;
+let suspended = false;
+let attemptNumber = 0;
+const step = Constants.DT;
+
+function resetInput() {
+    input.resetSteer();
+    input.touchThrottleOverride = null;
+    input.touchRudderOverride = null;
+    input.state.throttleUp = false;
+    input.state.throttleDown = false;
+    input.state.throttleDoubleUp = false;
+    input.state.throttleDoubleDown = false;
+    input.state.throttleStop = false;
+}
+
+function fitCamera() {
+    const availableHeight = Math.max(100, innerHeight - 260);
+    camera.mode = 'free';
+    camera.zoom = Math.min(1.7, (innerWidth - 60) / (530 * Constants.GAME_SCALE),
+        availableHeight / (210 * Constants.GAME_SCALE));
+    camera.x = 530;
+    camera.y = 392 - 55 / (camera.zoom * Constants.GAME_SCALE);
+}
+
+function restart() {
+    if (result.open) result.close();
+    if (help.open) help.close();
+    resetInput();
+    touchUI.syncVisibility('edit');
+    Constants.reset();
+    attemptNumber++;
+    gameState.gameMode = 'game';
+    gameState.scenario = null;
+    gameState.harbor = {
+        id: 'achteruit-v1', name: 'De eerste ligplaats', version: '1',
+        boatStart: { x: 620, y: 392, heading: 0 },
+        wind: { direction: 0, force: 0 },
+        piles: [],
+        jetties: [
+            { id: 'boven-' + attemptNumber, x: 350, y: 330, w: 190, h: 12, angle: 0 },
+            { id: 'onder-' + attemptNumber, x: 350, y: 443, w: 190, h: 12, angle: 0 },
+            { id: 'achter-' + attemptNumber, x: 338, y: 330, w: 12, h: 125, angle: 0 }
+        ]
+    };
+    gameState.resetBoat();
+    gameState.boat.propDirection = 'rechts';
+    gameState.selectedPrefix = null;
+    gameState.score = 100;
+    attempt = new Attempt(gameState.boat);
+    hasStarted = false;
+    accumulator = 0;
+    previousTime = performance.now();
+    element('instruction').textContent = 'Vaar achteruit het gele vak in. Houd je boeg naar buiten.';
+    element('speed').textContent = '0,0';
+    element('engine').textContent = 'Neutraal';
+    element('clock').textContent = '0 s';
+    element<HTMLProgressElement>('hold').value = 0;
+    element('share-status').textContent = '';
+    element('share-link').hidden = true;
+    fitCamera();
+    touchUI.syncVisibility('game');
+    render.canvas.focus();
+}
+
+function drawBerth(ctx: CanvasRenderingContext2D) {
+    ctx.fillStyle = '#f4cb6925';
+    ctx.strokeStyle = '#f4cb69';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.fillRect(BERTH.x, BERTH.y, BERTH.width, BERTH.height);
+    ctx.strokeRect(BERTH.x, BERTH.y, BERTH.width, BERTH.height);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f4cb69';
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('LIGPLAATS', BERTH.x + BERTH.width / 2, BERTH.y - 22);
+}
+
+function drawTrack(ctx: CanvasRenderingContext2D) {
+    ctx.strokeStyle = '#bdeee1';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    attempt.track.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+    });
+    ctx.lineTo(gameState.boat.x, gameState.boat.y);
+    ctx.stroke();
+}
+
+function finish() {
+    gameState.boat.throttle = 0;
+    touchUI.syncVisibility('edit');
+    resetInput();
+    element('result-title').textContent = attempt.success ? 'Mooi aangelegd.' : 'Nog een keer proberen?';
+    const seconds = Math.round(attempt.elapsed);
+    element('result-detail').textContent = attempt.success
+        ? `In ${seconds} s achteruit aangelegd. ${attempt.contacts} contactmomenten boven 1 knoop.`
+        : `Je poging duurde ${seconds} s. Neem gas terug voordat je het vak bereikt en rem met een beetje vooruit.`;
+    const map = element<HTMLCanvasElement>('track-map');
+    const ctx = map.getContext('2d')!;
+    ctx.fillStyle = '#153f50';
+    ctx.fillRect(0, 0, map.width, map.height);
+    const xs = attempt.track.map(p => p.x).concat(310, 730, gameState.boat.x);
+    const ys = attempt.track.map(p => p.y).concat(300, 490, gameState.boat.y);
+    const minX = Math.min(...xs) - 25;
+    const minY = Math.min(...ys) - 25;
+    const width = Math.max(...xs) + 25 - minX;
+    const height = Math.max(...ys) + 25 - minY;
+    const scale = Math.min(map.width / width, map.height / height);
+    ctx.save();
+    ctx.translate((map.width - width * scale) / 2, (map.height - height * scale) / 2);
+    ctx.scale(scale, scale);
+    ctx.translate(-minX, -minY);
+    ctx.fillStyle = '#9b7d4c';
+    for (const jetty of gameState.harbor.jetties) ctx.fillRect(jetty.x, jetty.y, jetty.w, jetty.h);
+    drawBerth(ctx);
+    drawTrack(ctx);
+    ctx.fillStyle = '#f4cb69';
+    ctx.beginPath();
+    ctx.arc(gameState.boat.x, gameState.boat.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    result.showModal();
+    element('again').focus();
+}
+
+function frame(now: number) {
+    const blocked = suspended || help.open || result.open || document.hidden;
+    const elapsed = Math.min((now - previousTime) / 1000, 0.1);
+    previousTime = now;
+    if (!blocked) {
+        accumulator += elapsed;
+        while (accumulator >= step) {
+            input.applyToBoat(gameState.boat);
+            hasStarted ||= Math.abs(gameState.boat.throttle) > 0;
+            if (hasStarted && !attempt.finished) {
+                const oldScore = gameState.score;
+                Boat.updatePhysics(gameState);
+                if (gameState.score < oldScore) attempt.contacts++;
+                element('instruction').textContent = attempt.update(gameState.boat, step);
+            }
+            accumulator -= step;
+        }
+        if (attempt.finished) finish();
+    } else {
+        accumulator = 0;
+    }
+    render.draw(gameState);
+    const ctx = render.ctx;
+    ctx.save();
+    ctx.scale(Constants.GAME_SCALE, Constants.GAME_SCALE);
+    camera.applyTransform(ctx, render.canvas.width, render.canvas.height);
+    drawBerth(ctx);
+    drawTrack(ctx);
+    ctx.restore();
+    const speed = Math.hypot(gameState.boat.vx, gameState.boat.vy) / Constants.PX_PER_KNOT;
+    element('speed').textContent = speed.toFixed(1).replace('.', ',');
+    element('engine').textContent = gameState.boat.throttle === 0 ? 'Neutraal'
+        : `${gameState.boat.throttle > 0 ? 'Vooruit' : 'Achteruit'} ${Math.round(Math.abs(gameState.boat.throttle) * 100)}%`;
+    element('clock').textContent = Math.floor(attempt.elapsed) + ' s';
+    element<HTMLProgressElement>('hold').value = attempt.held;
+    requestAnimationFrame(frame);
+}
+
+async function share() {
+    const url = new URL('uitdaging.html?v=1', location.href).href;
+    const text = attempt.success
+        ? `Ik legde achteruit aan in ${Math.round(attempt.elapsed)} seconden. Lukt het jou ook?`
+        : 'Krijg jij deze boot achteruit in het vak?';
+    const field = element<HTMLInputElement>('share-link');
+    field.hidden = false;
+    field.value = text + ' ' + url;
+    element('share-status').textContent = 'De link naar deze uitdaging staat hieronder.';
+    try {
+        if (navigator.share) await navigator.share({ title: 'Achteruit aanleggen', text, url });
+        else {
+            await navigator.clipboard.writeText(text + ' ' + url);
+            element('share-status').textContent = 'Uitdaging gekopieerd. Plak de link in een bericht.';
+        }
+    } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        field.select();
+        element('share-status').textContent = 'Kopieer deze link om iemand uit te dagen.';
+    }
+}
+
+element('restart').onclick = restart;
+element('review').onclick = () => {
+    attempt.finished = true;
+    finish();
+};
+element('again').onclick = restart;
+element('share').onclick = share;
+element('overview').onclick = fitCamera;
+element('neutral').onclick = () => {
+    gameState.boat.throttle = 0;
+    touchUI.syncVisibility('edit');
+    resetInput();
+    touchUI.syncVisibility('game');
+    render.canvas.focus();
+};
+element('help').onclick = () => { resetInput(); help.showModal(); };
+element('close-help').onclick = () => help.close();
+help.addEventListener('close', () => {
+    previousTime = performance.now();
+    resetInput();
+    render.canvas.focus();
+});
+result.addEventListener('cancel', event => event.preventDefault());
+window.addEventListener('keydown', event => {
+    if (event.key.toLowerCase() === 'r' && !help.open) restart();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
+});
+window.addEventListener('resize', fitCamera);
+window.addEventListener('blur', () => {
+    suspended = true;
+    resetInput();
+    element('paused').hidden = false;
+});
+window.addEventListener('focus', () => {
+    suspended = false;
+    previousTime = performance.now();
+    element('paused').hidden = true;
+});
+if (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) {
+    element('controls-hint').textContent = 'Stuurwiel links · gas rechts';
+}
+restart();
+requestAnimationFrame(frame);
