@@ -75,3 +75,41 @@ Nog handmatig testen voor publicatie:
 6. Na uitrol van backend/migratie/frontend dezelfde deelproef met de echte HTTPS-URL op een tweede apparaat. Lokale links werken alleen op deze computer.
 
 Technische controles: build en twaalf Node-tests geslaagd; acht Laravel-tests met veertig assertions voor delen, privé-rechten, snapshots en ongeldige invoer geslaagd. Uitrol en terugvalprocedure staan in OPS_MANUAL.md. Deze uitbreiding is nog niet op productie uitgerold.
+
+## Volgende ronde: één leerlijn en een voorspelbaar startmenu
+
+Dit is het vervolgplan op basis van de feedback van 4 december 2026. De onderstaande wijzigingen zijn nog niet gebouwd. De huidige werkende uitbreiding staat in commit `0d77b24` op `codex/delen-en-wereldgrens`.
+
+### Huidige situatie en oorzaak
+
+- Leren manoeuvreren opent `uitdaging.html` met drie nieuwe oefeningen: achteruit varen, stilliggen op open water en langszij aanleggen.
+- De database bevat daarnaast Tutorial met zes levels: vooruit varen, snelheid/camera, sturen, grotere roeruitslag, afmeren en afmeren met wind. Deze staat tussen de gewone games en heeft een extra ingang op het welkomstscherm.
+- Spel spelen op het welkomstscherm roept `startDefaultDemoGame()` aan en start direct het Demospel. De knop Spel bovenin roept `startGameMode()` aan en toont de gameselectie. Daardoor verschilt het resultaat per ingang.
+- Het spel houdt de huidige levelindex alleen tijdens de sessie bij. Hervatten na herladen ontbreekt.
+- Route opnemen, tijdens varen tonen en na afloop bekijken/delen is inmiddels aanwezig in zowel de losse lessen als het bestaande spel. Dit moet bij de samenvoeging behouden blijven.
+
+### Gewenste logica
+
+| Ingang | Eerste bezoek | Terugkerende speler | Andere keuzes |
+| --- | --- | --- | --- |
+| Leren manoeuvreren | Meteen de eerste tutorialles met korte bediening | Verder met de eerstvolgende onafgeronde les | Lessenoverzicht en eerdere lessen herhalen |
+| Spel spelen | Speloverzicht met aanbevolen eerste spel en duidelijke startknop | Hetzelfde overzicht met Verdergaan bij het laatst gespeelde spel/level | Andere games en vrijgespeelde levels |
+| Vrij oefenen | Haven kiezen en vrij varen | Haven kiezen, met laatst gekozen haven voorgeselecteerd | Eigen havens voor makers; Route & delen |
+
+Spel in de bovenbalk opent exact hetzelfde overzicht als Spel spelen op het startscherm. Een game krijgt een eigen kaart met naam, voortgang en Start/Verdergaan; de huidige keuzelijst wordt vervangen. De tutorial verschijnt uitsluitend onder Leren manoeuvreren. Tijdens varen zijn Startscherm, Opnieuw en Route & delen steeds bereikbaar. Het eerste bezoek aan leren vraagt geen spelkeuze of account.
+
+### Werkvolgorde
+
+1. **Catalogus en navigatie gelijk trekken.** Geef games een expliciet type tutorial/spel; gebruik geen titelzoekopdracht als definitieve indeling. Maak één centrale ingang voor leren, spelen en oefenen. Verwijder de directe Demospel-start uit de welkomknop en uit `?start=game`; beide openen hetzelfde speloverzicht. Behoud bestaande links met een doorverwijzing.
+2. **De tutorial samenvoegen.** Gebruik de bestaande tutorialinhoud en neem de verbeterde uitleg en oefeningen over. Voorstel voor zes leerdoelen: bediening/vooruit, sturen, achteruit varen, afremmen en stilliggen op open water, langszij aanleggen met drie lijnen, aanleggen met wind. Combineer de twee slaloms en bied camera-uitleg op het moment dat die nodig is. Behoud oude scenario's en ID's als terugval; voorkom twee parallelle tutorials in de interface. Gebruik dezelfde spelomgeving, bediening, vormgeving en resultaatkaart voor alle lessen. Maak voorwaarden zoals snelheid, houdtijd en aantal lijnen configureerbaar zodat uitleg en beoordeling overeenkomen.
+3. **Voortgang invoeren.** Bewaar per leerlijn/game de bereikte les, voltooide scenario-ID's, versie en laatst gespeelde game. Begin met opslag per browser; synchronisatie met een account is een aparte vervolgstap. Verdergaan hervat het bereikte level vanaf de start van die poging. Herhalen van een eerder level wist geen voortgang. Herstart mag geen punten verdubbelen of voltooide levels ongedaan maken. Alle content hoeft niet opnieuw gebouwd te worden.
+4. **Route en delen uniform houden.** Toon de eigen route tijdens elke tutorial en game. Na de eerste tutorialles volgt één korte uitleg over route bekijken en delen. Na iedere poging: routekaart, Opnieuw, Volgende les waar van toepassing, Route delen en Startscherm. Gebruik één route-opname en resultaatcomponent, inclusief eigen havens met makersrechten. Een gedeelde link opent direct een losse poging met voorbeeldroute; hij overschrijft de eigen leerlijnvoortgang niet en geeft geen bewerkrechten op de oorspronkelijke haven.
+5. **Wereldgrenzen en bestaande inhoud nalopen.** De editorfunctie bestaat al. Teken en test nu bewust de grens van Muiderzand en de gebruikte oefenhavens, met voldoende manoeuvreerruimte. Een grens verschijnt niet automatisch in bestaande havens. Blijf kust/oevervormen apart tekenen; een rechthoekige wereldgrens vervangt die niet. Controleer scenario-startposities en opdrachten binnen de gekozen grens.
+6. **Acceptatietest vóór livegang.** Test de drie ingangen vanaf het startscherm én vanuit de bovenbalk. Doorloop één tutorialles en één spellevel, herlaad en controleer Verdergaan. Test eerdere les herhalen en herstarten zonder verlies of extra score. Controleer routekaart en gast-deellink, eigen haven als maker, wereldgrens opslaan/herladen en desktop/telefoon. De oude tutorial moet uit het gewone speloverzicht verdwenen zijn.
+7. **Uitrollen met terugvalpunt.** Commit en push de featurebranch. Maak een databasebackup en bewaar de huidige live frontend/backendversie. Publiceer backend en nieuwe migratie vóór de frontend, controleer de gamecategorieën en tutorialvolgorde, en voer na publicatie dezelfde korte proef uit via HTTPS op een tweede apparaat. De bestaande inhoud blijft bewaard. Zie OPS_MANUAL.md voor de deel-API en terugvalprocedure. Controleer bij livegang ook de eerder gemelde DirectAdmin-licentie en automatische certificaatvernieuwing.
+
+### Lokaal testen en overdracht
+
+De huidige testversie staat op `http://localhost:4322/`. Dit is de versie vóór dit nieuwe navigatieplan. De lokale API gebruikt een kopie van openbare inhoud en afzonderlijke testopslag. Testmaker: `preview@local.test` / `haven`. Deellinks werken alleen op deze computer. Een test met een tweede apparaat volgt op een gehoste testomgeving of na uitrol. De planwijziging zelf vereist geen nieuwe build of speltests.
+
+Bij de volgende ronde: begin bij stap 1 en 2; bouw niet nog een derde instaproute. Neem de bestaande code, gedeelde routes en haveneditor mee. De oorspronkelijke featurebranch en scenario-ID's moeten terugzetten mogelijk houden.
