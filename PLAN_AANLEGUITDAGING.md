@@ -2,7 +2,7 @@
 
 ## Actueel overdrachtsplan voor de volgende werksessie — 4 december 2026
 
-De gebruiker wil nu uitsluitend een plan, geen verdere bouw of uitrol. Deze sectie is het actuele uitgangspunt; oudere passages hieronder beschrijven eerdere keuzes en voortgang. De nieuwe registratie-eis vervangt eerdere aannames dat gasten alle officiële levels mogen laden of delen.
+De speluitbreidingen hieronder zijn een plan voor de volgende werksessie; er volgt nu geen uitrol. Op aanvullend verzoek is wel een afzonderlijk Muiderzand-kaartconcept getekend. Deze sectie is het actuele uitgangspunt; oudere passages hieronder beschrijven eerdere keuzes en voortgang. De nieuwe registratie-eis vervangt eerdere aannames dat gasten alle officiële levels mogen laden of delen.
 
 ### Uitgangssituatie
 
@@ -65,6 +65,24 @@ Laat niet iedereen alle opdrachten doen als de sessie daardoor te lang wordt; ve
 Noteer per taak: gelukt zonder hulp, tijd tot eerste bruikbare actie, verkeerde kliks, hulpvragen, concrete uitspraken en apparaat. Vraag daarna hoe makkelijk de taak voelde op een schaal van 1–5. Zet bevindingen op volgorde: blokkeert spelen/registreren, veroorzaakt verwarring/fouten, cosmetisch. Behandel technische fouten en onduidelijke bediening afzonderlijk zodat een tekstaanpassing geen defect maskeert.
 
 Voorlopig acceptatiedoel voor de eerste ronde: minstens vier van vijf testers kunnen hun eerste uitdaging starten, de route vinden/delen en de juiste vervolgingang herkennen zonder hulp. Elke fout die voortgang kwijtraakt, een gast buiten zijn gedeelde uitdaging laat komen, of registratie laat vastlopen moet vóór livegang verholpen zijn. Herhaal de belangrijkste opdrachten met enkele nieuwe testers na de verbeteringen. Test echte telefoonbediening en het delen naar een tweede apparaat op de gehoste testomgeving; localhost-links zijn daarvoor niet geschikt.
+
+### 4. Aanvulling: botsingen en tijden zichtbaar bij gedeelde routes
+
+Iedere gedeelde poging moet naast het spoor ook de totale actieve vaartijd en de geregistreerde botsingen bevatten. Toon botsingen als herkenbare markeringen op de route en als een korte lijst met tijdstip, geraakt object en eventuele strafpunten. Bij bekijken/naspelen is duidelijk op welk moment een botsing plaatsvond. Toon de eigen en de gedeelde poging op dezelfde manier, ook voor een ontvanger zonder account. Geef nul botsingen expliciet aan; onderscheid een afgebroken poging van een voltooid level.
+
+Benodigd werk bij de gezamenlijke routecomponent:
+
+- Gebruik één actieve sessieklok voor spoorpunten, totale tijd, controlepunten en botsingen. Uitleg, route bekijken/delen, pauzeren en een verborgen tabblad mogen de poging niet langer maken. Registreer tijden werkelijk tijdens varen; leid ze niet achteraf af uit het aantal opgeslagen spoorpunten.
+- Registreer contactgebeurtenissen rechtstreeks bij de botsingsafhandeling: positie, actieve tijd, soort contact, object-ID en toegepaste straf. Een scoreverlaging door bijvoorbeeld een gebroken lijn of tijdstraf is geen botsing. Een doorlopend contact telt niet iedere simulatiestap opnieuw; na loskomen kan een nieuw contact een nieuwe gebeurtenis zijn. Maak het verschil tussen zacht fendercontact en een harde aanvaring leesbaar.
+- Breid opgeslagen deellinkgegevens en servervalidatie uit met totale tijd, pogingstatus en een begrensde lijst gebeurtenissen. Bewaar koppeling met de onveranderlijke havenkopie. Oudere links zonder deze informatie blijven werken; toon daarbij Tijden/botsingen niet opgeslagen in plaats van nul te suggereren. Het blijven informele resultaten, geen geverifieerde ranglijst.
+- Voeg tijdlabels en botsingsmarkeringen toe aan de routekaart en, bij het afspelen van een route, een tijdcursor. Na vereenvoudiging van een lang spoor moeten gebeurtenissen op hun juiste plek en tijd blijven staan. Zorg dat markeringen ook op een telefoon selecteerbaar en begrijpelijk zijn.
+- Test pauzeren/hervatten, tussentijds delen, meerdere contacten met hetzelfde object, langdurig contact, niet-botsingsgebonden puntenverlies en oude deellinks. Neem in de gebruikerstest de opdracht op: Wijs aan waar en wanneer de gedeelde boot botste en hoe lang de poging duurde.
+
+### 5. Muiderzand-kaartconcept als basis voor de volgende ronde
+
+Een eerste concept staat in `public/harbors/muiderzand-concept.json`, met een leesbare kaart in `public/harbors/muiderzand-concept.svg`. Het script `scripts/create-muiderzand-concept.mjs` bouwt beide uit dezelfde geometrie. De hoofdvorm is met de hand afgeleid van de door de gebruiker gedeelde plattegrond en luchtfoto: noord boven, schuine oostkade, parallelle steigers, westelijke golfbreker en zuidelijke haveningang. Het concept gebruikt de bestaande editorobjecten en heeft land achter de kades en een begrensd speelgebied.
+
+Tien steigers en de ligplaatsindeling zijn een eerste interpretatie; exacte aantallen, maten en de zuidelijke kustvorm moeten samen met de gebruiker worden gecontroleerd. De kaart heeft een indicatieve schaal uit de meegeleverde schaalbalk en vervangt geen nautische kaart. De bestaande Muiderzand-haven en productiedata worden niet overschreven. Controleer bij verder bouwen de manoeuvreerruimte, landvasten en de prestaties op een echte telefoon: het land bestaat in het huidige rechthoekige objectformaat uit veel stroken.
 
 ### Startinstructie voor de volgende keer
 
