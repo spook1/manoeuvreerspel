@@ -120,3 +120,12 @@ Ingesteld via "Custom HTTPD Configurations" voor `manoeuvreerspel.netwerkspel.nl
 |*endif|
 ```
 *Dit zorgt ervoor dat https://manoeuvreerspel.netwerkspel.nl/api/user aankomt bij de Docker container.*
+
+## Onderhoudstoegang en HTTPS op 4 december 2026
+
+De onderhoudssleutel van de PHP-patches staat lokaal in `C:/Users/User/.ssh/id_ed25519_codex_netwerkspel`. Daarmee werkt roottoegang via `ssh -i "$env:USERPROFILE/.ssh/id_ed25519_codex_netwerkspel" -o IdentitiesOnly=yes root@netwerkspel.nl`. De repositorysleutel `deploy_key` geeft toegang als `admin`.
+
+Het spel gebruikt het gedeelde certificaat `/usr/local/directadmin/data/users/admin/domains/netwerkspel.nl.cert.combined`. De bijbehorende sleutel en certificaatbestanden zijn privé geback-upt op de server in `/root/codex-https-20261204/netwerkspel-cert-before.tgz`.
+
+DirectAdmin meldt dat de licentie is verlopen en stelt daarom een gevraagde certificaatvernieuwing uit. De bestaande standalone client kan worden gestart met `/usr/local/directadmin/scripts/letsencrypt.sh renew netwerkspel.nl 4096`. Deze behoudt de domeinnamen uit het bestaande certificaat. Controleer na een geslaagde aanvraag `httpd -t` en laad Apache opnieuw met `systemctl reload httpd`. Verifieer vervolgens de certificaatketen en vervaldatum vanaf buiten de server. Herstel de DirectAdmin-licentie om de automatische taakverwerking weer te laten functioneren.
+Herstel geslaagd. Het nieuwe certificaat is geldig tot 4 maart 2027. Apache is na een geslaagde configuratiecontrole herladen. Een externe HTTPS-controle geeft HTTP 200 en de officiële game-API is bereikbaar.
