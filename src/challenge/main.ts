@@ -23,6 +23,13 @@ const requestedLevel = Number(new URLSearchParams(location.search).get('niveau')
 let level = [1, 2, 3].includes(requestedLevel) ? requestedLevel : 1;
 const step = Constants.DT;
 const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+let feedbackTimeout: ReturnType<typeof setTimeout>;
+
+function showActionFeedback(message: string) {
+    clearTimeout(feedbackTimeout);
+    element('action-feedback').textContent = message;
+    feedbackTimeout = setTimeout(() => { element('action-feedback').textContent = ''; }, 5000);
+}
 
 function resetInput() {
     input.resetSteer();
@@ -45,6 +52,8 @@ function fitCamera() {
 }
 
 function restart() {
+    clearTimeout(feedbackTimeout);
+    element('action-feedback').textContent = '';
     if (result.open) result.close();
     if (help.open) help.close();
     resetInput();
@@ -82,7 +91,7 @@ function restart() {
     element('help-title').textContent = lesson.title;
     element('rule').textContent = lesson.rule;
     element('controls-hint').textContent = isTouch
-        ? 'Stuurwiel links · gas rechts · tik Neutraal voor geen gas'
+        ? 'Stuurwiel links · gas rechts · Gas uit zet de aandrijving in neutraal'
         : level === 2 ? 'Tik ↑ om af te remmen · Spatie neutraal · houd ← → vast om te sturen'
             : 'Tik ↓ voor achteruit · houd ← → vast om te sturen · Spatie neutraal';
     document.querySelectorAll<HTMLButtonElement>('[data-level]').forEach(button => {
@@ -159,6 +168,7 @@ function finish() {
         ? `Niveau ${level} voltooid in ${seconds} s. ${level === 3 ? 'Je ligt vast met 3 landvasten.' : 'Klaar voor de volgende stap?'}`
         : `Je poging duurde ${seconds} s. ${LEVELS[level - 1].help}`;
     element('next').hidden = !attempt.success || level === 3;
+    element('continue-routes').hidden = !attempt.success || level !== 3;
     const map = element<HTMLCanvasElement>('track-map');
     const ctx = map.getContext('2d')!;
     ctx.fillStyle = '#153f50';
@@ -267,13 +277,17 @@ element('review').onclick = () => {
 };
 element('again').onclick = restart;
 element('share').onclick = share;
-element('overview').onclick = fitCamera;
+element('overview').onclick = () => {
+    fitCamera();
+    showActionFeedback('De camera toont de boot en het oefendoel weer samen.');
+};
 element('neutral').onclick = () => {
     gameState.boat.throttle = 0;
     touchUI.syncVisibility('edit');
     resetInput();
     touchUI.syncVisibility('game');
     render.canvas.focus();
+    showActionFeedback('Gas uit: de aandrijving staat in neutraal. De boot vaart nog door.');
 };
 element('help').onclick = () => { resetInput(); help.showModal(); };
 element('close-help').onclick = () => help.close();

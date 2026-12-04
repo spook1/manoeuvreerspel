@@ -20,10 +20,11 @@
       <span><b id="speed">0,0</b> kn</span>
       <span id="engine">Neutraal</span>
       <span id="clock">0 s</span>
-      <button id="neutral" class="quiet">Neutraal</button>
-      <button id="overview" class="quiet">Overzicht</button>
+      <button id="neutral" class="quiet" title="Zet de aandrijving in neutraal. De boot vaart nog door.">Gas uit</button>
+      <button id="overview" class="quiet" title="Breng de boot en het oefendoel weer samen in beeld.">Toon oefengebied</button>
       <button id="help" class="quiet" aria-label="Uitleg van de bediening">?</button>
     </div>
+    <p id="action-feedback" role="status"></p>
     <progress id="hold" max="3" value="0" aria-label="Rustig in het vak liggen"></progress>
   </section>
   <aside id="controls-hint" class="hint">Tik op ↓ voor achteruit · ← → sturen · Spatie neutraal</aside>
@@ -32,8 +33,9 @@
     <h2 id="help-title">Achteruit varen</h2>
     <p id="level-help"></p>
     <p class="desktop-help">Tik eenmaal op ↓ om een klein beetje achteruit te geven. Elke tik verandert de stand van het gas. Tik ↑ om terug te regelen of vooruit te geven. Houd ← of → vast om te sturen. Spatie is neutraal. R begint opnieuw.</p>
-    <p class="touch-help">Sleep het stuurwiel en de gashendel. De hendel onder het midden geeft achteruit. Tik op Neutraal om gas weg te nemen.</p>
-    <p>Neutraal haalt het gas weg. De boot vaart nog door. Geef kort vooruit om af te remmen. Het water is windstil.</p>
+    <p class="touch-help">Sleep het stuurwiel en de gashendel. De hendel onder het midden geeft achteruit. Tik op Gas uit om de aandrijving in neutraal te zetten.</p>
+    <p>Gas uit zet de aandrijving in neutraal. De boot vaart nog door. Geef kort vooruit om achterwaartse vaart af te remmen. Het water is windstil.</p>
+    <p>Toon oefengebied zet de camera terug, zodat je de boot en het oefendoel samen ziet.</p>
     <button id="close-help">Verder varen</button>
   </dialog>
   <dialog id="result">
@@ -42,6 +44,7 @@
     <p id="result-detail"></p>
     <canvas id="track-map" width="640" height="300" aria-label="Kaart met je gevaren spoor"></canvas>
     <div class="result-actions"><button id="next" hidden>Volgend niveau</button><button id="again">Nog een poging</button><button id="share" class="quiet">Daag iemand uit</button></div>
+    <div id="continue-routes" class="continue-routes" hidden><a href="./index.html?start=game">Verder met het spel</a><a href="./index.html?start=practice">Vrij oefenen</a></div>
     <p id="share-status" role="status"></p>
     <input id="share-link" aria-label="Link naar deze uitdaging" readonly hidden>
   </dialog>

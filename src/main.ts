@@ -72,7 +72,7 @@ function syncControlHint() {
 
     const isTouchProfile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
     hintEl.textContent = isTouchProfile
-        ? 'Mobiel: gebruik de roerslider en de gashendel (Vooruit / Neutraal / Achteruit).'
+        ? 'Mobiel: gebruik het stuurwiel en de gashendel (Vooruit / Neutraal / Achteruit).'
         : 'Desktop: stuur met pijltjes of WASD, gas met omhoog/omlaag, en Spatie voor neutraal.';
 }
 
@@ -219,3 +219,15 @@ bindPlayHudMenuButton();
 bindIntroModalDismiss();
 showIntroModal();
 requestAnimationFrame(loop);
+
+async function openRequestedMode() {
+    const mode = new URLSearchParams(window.location.search).get('start');
+    if (mode === 'practice') {
+        gameManager.startPracticeMode();
+    } else if (mode === 'game') {
+        await gameManager.fetchOfficialHarbors();
+        await gameManager.refreshAllScenarios();
+        await gameManager.startDefaultDemoGame();
+    }
+}
+void openRequestedMode();

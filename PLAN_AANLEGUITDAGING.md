@@ -49,3 +49,10 @@ Zeven regressietests, TypeScript en de productiebouw slagen. De browsercontrole 
 ## Langswal in niveau 3
 
 De ligplaats is vervangen door een doorlopende langswal met drie palen aan dezelfde kant. De gele aanlegstrook begint exact aan de waterkant van de wal. De beoordeling accepteert een volledige boot vlak langs de wal, inclusief de positie op het feedbackvoorbeeld. Achteruit manoeuvreren wordt vastgesteld aan achterwaartse verplaatsing, zodat langszij naderen vanuit verschillende posities mogelijk is. Rustig liggen onder 0,5 knoop, drie lijnen en drie seconden blijven de voltooiingsvoorwaarden. Acht regressietests, TypeScript, de productiebouw en een visuele browsercontrole zijn geslaagd.
+## Aansluiting op het bestaande startscherm
+
+Het welkomstscherm biedt Leren manoeuvreren, Spel spelen en Vrij oefenen. De bestaande database-tutorial heeft een kleinere eigen ingang. De algemene uitleg over 100 punten is vervangen door een introductie op de drie leerroutes. De nieuwe lessen zijn bereikbaar in portretstand. Na het halen van niveau 3 bieden links toegang tot het Demospel en de oefenmodus via de bestaande pagina.
+
+De nieuwe knoppen heten Gas uit en Toon oefengebied. Na gebruik volgt een korte uitleg in beeld. Gas uit zet de aandrijving in neutraal en laat de resterende vaart bestaan. Toon oefengebied herstelt de camera. De uitleg noemt beide handelingen.
+
+TypeScript, acht regressietests en de productiebouw slagen. De browsercontrole bevestigt het welkomstscherm, het openen van de oefenreeks en de meldingen bij de knoppen. De directe ingang naar vrij oefenen is gecontroleerd. De database-inhoud van het Demospel vraagt verificatie op een omgeving met bereikbare API. De wijzigingen zijn lokaal opgeslagen op de proefbranch.

@@ -23,6 +23,12 @@ h1 { font-size: clamp(20px, 3vw, 29px); margin: 4px 0 0; letter-spacing: -.6px; 
 .instruments b { font-size: 22px; color: white; font-variant-numeric: tabular-nums; }
 .instruments button { padding: 6px 12px; margin-left: auto; }
 .instruments button + button { margin-left: 0; }
+.instruments { flex-wrap: wrap; }
+.mission #action-feedback { margin: 10px 0 0; color: #c8dce0; font-size: 14px; }
+.mission #action-feedback:empty { display: none; }
+.continue-routes { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px; }
+.continue-routes[hidden] { display: none; }
+.continue-routes a { color: #f4cb69; font-size: 16px; padding: 8px 0; }
 progress { display: block; width: 100%; height: 5px; margin-top: 12px; accent-color: #f4cb69; }
 .hint { position: fixed; bottom: 24px; width: 100%; text-align: center; font-size: 14px; color: #cadade; pointer-events: none; }
 .pause-note { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); padding: 20px; background: #092d39; border: 1px solid #8eacb4; border-radius: 12px; }
