@@ -525,16 +525,16 @@
             top: 60px;
             right: 16px;
             width: 320px;
-            background: rgba(15, 23, 42, 0.95);
+            background: var(--ui-surface);
             backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 253, 0.2);
-            border-radius: 12px;
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-panel-radius);
             padding: 16px;
             display: none;
             flex-direction: column;
             gap: 12px;
-            color: #e2e8f0;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            color: var(--ui-text);
+            box-shadow: var(--ui-shadow);
             z-index: 2000;
             max-height: 80vh;
             overflow-y: auto;
@@ -820,8 +820,8 @@
 
             <!-- Harbor Edit Actions -->
             <div id="settingsContextActions" style="display:flex; gap:8px; margin-bottom:10px;">
-                <button id="editHarborBtn"
-                    style="flex:1; padding:8px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer; font-size:12px;">✏️
+                <button id="editHarborBtn" class="ui-button ui-button-primary ui-button-compact"
+                    style="flex:1;">✏️
                     Bewerk</button>
                 <button id="deleteHarborBtn"
                     style="flex:1; display:none; padding:8px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer; font-size:12px;">🗑️
@@ -911,21 +911,21 @@
     </div>
 
     <!-- Existing in-game menu; initial entry opens the tutorial directly. -->
-    <div id="introModal" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-        <div id="introModalCard" class="welcome-card">
+    <div id="introModal" class="welcome-overlay ui-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div id="introModalCard" class="welcome-card ui-dialog">
             <button id="introModalCloseBtn" class="welcome-close" type="button" title="Sluiten" aria-label="Spelmenu sluiten">✕</button>
             <h2 id="welcome-title">Spelmenu</h2>
             <p class="welcome-description">Ga verder waar je gebleven bent of kies een ander spel.</p>
             <div class="welcome-choices">
-                <button class="welcome-choice welcome-primary" onclick="startOrResumeGame()">
+                <button class="welcome-choice ui-button ui-button-primary" onclick="startOrResumeGame()">
                     <strong>Verder spelen</strong>
                     <span>Ga naar je laatste onafgemaakte level. Je begint met de tutorial als je nieuw bent.</span>
                 </button>
-                <button class="welcome-choice" onclick="startGameMode()">
+                <button class="welcome-choice ui-button" onclick="startGameMode()">
                     <strong>Spel kiezen</strong>
                     <span>Kies uit de bestaande games of herhaal een afgeronde oefening.</span>
                 </button>
-                <button class="welcome-choice" onclick="startPracticeMode()">
+                <button class="welcome-choice ui-button" onclick="startPracticeMode()">
                     <strong>Vrij oefenen</strong>
                     <span>Kies een haven en probeer zelf manoeuvres uit.</span>
                 </button>
@@ -935,11 +935,11 @@
 
 
     <!-- Controls Modal (Player help) -->
-    <div id="controlsModal"
-        style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.95); z-index:3000; align-items:center; justify-content:center; overflow-y:auto;">
-        <div
-            style="background:#1e293b; border:1px solid #3b82f6; width:90%; max-width:700px; max-height:calc(100dvh - 24px); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:2rem; border-radius:12px; box-shadow:0 0 40px rgba(0,0,0,0.5); color:#f8fafc; margin:20px auto;">
-            <h2 style="margin-top:0; color:#60a5fa; text-align:center;">Besturing en Uitleg</h2>
+    <div id="controlsModal" class="ui-overlay"
+        style="display:none; position:fixed; inset:0; z-index:3000; align-items:center; justify-content:center; overflow-y:auto;">
+        <div class="ui-dialog"
+            style="width:90%; max-width:700px; max-height:calc(100dvh - 24px); overflow-y:auto; -webkit-overflow-scrolling:touch; margin:20px auto;">
+            <h2 style="text-align:center;">Besturing en Uitleg</h2>
             <div style="line-height:1.6; font-size:15px;">
                 <h3 style="color:#93c5fd; border-bottom:1px solid #334155; padding-bottom:8px;">Snel starten (Mobiel)</h3>
                 <ul style="list-style:none; padding-left:0;">
@@ -977,8 +977,7 @@
                 </ul>
             </div>
             <div style="text-align:center; margin-top:24px;">
-                <button onclick="document.getElementById('controlsModal').style.display='none'"
-                    style="background:#3b82f6; color:white; border:none; padding:12px 32px; font-size:18px; border-radius:8px; cursor:pointer; font-weight:bold; transition:all 0.2s;">
+                <button class="ui-button ui-button-primary" onclick="document.getElementById('controlsModal').style.display='none'">
                     Begrepen
                 </button>
             </div>
@@ -1013,23 +1012,17 @@
     </div>
 
     <!-- Generic Message Modal -->
-    <div id="messageModal"
-        style="display:none; position:fixed; inset:0; z-index:2500; background:rgba(2,6,23,0.6); backdrop-filter:blur(2px); padding:16px; box-sizing:border-box; align-items:center; justify-content:center;">
-        <div style="
+    <div id="messageModal" class="ui-overlay"
+        style="display:none; position:fixed; inset:0; z-index:2500; padding:16px; box-sizing:border-box; align-items:center; justify-content:center;">
+        <div class="ui-dialog" style="
             width:min(760px, 96vw);
             max-height:calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
             overflow-y:auto;
             -webkit-overflow-scrolling:touch;
-            background:rgba(15,23,42,0.98);
-            padding:24px 20px;
-            border-radius:12px;
-            border:1px solid #94a3b8;
-            box-shadow:0 25px 50px rgba(0,0,0,0.5);
             text-align:center;">
-            <h2 id="msgModalTitle" style="color:#e2e8f0; margin:0 0 16px 0; font-size:24px;"></h2>
-            <p id="msgModalText" style="color:#94a3b8; font-size:18px; margin:0 0 24px 0; white-space:pre-wrap;"></p>
-            <button onclick="document.getElementById('messageModal').style.display='none'"
-                style="padding:10px 24px; font-size:16px; background:#3b82f6; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">OK</button>
+            <h2 id="msgModalTitle"></h2>
+            <p id="msgModalText" class="player-instructions"></p>
+            <button class="ui-button ui-button-primary" onclick="document.getElementById('messageModal').style.display='none'">OK</button>
         </div>
     </div>
 
@@ -1175,11 +1168,11 @@
             </div>
 
             <div style="display:flex; gap:6px; margin-top:4px;">
-                <button id="cloudSaveBtn"
-                    style="flex:1; background:#3b82f6; color:white; border:none; padding:6px; border-radius:4px; cursor:pointer; font-size:11px;"
+                <button id="cloudSaveBtn" class="ui-button ui-button-primary ui-button-compact"
+                    style="flex:1;"
                     title="Haven opslaan">💾 Opslaan</button>
-                <button id="cloudCopySaveBtn"
-                    style="flex:1; background:#0f766e; color:white; border:none; padding:6px; border-radius:4px; cursor:pointer; font-size:11px;"
+                <button id="cloudCopySaveBtn" class="ui-button ui-button-compact"
+                    style="flex:1;"
                     title="Haven als nieuwe kopie opslaan">Kopie opslaan</button>
             </div>
             <!-- Admin only: markeer als standaard haven -->
@@ -1226,6 +1219,7 @@
             <button type="button" class="editor-main-menu" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <!-- Scenario selector + bijbehorende haven -->
+            <p id="seOwnershipHint" hidden style="margin:0; color:#fbbf24; font-size:12px;"></p>
             <div style="display:flex; flex-direction:column; gap:4px;">
                 <label style="font-size:11px; color:#94a3b8;">Bewerk Scenario:</label>
                 <div style="display:flex; gap:4px;">
@@ -1381,12 +1375,12 @@
 
             <!-- Opslaan -->
             <div style="display:flex; gap:6px; border-top:1px solid rgba(255,255,255,0.05); padding-top:8px;">
-                <button id="seSaveBtn"
-                    style="flex:1; background:#3b82f6; border:none; color:white; padding:8px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">
+                <button id="seSaveBtn" class="ui-button ui-button-primary ui-button-compact"
+                    style="flex:1;">
                     💾 Opslaan
                 </button>
-                <button id="seSaveCopyBtn"
-                    style="flex:1; background:#0f766e; border:none; color:white; padding:8px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">
+                <button id="seSaveCopyBtn" class="ui-button ui-button-compact"
+                    style="flex:1;">
                     Kopie opslaan
                 </button>
                 <button id="seToggleOfficialBtn" class="admin-only"
@@ -1425,14 +1419,11 @@
                     <button id="gbToggleOfficialBtn" class="admin-only"
                         style="display:none; background:#a855f7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">⭐
                         Markeer als Standaard</button>
-                    <button id="gbExitBtn"
-                        style="background:#64748b; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">✕
+                    <button id="gbExitBtn" class="ui-button ui-button-compact">✕
                         Sluiten</button>
-                    <button id="gbSaveBtn"
-                        style="background:#3b82f6; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">💾
+                    <button id="gbSaveBtn" class="ui-button ui-button-primary ui-button-compact">💾
                         Game Opslaan</button>
-                    <button id="gbSaveCopyBtn"
-                        style="background:#0f766e; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">
+                    <button id="gbSaveCopyBtn" class="ui-button ui-button-compact">
                         Kopie opslaan</button>
                 </div>
             </div>
@@ -1478,8 +1469,7 @@
                                     <label for="gbGameEndMessageInput" style="display:block; color:#94a3b8; font-size:12px; margin:8px 0 4px;">Verschijnt na de laatste opdracht, samen met de gevaren route.</label>
                                     <textarea id="gbGameEndMessageInput" maxlength="10000" rows="3"
                                         style="background:#1e293b; border:1px solid #475569; color:#fff; padding:10px; border-radius:6px; font-size:13px; width:100%; resize:vertical; box-sizing:border-box;"></textarea>
-                                    <button id="gbPreviewEndMessageBtn" type="button"
-                                        style="background:#334155; border:1px solid #475569; color:#fff; padding:6px 10px; border-radius:5px; cursor:pointer;">Boodschap bekijken</button>
+                                    <button id="gbPreviewEndMessageBtn" type="button" class="ui-button ui-button-compact">Boodschap bekijken</button>
                                 </details>
                             </div>
                             <div style="width:200px; display:flex; flex-direction:column; gap:10px;">

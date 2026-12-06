@@ -10,7 +10,7 @@
 import { gameState } from '../core/GameState';
 import { Constants } from '../core/Constants';
 import { ApiClient } from '../core/ApiClient';
-import { hasOfficialCurationAccess } from '../core/roles';
+import { hasOfficialCurationAccess, canEditOwnedContent } from '../core/roles';
 
 // Helper
 const g = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -685,6 +685,14 @@ export function wireScenarioEditorUI() {
         const canToggleOfficial = hasOfficialCurationAccess(user?.role);
         const scenarioId = (gameState.scenario?.id ?? '').toString();
         const hasSavedScenario = scenarioId !== '' && !scenarioId.startsWith('new_');
+        const canEdit = !hasSavedScenario || canEditOwnedContent(user, gameState.scenario?.user_id);
+        if (saveBtn) saveBtn.disabled = !canEdit;
+        if (deleteBtn) deleteBtn.disabled = !hasSavedScenario || !canEdit;
+        const ownershipHint = g('seOwnershipHint');
+        if (ownershipHint) {
+            ownershipHint.hidden = canEdit;
+            ownershipHint.textContent = `Ingelogd als ${user?.name ?? 'gast'}. Dit scenario is van een andere maker. Gebruik Kopie opslaan voor een eigen versie, of log in als eigenaar/beheerder om het origineel te wijzigen.`;
+        }
 
         if (toggleBtn) {
             if (canToggleOfficial && hasSavedScenario) {

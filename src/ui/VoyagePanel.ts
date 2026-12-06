@@ -44,7 +44,7 @@ export function strokeRoute(ctx: CanvasRenderingContext2D, track: TrackPoint[], 
 
 export function drawVoyageMap(canvas: HTMLCanvasElement, harbor: HarborData, track: TrackPoint[]) {
     const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#153f50';
+    ctx.fillStyle = '#1e3a8a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     const points: { x: number; y: number }[] = [harbor.boatStart, ...track];
     for (const jetty of harbor.jetties) {
@@ -97,13 +97,13 @@ export function showVoyagePanel(options: { title?: string; explanation?: string;
     const sourceShare = loadedShare;
     const sourceToken = loadedToken;
     const dialog = document.createElement('dialog');
-    dialog.className = 'voyage-dialog';
+    dialog.className = 'voyage-dialog ui-dialog';
     dialog.setAttribute('aria-label', 'Je gevaren route');
     dialog.innerHTML = `<p class="voyage-eyebrow">JE GEVAREN ROUTE</p><h2></h2><p class="voyage-explanation"></p>
         <canvas width="720" height="300" aria-label="Kaart met je gevaren route"></canvas>
         <p>Deel deze haven en opdracht met je route. De ontvanger kan jouw route bekijken en het zelf proberen.</p>
-        <p class="voyage-status" role="status"></p><input class="voyage-link" aria-label="Deelbare link" readonly hidden>
-        <div class="voyage-actions"><button class="voyage-share">Route delen</button><button class="voyage-continue"></button></div>`;
+        <p class="voyage-status" role="status"></p><input class="voyage-link ui-input" aria-label="Deelbare link" readonly hidden>
+        <div class="voyage-actions"><button class="voyage-share ui-button">Route delen</button><button class="voyage-continue ui-button ui-button-primary"></button></div>`;
     dialog.querySelector('h2')!.textContent = options.title ?? gameState.scenario?.name ?? harbor.name;
     dialog.querySelector('.voyage-explanation')!.textContent = options.explanation ?? `${Math.round(voyage.elapsed)} seconden gevaren. Lichtgroen is de start; geel is het eindpunt.`;
     drawVoyageMap(dialog.querySelector('canvas')!, harbor, track);
@@ -163,6 +163,7 @@ export function showVoyagePanel(options: { title?: string; explanation?: string;
 export function mountVoyageButton() {
     const button = document.createElement('button');
     button.id = 'voyageButton';
+    button.className = 'ui-button';
     button.textContent = 'Route & delen';
     button.onclick = () => showVoyagePanel();
     document.body.append(button);

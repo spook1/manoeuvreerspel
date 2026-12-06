@@ -24,7 +24,7 @@ const gameManager = new GameManager();
 gameManager.setupGlobalbindings();
 mountVoyageButton();
 const boundaryNotice = document.createElement('p');
-boundaryNotice.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#102e3b;color:#f4cb69;padding:10px 18px;border-radius:10px;z-index:45;pointer-events:none';
+boundaryNotice.className = 'world-boundary-notice';
 boundaryNotice.textContent = 'Wereldgrens bereikt. Vaar terug de haven in.';
 boundaryNotice.hidden = true;
 document.body.append(boundaryNotice);

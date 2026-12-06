@@ -28,6 +28,18 @@ const game = { id: 1, name: 'Tutorial', start_points: 100, end_message: 'Je bent
     { id: 4, name: 'Sturen', harbor_id: 1, json_data: {} }
 ] };
 
+test('only the owner or an administrator can edit original content', () => {
+    const { load } = fixture();
+    const { canEditOwnedContent } = load('src/core/roles.ts');
+    assert.equal(canEditOwnedContent({ id: 2, role: 'gamemaster' }, 2), true);
+    assert.equal(canEditOwnedContent({ id: '2', role: 'pro' }, 2), true);
+    assert.equal(canEditOwnedContent({ id: 90000, role: 'pro' }, 2), false);
+    assert.equal(canEditOwnedContent({ id: 3, role: 'gamemaster' }, 2), false);
+    assert.equal(canEditOwnedContent({ id: 3, role: 'super_admin' }, 2), true);
+    assert.equal(canEditOwnedContent({ id: 90000, role: 'pro' }, undefined), false);
+    assert.equal(canEditOwnedContent(null, undefined), false);
+});
+
 test('completed lessons advance the checkpoint and remain available for replay after reload', () => {
     const { GameProgress, load } = fixture();
     assert.equal(GameProgress.lastGameId, null);

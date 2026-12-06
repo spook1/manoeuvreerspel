@@ -110,6 +110,7 @@ export class GameRunner {
         // De API geeft 'harbor_id' en 'json_data', maar startScenario() verwacht 'harborId', 'wind', etc.
         const sc = {
             id: String(raw.id),
+            user_id: raw.user_id,
             name: raw.name,
             description: raw.description || '',
             instructions: raw.json_data?.instructions,

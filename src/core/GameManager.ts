@@ -19,7 +19,7 @@ import {
 import { GameBuilderController } from '../editor/GameBuilderController';
 import { GameRunner } from './GameRunner';
 import { GameProgress } from './GameProgress';
-import { hasCreatorAccess } from './roles';
+import { hasCreatorAccess, canEditOwnedContent } from './roles';
 import { camera } from './Camera';
 import { normalizeHarborBounds } from './HarborBounds';
 import { voyage, type SharedVoyage } from './Voyage';
@@ -108,6 +108,7 @@ export class GameManager {
     private mapScenarios(raw: any[], isOfficial: boolean): ScenarioData[] {
         return raw.map((s: any) => ({
             id: s.id.toString(),
+            user_id: s.user_id,
             name: s.name,
             description: s.description,
             instructions: s.json_data?.instructions,
@@ -1139,6 +1140,9 @@ export class GameManager {
             if (hasPersistedScenarioId && !saveAsCopy) {
                 // Bij bewerken altijd op ID updaten; nooit op naam matchen.
                 const currentRecord = myScenarios.find((s: any) => Number(s.id) === parsedScenarioId);
+                if (!canEditOwnedContent((window as any)._currentUser, currentRecord?.user_id ?? scenario.user_id)) {
+                    throw new Error('Dit scenario is van een andere maker. Gebruik Kopie opslaan voor een eigen versie.');
+                }
                 const updatePayload = {
                     ...payload,
                     ...(currentRecord?.is_official ? { is_official: true } : {})
@@ -1149,7 +1153,8 @@ export class GameManager {
                 // Alleen bij NIEUW scenario mag naam-overwrite aangeboden worden.
                 const sameName = myScenarios.find((s: any) => {
                     const currentName = (s?.name ?? '').toString().trim().toLowerCase();
-                    return currentName !== '' && currentName === targetName;
+                    return currentName !== '' && currentName === targetName
+                        && canEditOwnedContent((window as any)._currentUser, s.user_id);
                 });
 
                 if (sameName && !saveAsCopy) {
@@ -1172,7 +1177,14 @@ export class GameManager {
             await this.refreshAllScenarios();
 
             // Update gameState en herstel selector
-            if (gameState.scenario) gameState.scenario.id = returnedId;
+            if (gameState.scenario) {
+                const saved = this.officialScenarios.find(item => item.id === returnedId)
+                    ?? this.customScenarios.find(item => item.id === returnedId);
+                gameState.scenario.id = returnedId;
+                gameState.scenario.user_id = saved?.user_id
+                    ?? (saveAsCopy || !hasPersistedScenarioId ? (window as any)._currentUser?.id : scenario.user_id);
+                gameState.scenario.is_official = saved?.is_official ?? false;
+            }
             const seSelector = document.getElementById('seScenarioSelector') as HTMLSelectElement | null;
             if (seSelector) seSelector.value = returnedId;
 

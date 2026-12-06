@@ -1,0 +1,253 @@
+:root {
+    --ui-font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --ui-surface: #0f172a;
+    --ui-field: #1e293b;
+    --ui-border: #475569;
+    --ui-text: #f1f5f9;
+    --ui-muted: #cbd5e1;
+    --ui-accent: #93c5fd;
+    --ui-primary: #2563eb;
+    --ui-primary-hover: #1d4ed8;
+    --ui-secondary: #334155;
+    --ui-secondary-hover: #475569;
+    --ui-backdrop: rgba(2, 6, 23, 0.6);
+    --ui-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    --ui-panel-radius: 12px;
+    --ui-control-radius: 6px;
+}
+
+.ui-dialog {
+    box-sizing: border-box;
+    padding: 24px;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-panel-radius);
+    box-shadow: var(--ui-shadow);
+    font: 16px/1.5 var(--ui-font);
+}
+
+.ui-dialog h1,
+.ui-dialog h2 {
+    margin: 0 0 16px;
+    color: var(--ui-text);
+    font-size: 24px;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+.ui-overlay,
+.ui-dialog::backdrop {
+    background: var(--ui-backdrop);
+    backdrop-filter: blur(2px);
+}
+
+.ui-button {
+    box-sizing: border-box;
+    padding: 10px 18px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-control-radius);
+    background: var(--ui-secondary);
+    color: var(--ui-text);
+    font: 600 14px/1.4 var(--ui-font);
+    cursor: pointer;
+}
+
+.ui-button:hover:not(:disabled) {
+    background: var(--ui-secondary-hover);
+}
+
+.ui-button-primary {
+    background: var(--ui-primary);
+    border-color: var(--ui-primary);
+    color: #fff;
+}
+
+.ui-button-primary:hover:not(:disabled) {
+    background: var(--ui-primary-hover);
+    border-color: var(--ui-primary-hover);
+}
+
+.ui-button:focus-visible,
+.ui-input:focus-visible,
+.welcome-close:focus-visible {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 3px;
+}
+
+.ui-button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.ui-button-compact {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.ui-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-control-radius);
+    background: var(--ui-field);
+    color: var(--ui-text);
+    font: inherit;
+}
+
+.ui-input::placeholder {
+    color: #94a3b8;
+}
+
+.welcome-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.welcome-card {
+    position: relative;
+    width: min(510px, 100%);
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+}
+
+.welcome-card h2 {
+    margin-right: 36px;
+}
+
+.welcome-description {
+    color: var(--ui-muted);
+    margin: 0 0 24px;
+}
+
+.welcome-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    font: 20px var(--ui-font);
+    cursor: pointer;
+}
+
+.welcome-choices {
+    display: grid;
+    gap: 10px;
+}
+
+.welcome-choice {
+    display: block;
+    width: 100%;
+    padding: 16px 18px;
+    text-align: left;
+}
+
+.welcome-choice strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.welcome-choice span {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.welcome-choice:not(.ui-button-primary) span {
+    color: var(--ui-muted);
+}
+
+.player-instructions {
+    color: var(--ui-muted);
+    margin: 0 0 24px;
+    white-space: pre-wrap;
+}
+
+.login-page {
+    height: auto;
+    overflow: auto;
+}
+
+.login-page #app {
+    width: 100%;
+}
+
+.login-container {
+    box-sizing: border-box;
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+    padding: 24px;
+}
+
+.login-box {
+    width: min(400px, 100%);
+}
+
+.login-box h1,
+.login-box .links,
+.login-box .error {
+    text-align: center;
+}
+
+.login-box .form-group {
+    margin-bottom: 16px;
+}
+
+.login-box label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ui-muted);
+    font-size: 14px;
+}
+
+.login-box button[type='submit'] {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.login-box .links {
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+.login-box a {
+    color: var(--ui-accent);
+}
+
+.login-box .error {
+    margin-top: 16px;
+    color: #fca5a5;
+}
+
+.world-boundary-notice {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 18px;
+    z-index: 45;
+    pointer-events: none;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-control-radius);
+    color: var(--ui-accent);
+}
+
+@media (pointer: coarse) {
+    .ui-button {
+        min-height: 44px;
+    }
+}

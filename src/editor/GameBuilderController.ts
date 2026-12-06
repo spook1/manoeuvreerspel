@@ -1,5 +1,5 @@
 import { ApiClient } from '../core/ApiClient';
-import { hasOfficialCurationAccess, hasUserManagementAccess } from '../core/roles';
+import { hasOfficialCurationAccess, canEditOwnedContent } from '../core/roles';
 
 // Define Game Interface used for the builder
 export interface GameData {
@@ -280,7 +280,7 @@ export class GameBuilderController {
             return;
         }
         const dialog = document.createElement('dialog');
-        dialog.className = 'voyage-dialog';
+        dialog.className = 'voyage-dialog ui-dialog';
         dialog.setAttribute('aria-label', 'Voorbeeld van de afsluitende boodschap');
         const heading = document.createElement('h2');
         heading.textContent = 'Afsluitende boodschap';
@@ -288,6 +288,7 @@ export class GameBuilderController {
         text.className = 'voyage-explanation';
         text.textContent = message;
         const close = document.createElement('button');
+        close.className = 'ui-button ui-button-primary';
         close.textContent = 'Terug naar de gamebuilder';
         close.onclick = () => dialog.close();
         dialog.addEventListener('close', () => dialog.remove());
@@ -298,7 +299,7 @@ export class GameBuilderController {
 
     private static canEditGame(): boolean {
         const user = (window as any)._currentUser;
-        return activeGame.id === 'new' || activeGame.user_id === user?.id || hasUserManagementAccess(user?.role);
+        return activeGame.id === 'new' || canEditOwnedContent(user, activeGame.user_id);
     }
 
     static async saveGame(saveAsCopy: boolean = false) {

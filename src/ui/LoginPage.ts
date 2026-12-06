@@ -14,28 +14,28 @@ const successHref = returnTarget === 'harbor-save' ? 'index.html?resume=harbor-s
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="login-container">
-    <div class="login-box">
+    <div class="login-box ui-dialog">
       <h1>${isRegister ? 'Registreren' : 'Inloggen'}</h1>
       
       <form id="auth-form">
         ${isRegister ? `
           <div class="form-group">
             <label>Naam</label>
-            <input type="text" id="name" required placeholder="Jouw naam">
+            <input class="ui-input" type="text" id="name" required placeholder="Jouw naam">
           </div>
         ` : ''}
 
         <div class="form-group">
           <label>Email</label>
-          <input type="email" id="email" required placeholder="naam@voorbeeld.nl">
+            <input class="ui-input" type="email" id="email" required placeholder="naam@voorbeeld.nl">
         </div>
 
         <div class="form-group">
           <label>Wachtwoord</label>
-          <input type="password" id="password" required placeholder="Wachtwoord">
+            <input class="ui-input" type="password" id="password" required placeholder="Wachtwoord">
         </div>
 
-        <button type="submit" class="btn-primary">
+        <button type="submit" class="ui-button ui-button-primary">
           ${isRegister ? 'Registreren' : 'Inloggen'}
         </button>
       </form>

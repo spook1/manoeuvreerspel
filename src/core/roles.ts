@@ -19,6 +19,14 @@ export function hasUserManagementAccess(role: AppRole): boolean {
     return normalized === 'super_admin';
 }
 
+export function canEditOwnedContent(
+    user: { id: number | string; role?: AppRole } | null | undefined,
+    ownerId: number | string | undefined
+): boolean {
+    return !!user && (hasUserManagementAccess(user.role)
+        || (ownerId !== undefined && String(user.id) === String(ownerId)));
+}
+
 export function hasOfficialCurationAccess(role: AppRole): boolean {
     const normalized = normalizeRole(role);
     return normalized === 'super_admin' || normalized === 'gamemaster';

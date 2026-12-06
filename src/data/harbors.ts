@@ -149,6 +149,8 @@ export interface HarborData {
  */
 export interface ScenarioData {
     id: string;
+    user_id?: number;
+    is_official?: boolean;
     name: string;
     description?: string;
     instructions?: {
