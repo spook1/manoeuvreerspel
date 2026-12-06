@@ -324,6 +324,7 @@ export class GameManager {
         if (scenarioContext) scenarioContext.style.display = isScenarioEdit ? 'block' : 'none';
         if (editHarborBtn) editHarborBtn.onclick = () => this.startHarborEdit();
 
+        this.updateUI();
         this.syncWindControlsToActiveWind();
     }
 
@@ -582,6 +583,9 @@ export class GameManager {
         if (p.mass !== undefined) (Constants as any).MASS = p.mass;
         if (p.dragCoeff !== undefined) (Constants as any).DRAG_COEFF = p.dragCoeff;
         if (p.lateralDragCoeff !== undefined) (Constants as any).LATERAL_DRAG_COEFF = p.lateralDragCoeff;
+        if (typeof p.windForceFactor === 'number' && Number.isFinite(p.windForceFactor)) {
+            Constants.WIND_FORCE_FACTOR = Math.min(5, Math.max(0, p.windForceFactor));
+        }
         if (p.thrustGain !== undefined) (Constants as any).THRUST_GAIN = p.thrustGain;
         if (p.rudderWashGain !== undefined) (Constants as any).RUDDER_WASH_GAIN = p.rudderWashGain;
         if (p.rudderHydroGain !== undefined) (Constants as any).RUDDER_HYDRO_GAIN = p.rudderHydroGain;
@@ -605,6 +609,10 @@ export class GameManager {
             const el = document.getElementById(id);
             if (el) el.textContent = val.toString();
         }
+        const windFactorValue = document.getElementById('windForceFactorValue');
+        if (windFactorValue) windFactorValue.textContent = `${Constants.WIND_FORCE_FACTOR.toFixed(2).replace('.', ',')}×`;
+        const windFactorSlider = document.getElementById('windForceFactorSlider') as HTMLInputElement | null;
+        if (windFactorSlider) windFactorSlider.value = Constants.WIND_FORCE_FACTOR.toString();
     }
 
     applyBodyMode(mode: 'game' | 'practice' | 'harbor-edit' | 'scenario-edit' | 'game-edit') {
@@ -757,6 +765,12 @@ export class GameManager {
                 this.updateUI();
             });
         }
+
+        const windFactorSlider = document.getElementById('windForceFactorSlider') as HTMLInputElement | null;
+        windFactorSlider?.addEventListener('input', () => {
+            Constants.WIND_FORCE_FACTOR = windFactorSlider.valueAsNumber;
+            this.updateUI();
+        });
 
         const settingsBtn = document.getElementById('settingsToggle');
         if (settingsBtn) {
@@ -1106,6 +1120,7 @@ export class GameManager {
             mass: Constants.MASS,
             dragCoeff: Constants.DRAG_COEFF,
             lateralDragCoeff: Constants.LATERAL_DRAG_COEFF,
+            windForceFactor: Constants.WIND_FORCE_FACTOR,
             lineStrength: Constants.LINE_STRENGTH
         };
 

@@ -29,6 +29,7 @@ export const Constants = {
     PROP_WALK_STRENGTH: 2.25,
     LATERAL_DRAG_COEFF: 100,
     DRAG_COEFF: 0.05,
+    WIND_FORCE_FACTOR: 1,
     THRUST_GAIN: 50,
     TURN_SPEED: 0.3,
 
@@ -40,6 +41,7 @@ export const Constants = {
         this.RUDDER_HYDRO_GAIN = 3;
         this.LATERAL_DRAG_COEFF = 100;
         this.DRAG_COEFF = 0.05;
+        this.WIND_FORCE_FACTOR = 1;
         this.THRUST_GAIN = 50;
     }
 };

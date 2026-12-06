@@ -95,7 +95,7 @@ export class Boat {
             const wind = gameState.activeWind;
             if (wind.force > 0) {
                 const windRad = (wind.direction + 180 - 90) * Math.PI / 180;
-                const windForce = wind.force * 0.5;
+                const windForce = wind.force * 0.5 * Constants.WIND_FORCE_FACTOR;
                 const windFx = Math.cos(windRad) * windForce;
                 const windFy = Math.sin(windRad) * windForce;
                 const windLocalX = L * 0.1;

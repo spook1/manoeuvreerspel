@@ -96,6 +96,7 @@ export interface ScenarioPhysics {
     mass?: number;
     dragCoeff?: number;
     lateralDragCoeff?: number;
+    windForceFactor?: number;
     thrustGain?: number;
     rudderWashGain?: number;
     rudderHydroGain?: number;

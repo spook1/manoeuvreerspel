@@ -30,6 +30,7 @@ class SharedVoyageController extends Controller
             'physics.mass' => 'nullable|numeric|min:0.1|max:100000',
             'physics.dragCoeff' => 'nullable|numeric|min:0|max:10000',
             'physics.lateralDragCoeff' => 'nullable|numeric|min:0|max:100000',
+            'physics.windForceFactor' => 'nullable|numeric|min:0|max:5',
             'physics.thrustGain' => 'nullable|numeric|min:0|max:100000',
             'physics.rudderWashGain' => 'nullable|numeric|min:0|max:100000',
             'physics.rudderHydroGain' => 'nullable|numeric|min:0|max:100000',
@@ -70,7 +71,7 @@ class SharedVoyageController extends Controller
             if (!$scenario) {
                 $snapshot['harbor']['wind'] = $data['wind'] ?? $snapshot['harbor']['wind'] ?? ['direction' => 0, 'force' => 0];
                 $snapshot['practicePhysics'] = Arr::only($data['physics'] ?? [], [
-                    'mass', 'dragCoeff', 'lateralDragCoeff', 'thrustGain', 'rudderWashGain',
+                    'mass', 'dragCoeff', 'lateralDragCoeff', 'windForceFactor', 'thrustGain', 'rudderWashGain',
                     'rudderHydroGain', 'lineStrength', 'propDirection'
                 ]);
             }

@@ -69,13 +69,15 @@ class SharedVoyageTest extends TestCase
         $owner = $this->maker();
         $harbor = $this->harbor($owner, true);
         $scenario = Scenario::create(['user_id' => $owner->id, 'harbor_id' => $harbor->id, 'name' => 'Opdracht',
-            'is_official' => true, 'json_data' => ['coins' => [], 'mooringSpots' => [], 'private_notes' => 'secret']]);
+            'is_official' => true, 'json_data' => ['coins' => [], 'mooringSpots' => [],
+                'physics' => ['windForceFactor' => 2.34567], 'private_notes' => 'secret']]);
         $token = $this->postJson('/api/shared-voyages', ['harbor_id' => $harbor->id,
             'scenario_id' => $scenario->id, 'track' => $this->track()])->assertCreated()->json('token');
         $harbor->update(['json_data' => ['name' => 'Changed']]);
         $scenario->delete();
         $snapshot = $this->getJson('/api/shared-voyages/'.$token)->assertOk()->assertJsonPath('harbor.name', 'Testhaven')
-            ->assertJsonPath('scenario.name', 'Opdracht')->assertJsonPath('harbor.worldBounds.maxX', 1000)->json();
+            ->assertJsonPath('scenario.name', 'Opdracht')->assertJsonPath('harbor.worldBounds.maxX', 1000)
+            ->assertJsonPath('scenario.physics.windForceFactor', 2.34567)->json();
         $this->assertArrayNotHasKey('private_notes', $snapshot['harbor']);
         $this->assertArrayNotHasKey('private_notes', $snapshot['scenario']);
         $this->assertArrayNotHasKey('user_id', $snapshot);
@@ -136,5 +138,21 @@ class SharedVoyageTest extends TestCase
             $this->postJson('/api/shared-voyages', $payload)->assertUnprocessable();
         }
         $this->getJson('/api/shared-voyages/'.str_repeat('z', 40))->assertNotFound();
+    }
+
+    public function test_practice_wind_factor_is_preserved_in_shared_and_reshared_routes(): void
+    {
+        $harbor = $this->harbor($this->maker(), true);
+        foreach ([0, 1.234567, 5] as $factor) {
+            $token = $this->postJson('/api/shared-voyages', ['harbor_id' => $harbor->id,
+                'track' => $this->track(), 'physics' => ['windForceFactor' => $factor]])->assertCreated()->json('token');
+            $this->getJson('/api/shared-voyages/'.$token)->assertOk()->assertJsonPath('practicePhysics.windForceFactor', $factor);
+            $copy = $this->postJson('/api/shared-voyages', ['source_token' => $token, 'track' => []])->assertCreated()->json('token');
+            $this->getJson('/api/shared-voyages/'.$copy)->assertOk()->assertJsonPath('practicePhysics.windForceFactor', $factor);
+        }
+        foreach ([-0.1, 5.1, 'invalid'] as $factor) {
+            $this->postJson('/api/shared-voyages', ['harbor_id' => $harbor->id,
+                'track' => [], 'physics' => ['windForceFactor' => $factor]])->assertUnprocessable();
+        }
     }
 }

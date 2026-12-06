@@ -33,6 +33,7 @@ export class Voyage {
         this.physics = {
             mass: Constants.MASS, dragCoeff: Constants.DRAG_COEFF,
             lateralDragCoeff: Constants.LATERAL_DRAG_COEFF, thrustGain: Constants.THRUST_GAIN,
+            windForceFactor: Constants.WIND_FORCE_FACTOR,
             rudderWashGain: Constants.RUDDER_WASH_GAIN, rudderHydroGain: Constants.RUDDER_HYDRO_GAIN,
             lineStrength: Constants.LINE_STRENGTH, propDirection: state.boat.propDirection
         };

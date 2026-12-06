@@ -850,6 +850,10 @@
             <details id="physicsControls">
                 <summary class="panel-header" style="cursor:pointer;">Geavanceerd</summary>
 
+                <div class="control-row"><label for="windForceFactorSlider">Windinvloed op schip</label><span id="windForceFactorValue">1,00×</span></div>
+                <input id="windForceFactorSlider" type="range" min="0" max="5" step="any" value="1" style="width:100%;" aria-describedby="windForceFactorHelp">
+                <p id="windForceFactorHelp" style="margin:0 0 12px; color:var(--ui-muted); font-size:12px;">0×: geen windinvloed · 1×: huidig gedrag · 5×: vijfmaal zo sterk.</p>
+
                 <div class="control-row"><span>Motorkracht</span><span id="thrustGainValue">250</span></div>
                 <input id="thrustGainSlider" type="range" min="50" max="1000" step="10" value="250" style="width:100%;"
                     oninput="THRUST_GAIN = parseFloat(this.value); updateUI();">
