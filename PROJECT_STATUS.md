@@ -1,3 +1,37 @@
+# Projectstatus en leeswijzer — 6 december 2026
+
+## Begin hier
+
+De nieuwste werkwijze is: **eerst samen de huidige interface in de praktijk beoordelen en keuzes bevestigen, daarna in kleine stappen bouwen**. De plannen bevatten voorstellen en backlog, geen opdracht om alle mogelijkheden tegelijk toe te voegen. De gebruiker wil vóór iedere volgende bouwstap het concrete voorstel bespreken.
+
+| Document | Betekenis |
+| --- | --- |
+| [PLAN_AANLEGUITDAGING.md](PLAN_AANLEGUITDAGING.md) | Actueel vervolgplan. Begin bij stap 0: gezamenlijke interfacecontrole en beslismoment vóór bouwen. Bevat ook delen, registratie, routevolgen, botsingen/tijden en gebruikerstests. |
+| [OPS_MANUAL.md](OPS_MANUAL.md) | Beheer, bestaande server, HTTPS, uitrol van de deel-API en terugvalprocedure. Controleer operationele gegevens opnieuw bij een uitrol. |
+| De oudere roadmap-, task- en sprintdocumenten | Ontwerphistorie en ideeën. Niet gebruiken als actuele, af te werken takenlijst. Ze bevatten verouderde statussen en onderling verschillende wensen. |
+
+## Waar staat welke versie?
+
+- De oorspronkelijke projectmap is `D:/Gamedidactiek/AI/manoeuvreerspel-ts`, op branch `codex/aanleguitdaging`.
+- De nieuwste lokale speluitbreiding staat in de extra werkmap `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`, op branch `codex/delen-en-wereldgrens`. Laatste spelcommit vóór deze documentatieronde: `e40d83e`.
+- De drie actuele documenten worden bij deze documentatieronde ook in de oorspronkelijke projectmap geplaatst. Dat actualiseert de documentatie; het verplaatst of merge't de nieuwe spelcode niet naar die map. Controleer altijd de branch vóór bouwen, testen of publiceren. Breng toekomstige wijzigingen via Git samen en voorkom dat twee documentversies los van elkaar doorontwikkelen.
+- De laatst gebruikte lokale testserver is `http://localhost:4322/`. Deze gebruikt een eigen simulatie van de API, geen productiebackend. Bereikbaarheid moet opnieuw gecontroleerd worden als we een praktijktest afspreken. Het volledige nieuwe startmenu, routevolgen en de nieuwe registratiegrens zijn nog niet gebouwd.
+
+## Eerstvolgende stappen
+
+1. Vraag of de gebruiker de gezamenlijke interfacecontrole van 15–20 minuten wil doen.
+2. Loop leren, spelkeuze, vrij oefenen, teruggaan en route delen door; bekijk makeropties apart.
+3. Kies per mogelijkheid: behouden, samenvoegen, verplaatsen of later. Leg verwarring en verwachtingen vast.
+4. Laat de gebruiker het voorstel voor navigatie en het spelersscherm beoordelen en kies samen de eerste kleine wijziging.
+5. Bouw alleen de afgesproken stap, test dezelfde taak opnieuw en bespreek de uitkomst vóór het vervolg.
+6. Plan daarna pas de overige functies, nieuwe-spelerstest en productie-uitrol.
+
+Er wordt tijdens deze documentatieronde geen spelcode aangepast of productie-uitrol uitgevoerd. De oudere voortgangspercentages hieronder zijn historische inschattingen en zeggen niet hoeveel werk het huidige vervolgplan nog vraagt.
+
+---
+
+## Historische project- en sprintnotities
+
 # Project Roadmap & Sprint Planning
 
 > **Laatst bijgewerkt:** 11 Mei 2026

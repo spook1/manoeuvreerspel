@@ -1,18 +1,44 @@
 # Bouwplan voor de eerste aanleguitdaging
 
-## Actueel overdrachtsplan voor de volgende werksessie — 4 december 2026
+## Actueel overdrachtsplan — bijgewerkt op 6 december 2026
 
 De speluitbreidingen hieronder zijn een plan voor de volgende werksessie; er volgt nu geen uitrol. Op aanvullend verzoek is wel een afzonderlijk Muiderzand-kaartconcept getekend. Deze sectie is het actuele uitgangspunt; oudere passages hieronder beschrijven eerdere keuzes en voortgang. De nieuwe registratie-eis vervangt eerdere aannames dat gasten alle officiële levels mogen laden of delen.
 
 ### Uitgangssituatie
 
 - Werkmap: `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`; branch: `codex/delen-en-wereldgrens`.
-- Werkende codebasis: commit `0d77b24`; eerdere vervolgplannen staan in `e06d27f` en `7104480`. Er is nog geen productie-uitrol van deze uitbreiding gedaan. De oorspronkelijke branch `codex/aanleguitdaging` blijft het terugvalpunt.
+- Laatste vastgelegde spelbestanden: commit `e40d83e`, inclusief het Muiderzand-concept; de uitbreiding met delen en wereldgrenzen staat in `0d77b24`. Er is nog geen productie-uitrol van deze uitbreiding gedaan. De oorspronkelijke branch `codex/aanleguitdaging` blijft het terugvalpunt.
 - Gebouwd: drie beginnersoefeningen; routeweergave en delen in lessen en hoofdspel; routekaart bij voltooiing; een wereldgrens tekenen/opslaan in de haveneditor; duidelijke links naar het startscherm vanuit de beginnersoefeningen. De huidige lessen hebben nog een afzonderlijke omgeving en route-opname. Tussentijds bekijken beëindigt daar de poging: dat moet aangepast worden.
 - Laatste technische controle: productiebouw, twaalf Node-tests en acht Laravel-tests met veertig assertions geslaagd. Dit bewijst niet dat het nieuwe navigatieplan, routevolgen of de nieuwe registratiegrenzen al werken; die zijn nog niet gebouwd. De Laravel-tests zijn met tijdelijke SQLite-opslag uitgevoerd, niet op productiegegevens.
 - Lokale preview: `http://localhost:4322/`, met een afzonderlijke API-simulatie. Testmaker: `preview@local.test` / `haven`. Deellinks en opslag uit die preview werken alleen lokaal. Startscript buiten de repository: `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/local-preview/implementation.mjs`.
 
-### 1. Wat moet nog gebeuren, in bouwvolgorde?
+### 0. Eerst samen testen en beslissen — nieuwe werkafspraak van 6 december
+
+De gebruiker maakt zich zorgen over de verschillende interfaces en de vele opties die zijn toegevoegd. Daarom is de eerstvolgende stap geen nieuwe functie bouwen: vraag eerst of de gebruiker de hieronder beschreven praktijkronde wil doen. Bespreek ook vóór iedere volgende bouwstap kort het concrete voorstel, het doel en de gevolgen voor bestaande bediening; laat de gebruiker bevestigen wat hij wil. Een genoemd idee in de backlog is geen opdracht om het meteen uit te voeren. Documentatie actualiseren mag doorgaan; spelcode en productie blijven tijdens deze afstemming gelijk.
+
+**Eerste praktijkronde, ongeveer 15–20 minuten:** begin op het huidige startscherm, laat de gebruiker een beginnersles openen en teruggaan, een gewoon spel kiezen, vanuit vrij oefenen naar Spel gaan en een route bekijken/delen. Bekijk daarna afzonderlijk de makeropties. Laat de gebruiker eerst vertellen wat hij verwacht dat een knop doet; vergelijk dit met het daadwerkelijke gedrag. Dit is een gezamenlijke ontwerpcontrole met de opdrachtgever, vóór de test met nieuwe spelers uit sectie 3.
+
+Noteer bij elke stap: bedoeling van de gebruiker, verwachte uitkomst, feitelijk gedrag, verwarrende knop/term, benodigde hulp en gewenste aanpassing. Neem concrete voorbeelden uit de bestaande interface als uitgangspunt. Beslis niet automatisch dat de oude of de nieuwe vormgeving volledig moet verdwijnen. Beoordeel eerst de bediening en navigatie, daarna de kleuren/iconen.
+
+Maak een compacte lijst van bestaande mogelijkheden en beoordeel die gezamenlijk:
+
+| Onderwerp | Eerst te beantwoorden ontwerpvraag |
+| --- | --- |
+| Leren en dubbele tutorial | Welke bestaande lessen houden we en hoe vormen die één begrijpelijke leerlijn? |
+| Startscherm versus Spel bovenin | Waar verwacht de gebruiker spelkeuze en waar Verdergaan? |
+| Speelscherm, camera, gas/roer en hulp | Welke informatie en acties moeten tijdens varen direct zichtbaar zijn? Welke iconen vragen een tekstlabel? |
+| Route bekijken, delen, tijd en botsingen | Wat staat tijdens varen in beeld en wat hoort op de route/resultaatkaart? |
+| Score, munten, tijdslimieten en aanlegvoorwaarden | Welke regels helpen bij het leerdoel en welke maken een beginnersles onnodig ingewikkeld? |
+| Wind en fysica-instellingen | Wat wordt door een opdracht bepaald en welke instellingen mag de speler bij vrij oefenen zelf veranderen? |
+| Haven-, scenario- en game-editor | Hoe komt een maker bij zijn gereedschap zonder het gewone spelen onoverzichtelijk te maken? |
+| Accounts, registratie en beheer | Wanneer is aanmelden nuttig en hoe tonen we de afgesproken grens na een gedeelde gastuitdaging? |
+| Nieuwe routevolg-uitdagingen | Willen we dit na de basisverbeteringen bouwen en welke eerste uitvoering is voldoende? |
+
+Label iedere mogelijkheid als behouden, samenvoegen, verplaatsen of later, met een korte reden. Verplaatsen uit het spelersscherm betekent niet verwijderen uit het product. Neem rechten en doelgroepen mee: ontvanger van een deellink, gewone speler, maker en beheerder. Controleer oude wensen over community, betaalfuncties, klaslokalen, ranglijsten en extra natuurkunde afzonderlijk; die komen niet vanzelf in deze eerste verbetering terecht.
+
+**Beslismoment vóór bouwen:** leg een klein voorstel voor met de drie instaproutes, een eenvoudig spelersscherm en een aparte ingang voor makers/beheer. Vraag de gebruiker expliciet of dit zijn gewenste werkwijze is en welke eerste aanpassing hij wil uitproberen. Maak na zijn keuze één kleine lokale wijziging of een afgesproken proefontwerp, laat hem dezelfde taak opnieuw doen en bespreek het resultaat voordat de volgende stap begint. De hoofdstukken hieronder zijn de beschikbare bouwonderdelen; de gekozen volgorde volgt pas uit deze ontwerpcontrole. Houd routevolgen en andere uitbreidingen in de backlog totdat de basis duidelijk genoeg is.
+
+### 1. Wat moet nog gebeuren, na de gezamenlijke ontwerpcontrole?
 
 1. **Eén startlogica bouwen.** Leren manoeuvreren gaat direct naar de tutorialles waar je aan toe bent, met een lessenoverzicht om te herhalen. Spel spelen en Spel bovenin openen hetzelfde speloverzicht met Verdergaan en andere games. Vrij oefenen opent de havenkeuze. Stop het automatisch starten van het Demospel vanaf slechts één ingang. Zet de tutorial uitsluitend onder Leren manoeuvreren.
 2. **Oude en nieuwe tutorial samenvoegen.** Hergebruik de zes bestaande tutoriallevels en de verbeterde oefeningen, uitleg en vormgeving. Maak één leerlijn zonder dubbele versies. Voorstel leerdoelen: bediening/vooruit, sturen, achteruit varen, stilliggen op open water, langszij met drie landvasten en manoeuvreren met wind. Behoud originele inhoud/ID's als terugval en leg de mapping vast. Laat teksten en controles voor snelheid, houdtijd en lijnen overeenkomen.
@@ -86,7 +112,7 @@ Tien steigers en de ligplaatsindeling zijn een eerste interpretatie; exacte aant
 
 ### Startinstructie voor de volgende keer
 
-Lees deze actuele sectie en OPS_MANUAL.md, controleer branch/status en begin met de centrale navigatie en samenvoeging van de tutorial. Bouw de registratiegrens als onderdeel van die navigatie, inclusief de backendbeperkingen. Werk daarna gedeelde routefuncties, voortgang en routevolgen uit in de bovenstaande volgorde. Behoud de werkende codebasis en bestaande content; voer geen productie-uitrol uit op basis van alleen de lokale API-simulatie. Deze werksessie wijzigt uitsluitend het plan.
+Lees deze actuele sectie en OPS_MANUAL.md en controleer branch/status. Stel eerst de praktijkronde uit stap 0 voor en wacht op de keuze van de gebruiker. Begin pas na die afstemming en bevestiging aan de eerst gekozen bouwstap. Behoud de werkende codebasis en bestaande content; voer geen productie-uitrol uit op basis van alleen de lokale API-simulatie. Documentatie actualiseren staat los van toestemming voor een spelwijziging.
 
 ## Doel en eerste oplevering
 
