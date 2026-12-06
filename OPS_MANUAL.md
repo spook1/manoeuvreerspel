@@ -136,12 +136,30 @@ Branch `codex/delen-en-wereldgrens` is gebaseerd op `2e1a031` van `codex/aanlegu
 
 De frontend gebruikt nu `POST /api/shared-voyages` en `GET /api/shared-voyages/{token}`. Publiceer de backend en voer de nieuwe migratie `2026_12_04_160000_create_shared_voyages_table.php` uit voordat de nieuwe frontend wordt gepubliceerd. Gebruik de bestaande deploymentprocedure, maak eerst een databasebackup en voer daarna in de backendcontainer `php artisan migrate --force` en `php artisan optimize:clear` uit. De backend gebruikt de reeds aanwezige Sanctum-authenticatie. De nieuwe tabel bevat een kopie van haven/opdracht en route; bestaande havens en scenario's worden niet gewijzigd. Controleer de openstaande migraties vooraf: oudere role-migraties zijn MySQL-specifiek.
 
-Een link geeft iedereen die de link heeft lees- en speeltoegang tot deze kopie. Officiële opdrachten en de drie ingebouwde lessen kunnen gasten delen. Een eigen privé-haven/opdracht delen vereist eigendom en de rol pro, gamemaster of beheerder; beheerders kunnen ook andere bronnen delen. Een ontvanger mag een gedeelde kopie opnieuw delen met een eigen route. Dit geeft geen bewerkrechten op de oorspronkelijke haven. De routes zijn voorbeeldsporen, geen geverifieerde ranglijstresultaten. De bronhaven en opdracht moeten vooraf zijn opgeslagen. De kopie wordt op het moment van delen uit de opgeslagen bron gemaakt.
+Een link geeft iedereen die de link heeft lees- en speeltoegang tot deze kopie. Officiële opdrachten kunnen gasten momenteel delen. De aparte drie beginnerslessen zijn uit de frontend verwijderd; oude leslinks krijgen een uitleg en een ingang naar de bestaande tutorial. Een eigen privé-haven/opdracht delen vereist eigendom en de rol pro, gamemaster of beheerder; beheerders kunnen ook andere bronnen delen. Een ontvanger mag een gedeelde kopie opnieuw delen met een eigen route. Dit geeft geen bewerkrechten op de oorspronkelijke haven. De routes zijn voorbeeldsporen, geen geverifieerde ranglijstresultaten. De bronhaven en opdracht moeten vooraf zijn opgeslagen. De kopie wordt op het moment van delen uit de opgeslagen bron gemaakt.
 
 `worldBounds` is een optioneel veld in de haven-JSON. Het beperkt de hele cameraviewport en de boot tijdens het varen. De editor blijft vrij beweegbaar. Bestaande havens krijgen niet automatisch een grens: teken die per haven met Wereldgrens en sla op. Een grens is een rechthoekig speelgebied; kustvormen blijven aparte oeverobjecten.
 
 Verificatie: productiebouw en twaalf Node-tests geslaagd; acht echte Laravel API-tests met veertig assertions geslaagd in een tijdelijke containerdirectory met SQLite in het geheugen. Productiegegevens zijn hierbij niet gebruikt. Browsercontrole bevestigt route delen/openen en terugkeren vanuit de lesuitleg naar het startscherm. Haven tekenen/opslaan/herladen en echte mobiele bediening vragen nog een gebruikersproef.
 
 De lokale preview op `http://localhost:4322/` gebruikt een afzonderlijke API-simulatie en lokale opslag, geen productiebackend. Lokale testmaker: `preview@local.test`, wachtwoord `haven`. Deellinks uit deze preview werken alleen op deze computer. Startscript buiten de repository: `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/local-preview/implementation.mjs`.
+
+## Meegeleverde standaardinhoud — 6 december 2026
+
+`backend/database/data/standard-content.json` bevat de bestaande vijf officiële havens, dertien opdrachten en drie games uit de lokale kopie van de servercatalogus. Tutorial bevat de zes bestaande tutoriallevels. De basisset bevat inhoud en onderlinge verwijzingen; gebruikersaccounts, wachtwoorden en oorspronkelijke database-ID's worden niet geïmporteerd. De afzonderlijke Muiderzand-conceptkaart blijft een apart te beoordelen ontwerp.
+
+Publiceer bij een backenduitrol ook `app/Console/Commands/InstallStandardContent.php` en `database/data/standard-content.json`. Na de normale migraties en het aanmaken van een beheerdersaccount kan een nieuwe installatie de basisset laden met:
+
+```bash
+php artisan game:install-standard-content --owner=BEHEERDER_ID
+```
+
+Zonder `--owner` kiest het commando de eerste bestaande admin of super admin. Het maakt zelf geen accounts aan. De opgegeven beheerder wordt eigenaar van de nieuwe standaardinhoud en kan die bewerken. Database-ID's en de volgorde binnen games worden tijdens import gekoppeld aan de daadwerkelijk aangemaakte records.
+
+De import is één transactie. Zodra er al officiële havens, opdrachten of games bestaan, wordt de gehele basisimport overgeslagen. Daardoor blijven hernoemde havens, aangepaste lessen en spelvolgorde behouden en levert herhaald uitvoeren geen dubbele standaardinhoud op. Het commando vult een gedeeltelijk ingerichte officiële catalogus niet aan. Een update van bestaande lesinhoud vraagt een afzonderlijke, bewuste inhoudswijziging.
+
+De huidige GitHub Actions-workflow publiceert uitsluitend de frontend uit `dist`. De basisimport hoort bij de backenduitrol hierboven. Een bestaande server blijft zijn database gebruiken. Lokaal getekende eigen havens komen via een afzonderlijke export/import of opslag op die server beschikbaar.
+
+De basisset is opnieuw te genereren uit een catalogusexport met `node scripts/export-standard-content.mjs PAD_NAAR_CATALOGUS_JSON`. Controleer en commit de inhoudswijziging vóór een uitrol. De import is gecontroleerd met een tijdelijke SQLite-database, inclusief herhaald uitvoeren, behoud van bewerkingen en terugdraaien van een gedeeltelijk mislukte import.
 
 Terugdraaien: publiceer de vooraf bewaarde frontend/backendversie `2e1a031` opnieuw. De nieuwe tabel kan blijven bestaan, zodat gedeelde gegevens behouden blijven bij een volgende uitrol. Een rollback van de tabel wist de deellinks en is voor terugzetten van de spelversie niet nodig.

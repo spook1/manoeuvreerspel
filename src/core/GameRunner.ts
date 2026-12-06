@@ -4,6 +4,7 @@ import { GameManager } from './GameManager';
 import { scenarioRunner } from './ScenarioRunner';
 import { camera } from './Camera';
 import { showVoyagePanel } from '../ui/VoyagePanel';
+import { GameProgress } from './GameProgress';
 
 export class GameRunner {
     static activeGame: any = null;
@@ -11,29 +12,88 @@ export class GameRunner {
     static gameManager: GameManager | null = null;
     static isPlaying: boolean = false;
     private static gameOverShown: boolean = false;
+    private static replaying = false;
+    private static loadId = 0;
 
-    static async start(gameId: number | string, manager: GameManager) {
+    static async start(gameId: number | string, manager: GameManager, replayIndex?: number) {
+        const loadId = ++this.loadId;
         this.gameManager = manager;
         try {
+            await manager.ready;
             const gameData = await ApiClient.getGame(Number(gameId));
+            await manager.populateHarborSelector();
+            if (loadId !== this.loadId) return true;
             this.activeGame = gameData;
-            this.currentIndex = 0;
             
             if (!this.activeGame.scenarios || this.activeGame.scenarios.length === 0) {
+                this.activeGame = null;
+                this.isPlaying = false;
+                this.updateUI();
                 alert("Deze game bevat geen scenario's.");
-                return;
+                return false;
             }
 
-            gameState.score = this.activeGame.start_points !== undefined ? this.activeGame.start_points : 100;
+            const progress = GameProgress.forGame(gameData);
+            this.replaying = replayIndex !== undefined;
+            if (this.replaying && !progress.completed.includes(replayIndex!)) {
+                this.activeGame = null;
+                this.isPlaying = false;
+                this.updateUI();
+                this.refreshReplayOptions();
+                manager.startGameMode();
+                return true;
+            }
+            this.currentIndex = replayIndex ?? progress.index;
+            if (!Number.isInteger(this.currentIndex) || this.currentIndex < 0 || this.currentIndex > gameData.scenarios.length) {
+                this.currentIndex = 0;
+            }
+            if (this.currentIndex === gameData.scenarios.length) {
+                this.activeGame = null;
+                this.isPlaying = false;
+                this.updateUI();
+                this.refreshReplayOptions();
+                manager.startGameMode();
+                return true;
+            }
+            gameState.score = this.replaying ? (gameData.start_points ?? 100) : progress.score;
             this.isPlaying = true;
             this.gameOverShown = false;
+            if (!this.replaying) GameProgress.save(gameData, this.currentIndex, gameState.score);
             this.updateUI();
-            await manager.populateHarborSelector();
+            this.refreshReplayOptions();
             this.playCurrentScenario();
+            return true;
         } catch(e) {
+            if (loadId !== this.loadId) return true;
+            this.isPlaying = false;
+            this.activeGame = null;
+            this.updateUI();
             console.error("Could not load game:", e);
             alert("Spel kon niet geladen worden.");
+            return false;
         }
+    }
+
+    static refreshReplayOptions() {
+        const group = document.getElementById('completedLevelsGroup');
+        if (!group) return;
+        group.replaceChildren();
+        for (const level of GameProgress.completedLevels()) {
+            const option = document.createElement('option');
+            option.value = `repeat_${level.gameId}_${level.index}`;
+            option.textContent = level.name;
+            group.append(option);
+        }
+        group.hidden = !group.childElementCount;
+    }
+
+    static restartCurrentScenario() {
+        // Remove points from collected goals before resetting those same goals.
+        const coinPoints = scenarioRunner.coins.reduce((sum, coin) => sum + (coin.completed ? coin.data.value : 0), 0);
+        const spotPoints = scenarioRunner.spots.reduce((sum, spot) => sum + (spot.completed ? spot.data.points : 0), 0);
+        gameState.score -= coinPoints + spotPoints;
+        if (!this.replaying) GameProgress.save(this.activeGame, this.currentIndex, gameState.score);
+        this.playCurrentScenario();
     }
 
     static playCurrentScenario() {
@@ -66,7 +126,7 @@ export class GameRunner {
             objectPenalties: raw.json_data?.objectPenalties
         };
 
-        const title = this.currentIndex === 0 ? `🚀 Game Start: ${this.activeGame.name}` : `✅ Level Voltooid!`;
+        const title = `${this.activeGame.name} · ${this.currentIndex + 1}/${this.activeGame.scenarios.length}`;
         
         let desc = '';
         if (this.currentIndex === 0 && this.activeGame.description) {
@@ -130,10 +190,17 @@ export class GameRunner {
 
     static onScenarioComplete() {
         if (!this.isPlaying) return;
+        if (!this.replaying) GameProgress.save(this.activeGame, this.currentIndex + 1, gameState.score, this.currentIndex);
+        this.refreshReplayOptions();
         const firstTutorial = this.currentIndex === 0 && /tutorial/i.test(this.activeGame?.name ?? '');
         showVoyagePanel({ title: 'Level voltooid!',
             explanation: firstTutorial ? 'Dit is jouw gevaren route. Met Route delen maak je een link naar deze opdracht en jouw route. De ontvanger kan meteen zelf varen. Dat kan bij ieder level, ook in een eigen haven.' : undefined,
-            next: 'Volgende stap', onContinue: () => {
+            next: this.replaying ? 'Terug naar spelkeuze' : this.currentIndex + 1 === this.activeGame.scenarios.length ? 'Verder spelen' : 'Volgende oefening', onContinue: () => {
+                if (this.replaying) {
+                    this.stop();
+                    this.gameManager?.startGameMode();
+                    return;
+                }
                 this.currentIndex++;
                 this.playCurrentScenario();
             } });
@@ -175,6 +242,7 @@ export class GameRunner {
         if (this.gameOverShown) return;
         this.gameOverShown = true;
         this.isPlaying = false;
+        if (!this.replaying) GameProgress.save(this.activeGame, 0, this.activeGame.start_points ?? 100);
         scenarioRunner.reset();
         this.updateUI();
         this.showTransitionScreen("💥 Game Over", "Je score is negatief. Game Over.", () => {
@@ -189,11 +257,18 @@ export class GameRunner {
              : `Helaas! Je eindigde met ${Math.floor(gameState.score)} punten, maar je had er ${target} nodig.`;
 
         this.showTransitionScreen("🏁 Game Voltooid", msg, () => {
+            const tutorial = /tutorial/i.test(this.activeGame?.name ?? '');
             this.stop();
+            if (tutorial && !ApiClient.isLoggedIn) {
+                window.location.href = 'login.html?mode=register&return=games';
+            } else {
+                this.gameManager?.startGameMode();
+            }
         });
     }
 
     static stop() {
+        this.loadId++;
         this.isPlaying = false;
         this.gameOverShown = false;
         this.activeGame = null;

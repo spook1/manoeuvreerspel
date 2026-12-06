@@ -16,7 +16,7 @@ import { Constants } from './core/Constants';
 import { validWorldBounds, keepBoatInWorld } from './core/WorldBounds';
 import { mountVoyageButton, voyagePanelOpen, sharedRoute, setSharedRoute, strokeRoute } from './ui/VoyagePanel';
 
-new UserBar(); // instantiated for DOM side-effects
+const userBar = new UserBar();
 AdminPanel.mount();
 const render = new Render('simCanvas');
 render.setGameState(gameState);
@@ -30,6 +30,7 @@ boundaryNotice.hidden = true;
 document.body.append(boundaryNotice);
 let boundaryUntil = 0;
 let previousFrame = performance.now();
+let starting = true;
 
 function makeDraggable(headerId: string, panelId: string) {
     const header = document.getElementById(headerId);
@@ -201,7 +202,7 @@ function loop() {
     previousFrame = now;
     camera.setWorldBounds(isEdit ? undefined : gameState.harbor.worldBounds);
     const modalOpen = voyagePanelOpen || ['introModal', 'messageModal'].some(id => document.getElementById(id)?.style.display === 'flex');
-    if (!isEdit && !modalOpen) {
+    if (!isEdit && !modalOpen && !starting) {
         camera.active = true;
         input.applyToBoat(gameState.boat);
         camera.update(gameState);
@@ -234,7 +235,7 @@ function loop() {
         render.ctx.save();
         render.ctx.scale(Constants.GAME_SCALE, Constants.GAME_SCALE);
         camera.applyTransform(render.ctx, render.canvas.width, render.canvas.height);
-        strokeRoute(render.ctx, sharedRoute, '#f4cb6988');
+        strokeRoute(render.ctx, sharedRoute, '#ffd34d', true);
         strokeRoute(render.ctx, voyage.track);
         render.ctx.restore();
     }
@@ -247,17 +248,22 @@ function loop() {
 syncControlHint();
 bindPlayHudMenuButton();
 bindIntroModalDismiss();
-showIntroModal();
 requestAnimationFrame(loop);
 
 async function openRequestedMode() {
     const params = new URLSearchParams(window.location.search);
+    await userBar.ready;
+    await gameManager.ready;
+    GameRunner.refreshReplayOptions();
+    if (params.get('resume') === 'harbor-save') return;
     const token = params.get('share');
     if (token) {
         try {
             const snapshot = await ApiClient.getSharedVoyage(token);
-            if (snapshot.lesson) {
-                location.replace(`uitdaging.html?share=${encodeURIComponent(token)}`);
+            if (snapshot.lesson && !snapshot.harbor) {
+                GameRunner.showTransitionScreen('Oude oefenlink', 'Deze losse beginnersoefening is vervallen. Je kunt verder met de bestaande tutorial van de gamemaster.', () => {
+                    void gameManager.startDefaultTutorial();
+                });
                 return;
             }
             gameManager.openSharedVoyage(snapshot);
@@ -273,10 +279,13 @@ async function openRequestedMode() {
     const mode = params.get('start');
     if (mode === 'practice') {
         gameManager.startPracticeMode();
-    } else if (mode === 'game') {
-        await gameManager.fetchOfficialHarbors();
-        await gameManager.refreshAllScenarios();
-        await gameManager.startDefaultDemoGame();
+    } else if (mode === 'games') {
+        gameManager.startGameMode();
+    } else {
+        await gameManager.startOrResumeGame();
     }
 }
-void openRequestedMode();
+void openRequestedMode().catch(error => {
+    console.error('Opstarten mislukt:', error);
+    GameRunner.showTransitionScreen('Spel niet geladen', 'Probeer het opnieuw of kies een game uit de bestaande spelkeuze.', () => gameManager.startGameMode());
+}).finally(() => { starting = false; });

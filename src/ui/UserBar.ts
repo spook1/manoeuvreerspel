@@ -4,6 +4,7 @@ import { hasUserManagementAccess, normalizeRole } from '../core/roles';
 export class UserBar {
     private container: HTMLElement;
     private user: any = null;
+    readonly ready: Promise<void>;
 
     constructor() {
         this.container = document.createElement('div');
@@ -26,7 +27,7 @@ export class UserBar {
         `;
         document.body.appendChild(this.container);
 
-        this.init();
+        this.ready = this.init();
     }
 
     async init() {

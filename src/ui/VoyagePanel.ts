@@ -23,14 +23,21 @@ export function clearSharedRoute() {
     loadedToken = null;
 }
 
-export function strokeRoute(ctx: CanvasRenderingContext2D, track: TrackPoint[], color = '#bdeee1') {
+export function strokeRoute(ctx: CanvasRenderingContext2D, track: TrackPoint[], color = '#3bf6d3', dashed = false) {
     if (!track.length) return;
     ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
+    const transform = ctx.getTransform();
+    const scale = Math.hypot(transform.a, transform.b) || 1;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.setLineDash(dashed ? [8 / scale, 6 / scale] : []);
     ctx.beginPath();
     track.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+    ctx.strokeStyle = '#082635';
+    ctx.lineWidth = 6 / scale;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3 / scale;
     ctx.stroke();
     ctx.restore();
 }

@@ -655,13 +655,6 @@
             return false;
         };
 
-        function lockLandscape() {
-            if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock('landscape').catch((e) => {
-                    console.log("Landscape lock not allowed or unsupported:", e);
-                });
-            }
-        }
     </script>
 
     <div id="orientationPrompt">
@@ -710,6 +703,7 @@
                         <option value="" disabled selected>Kies game...</option>
                         <optgroup label="Standaard Games" id="officialGamesGroup"></optgroup>
                         <optgroup label="Mijn Games" id="customGamesGroup"></optgroup>
+                        <optgroup label="Afgeronde oefeningen herhalen" id="completedLevelsGroup" hidden></optgroup>
                     </select>
                 </div>
 
@@ -851,9 +845,9 @@
             </div>
             <input id="windDirSlider" type="range" min="0" max="360" step="5" value="225" style="width:100%;">
 
-            <!-- Physics (Collapsible or just in list) -->
-            <div id="physicsControls">
-                <div class="panel-header">Geavanceerde Fysica</div>
+            <!-- Advanced physics, collapsed until opened by the player. -->
+            <details id="physicsControls">
+                <summary class="panel-header" style="cursor:pointer;">Geavanceerd</summary>
 
                 <div class="control-row"><span>Motorkracht</span><span id="thrustGainValue">250</span></div>
                 <input id="thrustGainSlider" type="range" min="50" max="1000" step="10" value="250" style="width:100%;"
@@ -897,7 +891,7 @@
                     <input type="checkbox" id="showForcesCheck" onchange="showForces = this.checked;"
                         style="width:16px; height:16px; cursor:pointer;">
                 </div>
-            </div>
+            </details>
         </div>
 
         <div id="controlHintLine" style="margin-top:10px; font-size:11px; color:#64748b;">
@@ -915,27 +909,26 @@
     </div>
     </div>
 
-    <!-- Intro / Instructions Modal -->
+    <!-- Existing in-game menu; initial entry opens the tutorial directly. -->
     <div id="introModal" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div id="introModalCard" class="welcome-card">
-            <button id="introModalCloseBtn" class="welcome-close" type="button" title="Sluiten" aria-label="Welkomstscherm sluiten">✕</button>
-            <h2 id="welcome-title">Welkom Kapitein!</h2>
-            <p class="welcome-description">Leer je boot beheersen. Begin met achteruit varen, oefen het afremmen en leg daarna veilig aan.</p>
+            <button id="introModalCloseBtn" class="welcome-close" type="button" title="Sluiten" aria-label="Spelmenu sluiten">✕</button>
+            <h2 id="welcome-title">Spelmenu</h2>
+            <p class="welcome-description">Ga verder waar je gebleven bent of kies een ander spel.</p>
             <div class="welcome-choices">
-                <a class="welcome-choice welcome-primary" href="./uitdaging.html?niveau=1">
-                    <strong>Leren manoeuvreren</strong>
-                    <span>Drie korte oefeningen met uitleg. Begin hier als je voor het eerst speelt.</span>
-                </a>
-                <button class="welcome-choice" onclick="lockLandscape(); startDefaultDemoGame()">
-                    <strong>Spel spelen</strong>
-                    <span>Speel het Demospel en probeer de opdrachten te halen.</span>
+                <button class="welcome-choice welcome-primary" onclick="startOrResumeGame()">
+                    <strong>Verder spelen</strong>
+                    <span>Ga naar je laatste onafgemaakte level. Je begint met de tutorial als je nieuw bent.</span>
+                </button>
+                <button class="welcome-choice" onclick="startGameMode()">
+                    <strong>Spel kiezen</strong>
+                    <span>Kies uit de bestaande games of herhaal een afgeronde oefening.</span>
                 </button>
                 <button class="welcome-choice" onclick="startPracticeMode()">
                     <strong>Vrij oefenen</strong>
                     <span>Kies een haven en probeer zelf manoeuvres uit.</span>
                 </button>
             </div>
-            <button class="welcome-tutorial" onclick="lockLandscape(); startDefaultTutorial()">Bestaande tutorial openen</button>
         </div>
     </div>
 

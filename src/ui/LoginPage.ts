@@ -1,4 +1,5 @@
 import { ApiClient } from '../core/ApiClient';
+import { GameProgress } from '../core/GameProgress';
 import '../style.css'; // Reuse main styles for font etc.
 
 // Check query params specifically
@@ -8,7 +9,8 @@ const returnTarget = params.get('return');
 const returnQuery = returnTarget ? `&return=${encodeURIComponent(returnTarget)}` : '';
 const loginHref = returnTarget ? `login.html?return=${encodeURIComponent(returnTarget)}` : 'login.html';
 const registerHref = `login.html?mode=register${returnQuery}`;
-const successHref = returnTarget === 'harbor-save' ? 'index.html?resume=harbor-save' : 'index.html';
+const successHref = returnTarget === 'harbor-save' ? 'index.html?resume=harbor-save'
+    : returnTarget === 'games' ? 'index.html?start=games' : 'index.html';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="login-container">
@@ -65,7 +67,9 @@ form.addEventListener('submit', async (e) => {
     try {
         if (isRegister) {
             const name = (document.getElementById('name') as HTMLInputElement).value;
-            await ApiClient.register(name, email, password);
+            const result = await ApiClient.register(name, email, password);
+            const user = result.user ?? await ApiClient.getUser();
+            GameProgress.adoptGuestProgress(user.id);
         } else {
             await ApiClient.login(email, password);
         }

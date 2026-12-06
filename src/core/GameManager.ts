@@ -18,6 +18,7 @@ import {
 } from '../editor/ScenarioEditorController';
 import { GameBuilderController } from '../editor/GameBuilderController';
 import { GameRunner } from './GameRunner';
+import { GameProgress } from './GameProgress';
 import { hasCreatorAccess } from './roles';
 import { camera } from './Camera';
 import { normalizeHarborBounds } from './HarborBounds';
@@ -29,6 +30,7 @@ export class GameManager {
     private officialScenarios: ScenarioData[] = [];
     private customHarbors: HarborData[] = [];
     private officialGames: any[] = [];
+    readonly ready: Promise<unknown[]>;
 
     constructor() {
         this.setupModeButtons();
@@ -36,11 +38,10 @@ export class GameManager {
             this.setupModeButtons();
             this.resumePendingHarborSave();
         });
-        this.fetchOfficialHarbors();
-        this.fetchOfficialScenarios();
-        this.fetchOfficialGames();
-        this.fetchCloudScenarios();
-        this.fetchCloudGames();
+        this.ready = Promise.all([
+            this.fetchOfficialHarbors(), this.refreshAllScenarios(),
+            this.fetchOfficialGames(), this.fetchCloudGames()
+        ]);
         setTimeout(() => this.resumePendingHarborSave(), 0);
     }
 
@@ -177,7 +178,16 @@ export class GameManager {
         this.startScenario(gameState.scenario?.id ?? 's1');
     }
 
-    private async startOfficialGameByTitle(title: string, missingMessage: string) {
+    async startOrResumeGame() {
+        await this.ready;
+        const gameId = GameProgress.lastGameId;
+        if (gameId) {
+            if (await GameRunner.start(gameId, this)) return;
+        }
+        await this.startDefaultTutorial();
+    }
+
+    async startDefaultTutorial() {
         const modal = document.getElementById('introModal');
         if (modal) modal.style.display = 'none';
 
@@ -186,30 +196,16 @@ export class GameManager {
         }
 
         const normalize = (value: unknown) => String(value ?? '').trim().toLowerCase();
-        const normalizedTitle = normalize(title);
-        const game = this.officialGames.find((g: any) => normalize(g.name) === normalizedTitle)
-            ?? this.officialGames.find((g: any) => normalize(g.name).includes(normalizedTitle));
+        const game = this.officialGames.find((g: any) => normalize(g.name) === 'tutorial')
+            ?? this.officialGames.find((g: any) => normalize(g.name).includes('tutorial'));
 
         if (!game) {
-            alert(missingMessage);
+            alert('Geen officiële tutorial gevonden. Kies een game of laat de gamemaster de tutorial instellen.');
+            this.startGameMode();
             return;
         }
 
-        GameRunner.start(game.id, this);
-    }
-
-    async startDefaultDemoGame() {
-        await this.startOfficialGameByTitle(
-            'Demospel',
-            "Geen standaard demospel gevonden. Maak een officiële game met de titel 'Demospel'."
-        );
-    }
-
-    async startDefaultTutorial() {
-        await this.startOfficialGameByTitle(
-            'Tutorial',
-            "Geen standaard tutorial gevonden. Maak een officiële game met de titel 'Tutorial'."
-        );
+        await GameRunner.start(game.id, this);
     }
 
     startHarborEdit() {
@@ -415,7 +411,7 @@ export class GameManager {
 
     resetCurrentLevel() {
         if (gameState.gameMode === 'game') {
-            if (GameRunner.isPlaying) GameRunner.playCurrentScenario();
+            if (GameRunner.isPlaying) GameRunner.restartCurrentScenario();
             else if (gameState.scenario) this.startScenario(gameState.scenario);
         } else {
             gameState.resetBoat();
@@ -688,8 +684,7 @@ export class GameManager {
         });
 
         (window as any).startGame = () => this.startGame();
-        (window as any).startDefaultDemoGame = () => this.startDefaultDemoGame();
-        (window as any).startDefaultTutorial = () => this.startDefaultTutorial();
+        (window as any).startOrResumeGame = () => this.startOrResumeGame();
         (window as any).startHarborEdit = () => this.startHarborEdit();
         (window as any).startScenarioEdit = (hid?: string) => this.startScenarioEdit(hid);
         (window as any).resetCurrentLevel = () => this.resetCurrentLevel();
@@ -799,6 +794,10 @@ export class GameManager {
                     } else {
                         alert('Alleen Pro, Gamemaster en Super admin kunnen een game maken.');
                     }
+                } else if (val.startsWith('repeat_')) {
+                    const [, gameId, index] = val.split('_');
+                    gameSelector.value = '';
+                    void GameRunner.start(gameId, this, Number(index));
                 } else if (val.startsWith('g_')) {
                     const gameId = val.replace('g_', '');
                     gameSelector.value = '';

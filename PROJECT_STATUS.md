@@ -14,10 +14,14 @@ De nieuwste werkwijze is: **eerst samen de huidige interface in de praktijk beoo
 
 - De oorspronkelijke projectmap is `D:/Gamedidactiek/AI/manoeuvreerspel-ts`, op branch `codex/aanleguitdaging`.
 - De nieuwste lokale speluitbreiding staat in de extra werkmap `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`, op branch `codex/delen-en-wereldgrens`. Laatste spelcommit vóór deze documentatieronde: `e40d83e`.
-- De drie actuele documenten worden bij deze documentatieronde ook in de oorspronkelijke projectmap geplaatst. Dat actualiseert de documentatie; het verplaatst of merge't de nieuwe spelcode niet naar die map. Controleer altijd de branch vóór bouwen, testen of publiceren. Breng toekomstige wijzigingen via Git samen en voorkom dat twee documentversies los van elkaar doorontwikkelen.
-- De laatst gebruikte lokale testserver is `http://localhost:4322/`. Deze gebruikt een eigen simulatie van de API, geen productiebackend. Bereikbaarheid moet opnieuw gecontroleerd worden als we een praktijktest afspreken. Het volledige nieuwe startmenu, routevolgen en de nieuwe registratiegrens zijn nog niet gebouwd.
+- De oorspronkelijke projectmap bevat de eerder gekopieerde documentatie. De actuele wijzigingen in code en documentatie staan samen in de extra werkmap hierboven. Breng ze bij integratie via Git samen.
+- De lokale testserver is `http://localhost:4322/`. Deze gebruikt een eigen simulatie van de API. Opstarten/hervatten is lokaal gebouwd. Routevolgen, instelbare afsluitende feedback en de volledige backendregistratiegrens zijn vervolgwerk.
 
 ## Eerstvolgende stappen
+
+De gezamenlijke ontwerpcontrole is uitgevoerd. De nieuwste lokale stap start direct in de bestaande Tutorial of hervat de laatste onafgemaakte opdracht. De aparte beginnersintro is verwijderd, Geavanceerd is inklapbaar, de routelijn is duidelijker en een versiegebonden standaardset voor nieuwe backendinstallaties is toegevoegd. De gebruiker test zelf via `http://localhost:4322/`. Zie de actuele Uitgangssituatie in PLAN_AANLEGUITDAGING.md voor controles en beperkingen. De volgende gewenste onderdelen zijn lijnvolgopdrachten en afsluitende feedback die de gamemaster per opdracht kan instellen.
+
+Onderstaande stappen beschrijven de werkwijze waarmee deze keuzes zijn gemaakt.
 
 1. Vraag of de gebruiker de gezamenlijke interfacecontrole van 15–20 minuten wil doen.
 2. Loop leren, spelkeuze, vrij oefenen, teruggaan en route delen door; bekijk makeropties apart.
