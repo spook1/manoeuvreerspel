@@ -1,6 +1,6 @@
 # Operations Manual & Handover - Manoeuvreerspel
 
-> **Laatst bijgewerkt:** 14 Februari 2026
+> **Laatst bijgewerkt:** 6 december 2026
 > **Project:** Manoeuvreerspel (TypeScript + Laravel/Docker)
 > **Locatie:** `manoeuvreerspel.netwerkspel.nl`
 
@@ -130,7 +130,7 @@ Het spel gebruikt het gedeelde certificaat `/usr/local/directadmin/data/users/ad
 DirectAdmin meldt dat de licentie is verlopen en stelt daarom een gevraagde certificaatvernieuwing uit. De bestaande standalone client kan worden gestart met `/usr/local/directadmin/scripts/letsencrypt.sh renew netwerkspel.nl 4096`. Deze behoudt de domeinnamen uit het bestaande certificaat. Controleer na een geslaagde aanvraag `httpd -t` en laad Apache opnieuw met `systemctl reload httpd`. Verifieer vervolgens de certificaatketen en vervaldatum vanaf buiten de server. Herstel de DirectAdmin-licentie om de automatische taakverwerking weer te laten functioneren.
 Herstel geslaagd. Het nieuwe certificaat is geldig tot 4 maart 2027. Apache is na een geslaagde configuratiecontrole herladen. Een externe HTTPS-controle geeft HTTP 200 en de officiële game-API is bereikbaar.
 
-## Routes delen en wereldgrenzen — nog uit te rollen
+## Routes delen en wereldgrenzen — uitrolprocedure
 
 Branch `codex/delen-en-wereldgrens` is gebaseerd op `2e1a031` van `codex/aanleguitdaging`. De bron staat in de lokale worktree `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`. De oorspronkelijke branch blijft beschikbaar als terugvalpunt.
 
@@ -166,4 +166,40 @@ De huidige GitHub Actions-workflow publiceert uitsluitend de frontend uit `dist`
 
 De basisset is opnieuw te genereren uit een catalogusexport met `node scripts/export-standard-content.mjs PAD_NAAR_CATALOGUS_JSON`. Controleer en commit de inhoudswijziging vóór een uitrol. De import is gecontroleerd met een tijdelijke SQLite-database, inclusief herhaald uitvoeren, behoud van bewerkingen en terugdraaien van een gedeeltelijk mislukte import.
 
-Terugdraaien: publiceer de vooraf bewaarde frontend/backendversie `2e1a031` opnieuw. De nieuwe tabel kan blijven bestaan, zodat gedeelde gegevens behouden blijven bij een volgende uitrol. Een rollback van de tabel wist de deellinks en is voor terugzetten van de spelversie niet nodig.
+Terugdraaien: gebruik de bij de daadwerkelijke livegang bewaarde bestanden hieronder. De nieuwe tabel en kolom kunnen blijven bestaan, zodat gedeelde gegevens behouden blijven bij een volgende uitrol. Het terugzetten van de spelversie vereist geen rollback van de databasemigraties.
+
+## Livegang op 6 december 2026
+
+Spelcode `c8af8d9` is gepubliceerd op `master` en `codex/delen-en-wereldgrens`. De frontenduitrol is geslaagd via [GitHub Actions](https://github.com/spook1/manoeuvreerspel/actions/runs/47668975517). Git-tag `before-live-2026-12-06-a96afee` bewaart de eerdere gepubliceerde bronversie. De oorspronkelijke lokale worktree en branch zijn behouden.
+
+De backend is vóór de frontend bijgewerkt. Een vergelijking van alle applicatiebronbestanden met de server wees ook oudere, nog niet uitgerolde rolondersteuning aan. Veertien gewijzigde/nieuwe backendbestanden zijn vooraf apart klaargezet en op PHP-syntax gecontroleerd. De serverconfiguratie, dependencies en eerdere overige serverreparaties zijn behouden. Tijdens de korte backendupdate stond de API in onderhoud; daarna is die weer geopend. Beide migraties zijn geslaagd:
+
+- `2026_12_04_160000_create_shared_voyages_table`
+- `2026_12_06_180000_add_end_message_to_games_table`
+
+Privéback-ups staan op de server in `/root/codex-deploy-manoeuvreerspel-20261206-c8af8d9-0a884e/`:
+
+- `files-before.tgz`: volledige frontend en backend van vóór de uitrol.
+- `database-before.sql.gz`: consistente database-export, inclusief routines, triggers en events.
+- `backend-payload.json` en `apply-backend.py`: de gecontroleerde bestanden en het herstelprogramma voor deze backendupdate.
+- `release-verified.json`: vastgelegde releasecontrole.
+
+De export is gemaakt via de netwerknamespace van de gamecontainer. De databasegebruiker accepteerde geen verbinding via 127.0.0.1 vanaf de server zelf; via hetzelfde netwerk als de applicatie werkte de export wel. Tijdelijke clientcredentials zijn na de export verwijderd. De gzip- en tarbestanden zijn op leesbaarheid gecontroleerd.
+
+Terugzetten van uitsluitend deze release, als root op de server:
+
+```bash
+backup=/root/codex-deploy-manoeuvreerspel-20261206-c8af8d9-0a884e
+test -f "$backup/BACKUP_READY"
+docker exec manoeuver_app php artisan down --retry=15
+python3 "$backup/apply-backend.py" rollback
+tar -xzf "$backup/files-before.tgz" -C /home/admin/domains/manoeuvreerspel.netwerkspel.nl public_html
+docker exec manoeuver_app php artisan optimize:clear
+docker exec manoeuver_app php artisan up
+```
+
+Dit herstelt de oude bestanden met behoud van de database-inhoud die na livegang is ontstaan. Een volledige databaseherstelactie is een afzonderlijke ingreep.
+
+Live gecontroleerd via HTTPS: vijf officiële havens, dertien officiële scenario's, drie games en zes levels in Tutorial; gasttoegang tot officiële opdrachten; afscherming van `/api/user`; maken/openen van een scenariolink en een vrije-oefenlink; behoud van de fractionele windfactor bij opnieuw delen. Drie tijdelijke testlinks zijn daarna verwijderd. Accounts, havens, scenario's en games bleven respectievelijk 11, 7, 16 en 3. De vier frontend-buildassets kwamen byte voor byte overeen met de lokaal gecontroleerde build. Loginpagina, oude uitdaging-doorverwijzing en de Muiderzand-conceptkaart zijn bereikbaar. De gebruiker doet de visuele speeltest zelf.
+
+De productiedatabase is behouden. De basisset is niet opnieuw geïmporteerd, omdat er al officiële inhoud aanwezig is. Fictieve lokale testaccounts, lokaal aangepaste tutorials en lokaal opgeslagen havens zijn niet overgezet. De Muiderzand-conceptbestanden zijn als statische bestanden gepubliceerd; het lokale havenrecord wordt daarmee niet automatisch in de live database aangemaakt.

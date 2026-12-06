@@ -13,13 +13,13 @@ De nieuwste werkwijze is: **eerst samen de huidige interface in de praktijk beoo
 ## Waar staat welke versie?
 
 - De oorspronkelijke projectmap is `D:/Gamedidactiek/AI/manoeuvreerspel-ts`, op branch `codex/aanleguitdaging`.
-- De nieuwste lokale speluitbreiding staat in de extra werkmap `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`, op branch `codex/delen-en-wereldgrens`. Laatste spelcommit vóór deze documentatieronde: `e40d83e`.
+- De nieuwste speluitbreiding staat in de extra werkmap `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`, op branch `codex/delen-en-wereldgrens`. Spelcommit `c8af8d9` is op 6 december 2026 via `master` gepubliceerd op `https://manoeuvreerspel.netwerkspel.nl/`. Frontend en backend zijn bijgewerkt; back-ups, verificatie en terugvalprocedure staan onder Livegang in OPS_MANUAL.md.
 - De oorspronkelijke projectmap bevat de eerder gekopieerde documentatie. De actuele wijzigingen in code en documentatie staan samen in de extra werkmap hierboven. Breng ze bij integratie via Git samen.
 - De lokale testserver is `http://localhost:4322/`. Deze gebruikt een eigen simulatie van de API. Opstarten/hervatten is lokaal gebouwd. Routevolgen, instelbare afsluitende feedback en de volledige backendregistratiegrens zijn vervolgwerk.
 
 ## Eerstvolgende stappen
 
-De gezamenlijke ontwerpcontrole is uitgevoerd. De nieuwste lokale stap start direct in de bestaande Tutorial of hervat de laatste onafgemaakte opdracht. De aparte beginnersintro is verwijderd, Geavanceerd is inklapbaar, de routelijn is duidelijker en een versiegebonden standaardset voor nieuwe backendinstallaties is toegevoegd. De gebruiker test zelf via `http://localhost:4322/`. Zie de actuele Uitgangssituatie in PLAN_AANLEGUITDAGING.md voor controles en beperkingen. De volgende gewenste onderdelen zijn lijnvolgopdrachten en afsluitende feedback die de gamemaster per opdracht kan instellen.
+De gezamenlijke ontwerpcontrole is uitgevoerd. De gepubliceerde versie start direct in de bestaande Tutorial of hervat de laatste onafgemaakte opdracht. De aparte beginnersintro is verwijderd, Geavanceerd is inklapbaar, de routelijn is duidelijker en een versiegebonden standaardset voor nieuwe backendinstallaties is toegevoegd. Vensters gebruiken een gedeelde donkerblauwe vormgeving. Windinvloed op schip is traploos instelbaar en wordt met scenario's opgeslagen. Games hebben een optionele afsluitende tekst. De gebruiker test zelf via de live site of `http://localhost:4322/`. Lokale testinhoud is niet naar de productiedatabase overgezet. Zie de actuele Uitgangssituatie in PLAN_AANLEGUITDAGING.md voor controles en beperkingen. De volgende gewenste onderdelen zijn lijnvolgopdrachten en afsluitende feedback die de gamemaster per opdracht kan instellen.
 
 Onderstaande stappen beschrijven de werkwijze waarmee deze keuzes zijn gemaakt.
 
@@ -30,7 +30,7 @@ Onderstaande stappen beschrijven de werkwijze waarmee deze keuzes zijn gemaakt.
 5. Bouw alleen de afgesproken stap, test dezelfde taak opnieuw en bespreek de uitkomst vóór het vervolg.
 6. Plan daarna pas de overige functies, nieuwe-spelerstest en productie-uitrol.
 
-Er wordt tijdens deze documentatieronde geen spelcode aangepast of productie-uitrol uitgevoerd. De oudere voortgangspercentages hieronder zijn historische inschattingen en zeggen niet hoeveel werk het huidige vervolgplan nog vraagt.
+De oorspronkelijke documentatieronde is inmiddels gevolgd door de hierboven beschreven bouwstappen en livegang. De oudere voortgangspercentages hieronder zijn historische inschattingen en zeggen niet hoeveel werk het huidige vervolgplan nog vraagt.
 
 ---
 
