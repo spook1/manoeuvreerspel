@@ -1059,6 +1059,7 @@
                 style="cursor:grab; font-size:14px; font-weight:bold; color:#3b82f6; border-bottom:1px solid rgba(59,130,246,0.3); padding-bottom:6px; padding-right:80px;">
                 ⚓ Haven Editor
             </div>
+            <button type="button" class="editor-main-menu" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <div style="display:flex; flex-direction:column; gap:4px;">
                 <label style="font-size:11px; color:#94a3b8;">Bewerk Haven:</label>
@@ -1221,6 +1222,8 @@
             </div>
 
 
+
+            <button type="button" class="editor-main-menu" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <!-- Scenario selector + bijbehorende haven -->
             <div style="display:flex; flex-direction:column; gap:4px;">
@@ -1406,10 +1409,10 @@
             style="position:relative; background:rgba(15,23,42,0.95); border:1px solid rgba(148,163,253,0.2); border-radius:12px; width:1000px; max-width:95vw; height:90vh; max-height:90vh; display:flex; flex-direction:column; box-shadow: 0 10px 40px rgba(0,0,0,0.5); padding:20px; box-sizing:border-box; overflow:hidden;">
             <!-- Builder Header -->
             <div id="gbHeader"
-                style="cursor:grab; display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(148,163,253,0.2); padding-bottom:10px; flex:0 0 auto;">
-                <div style="display:flex; align-items:center; gap:8px;">
+                style="cursor:grab; display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(148,163,253,0.2); padding-bottom:10px; flex:0 0 auto;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
                     <h2 style="margin:0; color:#e2e8f0; font-size:20px;">🚀 Game Builder</h2>
-                    <select id="gbGameSelector" style="background:#1e293b; border:1px solid #475569; color:#fff; padding:8px 12px; border-radius:6px; font-size:14px; width:220px; margin-left:16px;">
+                    <select id="gbGameSelector" aria-label="Game openen of nieuwe game maken" style="background:#1e293b; border:1px solid #475569; color:#fff; padding:8px 12px; border-radius:6px; font-size:14px; width:220px; margin-left:16px;">
                         <option value="new">➕ Nieuwe Game Maken</option>
                     </select>
                     <input id="gbGameNameInput" type="text" placeholder="Naam van je Game..."
@@ -1418,7 +1421,7 @@
                         style="display:none; background:#ef4444; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:bold;"
                         title="Game Verwijderen">🗑️</button>
                 </div>
-                <div style="display:flex; gap:10px;">
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
                     <button id="gbToggleOfficialBtn" class="admin-only"
                         style="display:none; background:#a855f7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">⭐
                         Markeer als Standaard</button>
@@ -1433,6 +1436,8 @@
                         Kopie opslaan</button>
                 </div>
             </div>
+
+            <button type="button" class="editor-main-menu" style="margin-bottom:10px;" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <div style="display:grid; grid-template-columns:300px minmax(0, 1fr); gap:20px; flex:1; min-height:0;">
                 <!-- Sidebar: Available Scenarios -->
@@ -1459,6 +1464,7 @@
                     </h3>
 
                     <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:20px;">
+                        <p id="gbOwnershipHint" hidden style="margin:0; color:#fbbf24; font-size:13px;"></p>
                         <div style="display:flex; gap:20px; align-items:flex-start;">
                             <div style="flex:1;">
                                 <label
@@ -1467,6 +1473,14 @@
                                 <textarea id="gbGameDescInput"
                                     placeholder="Vertel de speler in het kort waar deze Game over gaat..."
                                     style="background:#1e293b; border:1px solid #475569; color:#fff; padding:10px; border-radius:6px; font-size:13px; width:100%; min-height:80px; resize:vertical; box-sizing:border-box;"></textarea>
+                                <details style="margin-top:10px;">
+                                    <summary style="color:#93c5fd; cursor:pointer; font-size:13px;">Afsluitende boodschap (optioneel)</summary>
+                                    <label for="gbGameEndMessageInput" style="display:block; color:#94a3b8; font-size:12px; margin:8px 0 4px;">Verschijnt na de laatste opdracht, samen met de gevaren route.</label>
+                                    <textarea id="gbGameEndMessageInput" maxlength="10000" rows="3"
+                                        style="background:#1e293b; border:1px solid #475569; color:#fff; padding:10px; border-radius:6px; font-size:13px; width:100%; resize:vertical; box-sizing:border-box;"></textarea>
+                                    <button id="gbPreviewEndMessageBtn" type="button"
+                                        style="background:#334155; border:1px solid #475569; color:#fff; padding:6px 10px; border-radius:5px; cursor:pointer;">Boodschap bekijken</button>
+                                </details>
                             </div>
                             <div style="width:200px; display:flex; flex-direction:column; gap:10px;">
                                 <div>

@@ -192,9 +192,10 @@ export class GameRunner {
         if (!this.isPlaying) return;
         if (!this.replaying) GameProgress.save(this.activeGame, this.currentIndex + 1, gameState.score, this.currentIndex);
         this.refreshReplayOptions();
+        const finishedGame = !this.replaying && this.currentIndex + 1 === this.activeGame.scenarios.length;
         const firstTutorial = this.currentIndex === 0 && /tutorial/i.test(this.activeGame?.name ?? '');
-        showVoyagePanel({ title: 'Level voltooid!',
-            explanation: firstTutorial ? 'Dit is jouw gevaren route. Met Route delen maak je een link naar deze opdracht en jouw route. De ontvanger kan meteen zelf varen. Dat kan bij ieder level, ook in een eigen haven.' : undefined,
+        showVoyagePanel({ title: finishedGame ? `${this.activeGame.name} afgerond` : 'Level voltooid!',
+            explanation: finishedGame ? this.getEndMessage() : firstTutorial ? 'Dit is jouw gevaren route. Met Route delen maak je een link naar deze opdracht en jouw route. De ontvanger kan meteen zelf varen. Dat kan bij ieder level, ook in een eigen haven.' : undefined,
             next: this.replaying ? 'Terug naar spelkeuze' : this.currentIndex + 1 === this.activeGame.scenarios.length ? 'Verder spelen' : 'Volgende oefening', onContinue: () => {
                 if (this.replaying) {
                     this.stop();
@@ -250,21 +251,24 @@ export class GameRunner {
         });
     }
 
-    static endGame() {
+    static getEndMessage(): string {
         const target = this.activeGame.target_points || 0;
-        const msg = gameState.score >= target 
+        const result = gameState.score >= target
              ? `Gefeliciteerd! Je hebt het minimum doel van ${target} behaald met ${Math.floor(gameState.score)} punten!`
              : `Helaas! Je eindigde met ${Math.floor(gameState.score)} punten, maar je had er ${target} nodig.`;
+        const message = this.activeGame.end_message?.trim()
+            || (/tutorial/i.test(this.activeGame.name) ? 'Je hebt alle tutorialopdrachten afgerond. Bekijk en deel je route. Met Verder spelen kun je een volgend spel kiezen.' : 'Je hebt alle opdrachten van deze game afgerond.');
+        return `${message}\n\n${result}`;
+    }
 
-        this.showTransitionScreen("🏁 Game Voltooid", msg, () => {
-            const tutorial = /tutorial/i.test(this.activeGame?.name ?? '');
-            this.stop();
-            if (tutorial && !ApiClient.isLoggedIn) {
-                window.location.href = 'login.html?mode=register&return=games';
-            } else {
-                this.gameManager?.startGameMode();
-            }
-        });
+    static endGame() {
+        const tutorial = /tutorial/i.test(this.activeGame?.name ?? '');
+        this.stop();
+        if (tutorial && !ApiClient.isLoggedIn) {
+            window.location.href = 'login.html?mode=register&return=games';
+        } else {
+            this.gameManager?.startGameMode();
+        }
     }
 
     static stop(returnToPractice = true) {

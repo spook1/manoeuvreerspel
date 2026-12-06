@@ -12,6 +12,7 @@ class Game extends Model
     protected $fillable = [
         'name',
         'description',
+        'end_message',
         'user_id',
         'is_public',
         'is_official',

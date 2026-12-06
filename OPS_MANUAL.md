@@ -146,6 +146,10 @@ De lokale preview op `http://localhost:4322/` gebruikt een afzonderlijke API-sim
 
 ## Meegeleverde standaardinhoud — 6 december 2026
 
+Voor de afsluitende gametekst is migratie `2026_12_06_180000_add_end_message_to_games_table.php` nodig. Voer die bij de backenduitrol uit vóór publicatie van de frontend met het nieuwe gamebuilderveld. Bestaande games krijgen een lege optionele tekst en gebruiken de standaardafsluiting. De gamebuilder bewaart de tekst bij de game; na het laatste level verschijnt deze samen met de route en het resultaat.
+
+De lokale API-simulatie heeft twee testaccounts met wachtwoord `haven`: `preview@local.test` als maker met eigen kopieën en `gamemaster@local.test` als eigenaar van de lokale standaardinhoud. Alleen het lokale previewscript kent deze fictieve accounts. Lokale aanpassingen zijn opgeslagen in `local-preview/implementation-state.json` en vragen een afzonderlijke overdracht naar de server als ze bij livegang gewenst zijn.
+
 `backend/database/data/standard-content.json` bevat de bestaande vijf officiële havens, dertien opdrachten en drie games uit de lokale kopie van de servercatalogus. Tutorial bevat de zes bestaande tutoriallevels. De basisset bevat inhoud en onderlinge verwijzingen; gebruikersaccounts, wachtwoorden en oorspronkelijke database-ID's worden niet geïmporteerd. De afzonderlijke Muiderzand-conceptkaart blijft een apart te beoordelen ontwerp.
 
 Publiceer bij een backenduitrol ook `app/Console/Commands/InstallStandardContent.php` en `database/data/standard-content.json`. Na de normale migraties en het aanmaken van een beheerdersaccount kan een nieuwe installatie de basisset laden met:

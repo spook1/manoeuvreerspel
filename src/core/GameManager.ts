@@ -374,13 +374,14 @@ export class GameManager {
 
     // ── GAME EDITOR ──────────────────────────────────────────────────────────
 
-    startGameEdit() {
+    startGameEdit(gameId?: string | number) {
         if (!this.canCurrentUserCreateContent()) {
             alert('Deze editor is beschikbaar voor Pro, Gamemaster en Super admin.');
             this.startPracticeMode();
             return;
         }
 
+        const selectedGameId = gameId ?? (gameState.gameMode === 'game' ? GameProgress.lastGameId : null) ?? 'new';
         const modal = document.getElementById('introModal');
         if (modal) modal.style.display = 'none';
 
@@ -404,7 +405,7 @@ export class GameManager {
         this.applyBodyMode('game-edit');
 
         GameBuilderController.onExit = () => this.startPracticeMode();
-        GameBuilderController.show('new');
+        void GameBuilderController.show(selectedGameId);
     }
 
     // ── GAME FLOW ────────────────────────────────────────────────────────────
@@ -679,8 +680,9 @@ export class GameManager {
                 this.startScenarioEdit();
             };
             if (btnGameEdit) btnGameEdit.onclick = () => {
+                const gameId = GameRunner.activeGame?.id;
                 this.leavePlayerSession();
-                this.startGameEdit();
+                this.startGameEdit(gameId);
             };
         }
 
@@ -813,7 +815,7 @@ export class GameManager {
                 } else if (val === 'create') {
                     gameSelector.value = '';
                     if (this.canCurrentUserCreateContent()) {
-                        this.startGameEdit();
+                        this.startGameEdit('new');
                     } else {
                         alert('Alleen Pro, Gamemaster en Super admin kunnen een game maken.');
                     }

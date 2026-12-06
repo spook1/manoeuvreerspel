@@ -18,6 +18,7 @@ const scenarios = source.scenarios.filter(scenario => scenario.is_official).map(
 }));
 const games = source.games.filter(game => game.is_official).map(game => ({
     key: `game-${game.id}`, name: game.name, description: game.description,
+    end_message: game.end_message ?? null,
     start_points: game.start_points, target_points: game.target_points,
     scenarios: game.scenarios.map(scenario => `scenario-${scenario.id}`)
 }));

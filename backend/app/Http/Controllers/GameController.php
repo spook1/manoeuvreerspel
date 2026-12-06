@@ -25,6 +25,7 @@ class GameController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'end_message' => 'nullable|string|max:10000',
             'is_public' => 'boolean',
             'start_points' => 'integer|min:0',
             'target_points' => 'integer|min:0',
@@ -71,6 +72,7 @@ class GameController extends Controller
         $validated = $request->validate([
             'name' => 'string|max:255',
             'description' => 'nullable|string',
+            'end_message' => 'nullable|string|max:10000',
             'is_public' => 'boolean',
             'start_points' => 'integer|min:0',
             'target_points' => 'integer|min:0',

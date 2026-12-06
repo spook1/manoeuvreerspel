@@ -8,6 +8,7 @@ use App\Models\Scenario;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class StandardContentTest extends TestCase
@@ -29,6 +30,7 @@ class StandardContentTest extends TestCase
             '2026_03_08_110647_add_is_official_to_scenarios_table.php',
             '2026_03_08_134000_add_is_official_to_games_table.php',
             '2026_03_08_163850_add_points_to_games_table.php',
+            '2026_12_06_180000_add_end_message_to_games_table.php',
         ] as $migration) {
             (require database_path('migrations/'.$migration))->up();
         }
@@ -97,5 +99,30 @@ class StandardContentTest extends TestCase
         $this->assertDatabaseCount('harbors', 0);
         $this->assertDatabaseCount('scenarios', 0);
         $this->assertDatabaseCount('games', 0);
+    }
+
+    public function test_owner_can_save_read_and_clear_a_game_ending(): void
+    {
+        $owner = $this->owner();
+        $game = Game::create(['user_id' => $owner->id, 'name' => 'Tutorial', 'is_official' => true]);
+        Sanctum::actingAs($owner);
+        $this->putJson('/api/games/'.$game->id, ['end_message' => "Goed gedaan.\nKies je volgende spel."])
+            ->assertOk()->assertJsonPath('game.end_message', "Goed gedaan.\nKies je volgende spel.");
+        $this->getJson('/api/games/'.$game->id)->assertOk()->assertJsonPath('end_message', "Goed gedaan.\nKies je volgende spel.");
+        $this->putJson('/api/games/'.$game->id, ['name' => 'Tutorial vernieuwd'])->assertOk();
+        $this->assertSame("Goed gedaan.\nKies je volgende spel.", $game->fresh()->end_message);
+        $this->putJson('/api/games/'.$game->id, ['end_message' => null])->assertOk()->assertJsonPath('game.end_message', null);
+    }
+
+    public function test_another_maker_can_save_a_copy_with_an_ending_and_cannot_overwrite_the_original(): void
+    {
+        $owner = $this->owner();
+        $game = Game::create(['user_id' => $owner->id, 'name' => 'Tutorial', 'end_message' => 'Originele afsluiting', 'is_official' => true]);
+        $maker = User::create(['name' => 'Maker', 'email' => 'maker@example.test', 'password' => 'test-only-password', 'role' => 'pro']);
+        Sanctum::actingAs($maker);
+        $this->putJson('/api/games/'.$game->id, ['end_message' => 'Overschrijven'])->assertForbidden();
+        $this->postJson('/api/games', ['name' => 'Mijn tutorial', 'end_message' => 'Mijn afsluiting', 'scenario_ids' => []])
+            ->assertCreated()->assertJsonPath('game.end_message', 'Mijn afsluiting')->assertJsonPath('game.user_id', $maker->id);
+        $this->assertSame('Originele afsluiting', $game->fresh()->end_message);
     }
 }

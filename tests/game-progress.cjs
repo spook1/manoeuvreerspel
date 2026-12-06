@@ -23,7 +23,7 @@ function fixture() {
     return { storage, window, GameProgress, load };
 }
 
-const game = { id: 1, name: 'Tutorial', start_points: 100, scenarios: [
+const game = { id: 1, name: 'Tutorial', start_points: 100, end_message: 'Je bent klaar met deze tutorial.', scenarios: [
     { id: 3, name: 'Vooruit varen', harbor_id: 1, json_data: {} },
     { id: 4, name: 'Sturen', harbor_id: 1, json_data: {} }
 ] };
@@ -67,7 +67,7 @@ test('invalid browser progress falls back to the first lesson', () => {
 });
 
 test('normal game entry waits for content, resumes the next lesson and isolates replay scores', async () => {
-    const { GameProgress, load } = fixture();
+    const { GameProgress, load, window } = fixture();
     const gameState = { score: 0 };
     const scenarioRunner = { coins: [], spots: [], reset() { this.coins = []; this.spots = []; }, start() {} };
     let result;
@@ -108,6 +108,11 @@ test('normal game entry waits for content, resumes the next lesson and isolates 
     GameRunner.onScenarioComplete();
     assert.equal(GameProgress.forGame(game).index, 2);
     assert.equal(GameProgress.forGame(game).score, 145);
+    assert.equal(result.title, 'Tutorial afgerond');
+    assert.match(result.explanation, /Je bent klaar met deze tutorial/);
+    assert.match(result.explanation, /145 punten/);
+    result.onContinue();
+    assert.equal(window.location.href, 'login.html?mode=register&return=games');
 });
 
 test('route strokes keep a visible screen width and distinguish shared routes with dashes', () => {

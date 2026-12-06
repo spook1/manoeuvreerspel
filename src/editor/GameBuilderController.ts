@@ -1,11 +1,13 @@
 import { ApiClient } from '../core/ApiClient';
-import { hasOfficialCurationAccess } from '../core/roles';
+import { hasOfficialCurationAccess, hasUserManagementAccess } from '../core/roles';
 
 // Define Game Interface used for the builder
 export interface GameData {
     id: string;
     name: string;
     description: string;
+    end_message?: string;
+    user_id?: number;
     scenarios: any[];
     is_public: boolean;
     is_official?: boolean;
@@ -47,7 +49,7 @@ export class GameBuilderController {
         // Bind Search
         const searchInput = document.getElementById('gbSearchInput') as HTMLInputElement;
         if (searchInput) {
-            searchInput.addEventListener('input', () => this.renderAvailableScenarios(searchInput.value));
+            searchInput.oninput = () => this.renderAvailableScenarios(searchInput.value);
         }
 
         // Fetch user context for admin rights
@@ -63,6 +65,8 @@ export class GameBuilderController {
         if (bSave) bSave.onclick = () => this.saveGame();
         const bSaveCopy = document.getElementById('gbSaveCopyBtn');
         if (bSaveCopy) bSaveCopy.onclick = () => this.saveGame(true);
+        const previewEndMessage = document.getElementById('gbPreviewEndMessageBtn');
+        if (previewEndMessage) previewEndMessage.onclick = () => this.previewEndMessage();
 
         // Bind Exit
         const bExit = document.getElementById('gbExitBtn');
@@ -79,6 +83,7 @@ export class GameBuilderController {
     }
 
     static async show(gameId: string | number = 'new') {
+        isAdmin = hasOfficialCurationAccess((window as any)._currentUser?.role);
         const overlay = document.getElementById('gameBuilderOverlay');
         if (overlay) overlay.style.display = 'flex';
 
@@ -94,6 +99,8 @@ export class GameBuilderController {
                     id: dbGame.id.toString(),
                     name: dbGame.name,
                     description: dbGame.description || '',
+                    end_message: dbGame.end_message || '',
+                    user_id: dbGame.user_id,
                     scenarios: dbGame.scenarios || [],
                     is_public: dbGame.is_public || false,
                     is_official: dbGame.is_official || false,
@@ -137,11 +144,12 @@ export class GameBuilderController {
 
         (document.getElementById('gbGameNameInput') as HTMLInputElement).value = activeGame.name;
         (document.getElementById('gbGameDescInput') as HTMLTextAreaElement).value = activeGame.description;
+        (document.getElementById('gbGameEndMessageInput') as HTMLTextAreaElement).value = activeGame.end_message ?? '';
         (document.getElementById('gbStartPointsInput') as HTMLInputElement).value = activeGame.startPoints?.toString() || '100';
         (document.getElementById('gbTargetPointsInput') as HTMLInputElement).value = activeGame.targetPoints?.toString() || '80';
 
         const btnDelete = document.getElementById('gbDeleteBtn');
-        if (btnDelete) btnDelete.style.display = activeGame.id === 'new' ? 'none' : 'block';
+        if (btnDelete) btnDelete.style.display = activeGame.id !== 'new' && this.canEditGame() ? 'block' : 'none';
 
         const btnOfficial = document.getElementById('gbToggleOfficialBtn');
         if (btnOfficial) {
@@ -150,7 +158,15 @@ export class GameBuilderController {
         }
 
         const bSave = document.getElementById('gbSaveBtn');
-        if (bSave) bSave.textContent = '💾 Game Opslaan';
+        if (bSave) {
+            bSave.textContent = '💾 Game Opslaan';
+            (bSave as HTMLButtonElement).disabled = !this.canEditGame();
+        }
+        const ownershipHint = document.getElementById('gbOwnershipHint');
+        if (ownershipHint) {
+            ownershipHint.hidden = this.canEditGame();
+            ownershipHint.textContent = 'Deze game is van een andere maker. Gebruik Kopie opslaan voor een eigen versie. Het origineel wijzigen vraagt eigenaars- of beheerdersrechten.';
+        }
 
         this.mount();
     }
@@ -257,9 +273,42 @@ export class GameBuilderController {
         this.renderSelectedScenarios();
     }
 
+    private static previewEndMessage() {
+        const message = (document.getElementById('gbGameEndMessageInput') as HTMLTextAreaElement).value.trim();
+        if (!message) {
+            alert('Vul een afsluitende boodschap in om die te bekijken.');
+            return;
+        }
+        const dialog = document.createElement('dialog');
+        dialog.className = 'voyage-dialog';
+        dialog.setAttribute('aria-label', 'Voorbeeld van de afsluitende boodschap');
+        const heading = document.createElement('h2');
+        heading.textContent = 'Afsluitende boodschap';
+        const text = document.createElement('p');
+        text.className = 'voyage-explanation';
+        text.textContent = message;
+        const close = document.createElement('button');
+        close.textContent = 'Terug naar de gamebuilder';
+        close.onclick = () => dialog.close();
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.append(heading, text, close);
+        document.body.append(dialog);
+        dialog.showModal();
+    }
+
+    private static canEditGame(): boolean {
+        const user = (window as any)._currentUser;
+        return activeGame.id === 'new' || activeGame.user_id === user?.id || hasUserManagementAccess(user?.role);
+    }
+
     static async saveGame(saveAsCopy: boolean = false) {
+        if (!saveAsCopy && !this.canEditGame()) {
+            alert('Gebruik Kopie opslaan voor een eigen versie van deze game.');
+            return;
+        }
         const nameInput = document.getElementById('gbGameNameInput') as HTMLInputElement;
         const descInput = document.getElementById('gbGameDescInput') as HTMLTextAreaElement;
+        const endMessageInput = document.getElementById('gbGameEndMessageInput') as HTMLTextAreaElement;
         const startPointsInput = document.getElementById('gbStartPointsInput') as HTMLInputElement | null;
         const targetPointsInput = document.getElementById('gbTargetPointsInput') as HTMLInputElement | null;
 
@@ -318,28 +367,17 @@ export class GameBuilderController {
         activeGame.startPoints = startPoints;
         activeGame.targetPoints = targetPoints;
 
-        // The API expects numeric scenario IDs. For 'custom' ones, they are just integers. 's1' standard ones... wait. The database scenarios table only stores custom scenarios! 
-        // We have to extract numeric DB IDs for custom scenarios, but how do we reference static built-in scenarios (e.g. 's1') in the database pivot table? 
-        // This is tricky. Let's see how `ApiClient` works later or assume we only use cloud scenarios. For now we will pass integer IDs if possible. 
-        // The Laravel validation `exists:scenarios,id` means ONLY database scenarios are allowed.
-
-        let validIds: number[] = [];
-        for (const s of activeGame.scenarios) {
-            const maybeId = parseInt(s.id);
-            if (!isNaN(maybeId) && maybeId > 0) {
-                validIds.push(maybeId);
-            }
-        }
-
-        if (validIds.length === 0) {
-            alert('Je hebt momenteel alleen standaard-scenario\'s geselecteerd. Omdat Games via de cloud gaan, moet je minimaal één Cloud Scenario toevoegen om deze game op te slaan.');
+        const validIds = activeGame.scenarios.map(scenario => Number(scenario.id));
+        if (validIds.some(id => !Number.isInteger(id) || id <= 0)) {
+            alert('Sla alle opdrachten eerst op voordat je deze game opslaat.');
             return;
         }
 
         const payload = {
             name: name,
             description: description,
-            is_public: false,
+            end_message: endMessageInput.value.trim() || null,
+            is_public: saveAsCopy ? false : activeGame.is_public,
             scenario_ids: validIds,
             start_points: startPoints,
             target_points: targetPoints

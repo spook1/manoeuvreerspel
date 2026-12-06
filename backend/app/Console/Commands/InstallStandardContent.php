@@ -62,6 +62,7 @@ class InstallStandardContent extends Command
             foreach ($catalog['games'] as $item) {
                 $game = Game::create([
                     'user_id' => $owner->id, 'name' => $item['name'], 'description' => $item['description'],
+                    'end_message' => $item['end_message'] ?? null,
                     'start_points' => $item['start_points'], 'target_points' => $item['target_points'],
                     'is_official' => true, 'is_public' => true,
                 ]);
