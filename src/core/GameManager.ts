@@ -633,6 +633,14 @@ export class GameManager {
         if (btnGameEdit) btnGameEdit.classList.toggle('active', mode === 'game-edit');
     }
 
+    private leavePlayerSession() {
+        GameRunner.stop(false);
+        scenarioRunner.reset();
+        gameState.scenario = null;
+        const message = document.getElementById('messageModal');
+        if (message) message.style.display = 'none';
+    }
+
     setupModeButtons() {
         const btnGame = document.getElementById('btnModeGame');
         const btnPractice = document.getElementById('btnModePractice');
@@ -640,8 +648,14 @@ export class GameManager {
         const btnScenarioEdit = document.getElementById('btnModeScenarioEdit');
         const btnGameEdit = document.getElementById('btnModeGameEdit');
 
-        if (btnGame) btnGame.onclick = () => this.startGameMode();
-        if (btnPractice) btnPractice.onclick = () => this.startPracticeMode();
+        if (btnGame) btnGame.onclick = () => {
+            this.leavePlayerSession();
+            this.startGameMode();
+        };
+        if (btnPractice) btnPractice.onclick = () => {
+            this.leavePlayerSession();
+            this.startPracticeMode();
+        };
 
         const canCreate = this.canCurrentUserCreateContent();
 
@@ -655,10 +669,19 @@ export class GameManager {
         const gameCreateOption = document.querySelector('#gameSelector option[value="create"]') as HTMLOptionElement | null;
         if (gameCreateOption) gameCreateOption.style.display = canCreate ? 'block' : 'none';
 
-        if (btnEdit) btnEdit.onclick = () => this.startHarborEdit();
+        if (btnEdit) btnEdit.onclick = () => {
+            this.leavePlayerSession();
+            this.startHarborEdit();
+        };
         if (canCreate) {
-            if (btnScenarioEdit) btnScenarioEdit.onclick = () => this.startScenarioEdit();
-            if (btnGameEdit) btnGameEdit.onclick = () => this.startGameEdit();
+            if (btnScenarioEdit) btnScenarioEdit.onclick = () => {
+                this.leavePlayerSession();
+                this.startScenarioEdit();
+            };
+            if (btnGameEdit) btnGameEdit.onclick = () => {
+                this.leavePlayerSession();
+                this.startGameEdit();
+            };
         }
 
         if (!canCreate && (gameState.gameMode === 'scenario-edit' || gameState.gameMode === 'game-edit')) {
@@ -797,10 +820,12 @@ export class GameManager {
                 } else if (val.startsWith('repeat_')) {
                     const [, gameId, index] = val.split('_');
                     gameSelector.value = '';
+                    this.leavePlayerSession();
                     void GameRunner.start(gameId, this, Number(index));
                 } else if (val.startsWith('g_')) {
                     const gameId = val.replace('g_', '');
                     gameSelector.value = '';
+                    this.leavePlayerSession();
                     GameRunner.start(gameId, this);
                 } else {
                     alert("Onbekende selectie: " + val);

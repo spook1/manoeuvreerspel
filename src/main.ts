@@ -31,6 +31,10 @@ document.body.append(boundaryNotice);
 let boundaryUntil = 0;
 let previousFrame = performance.now();
 let starting = true;
+let startupNavigationRequested = false;
+const navigation = document.getElementById('mainNavGroup');
+navigation?.addEventListener('click', () => { startupNavigationRequested = true; });
+navigation?.addEventListener('change', () => { startupNavigationRequested = true; });
 
 function makeDraggable(headerId: string, panelId: string) {
     const header = document.getElementById(headerId);
@@ -255,11 +259,13 @@ async function openRequestedMode() {
     await userBar.ready;
     await gameManager.ready;
     GameRunner.refreshReplayOptions();
+    if (startupNavigationRequested) return;
     if (params.get('resume') === 'harbor-save') return;
     const token = params.get('share');
     if (token) {
         try {
             const snapshot = await ApiClient.getSharedVoyage(token);
+            if (startupNavigationRequested) return;
             if (snapshot.lesson && !snapshot.harbor) {
                 GameRunner.showTransitionScreen('Oude oefenlink', 'Deze losse beginnersoefening is vervallen. Je kunt verder met de bestaande tutorial van de gamemaster.', () => {
                     void gameManager.startDefaultTutorial();

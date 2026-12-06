@@ -371,13 +371,12 @@
             /* Catch clicks */
         }
 
-        body.playing-session #gameDashboard {
-            display: none !important;
-        }
-
-        body.playing-session #user-bar,
-        body.playing-session #settingsPanel {
-            display: none !important;
+        @media (max-width: 900px) {
+            body.playing-session #gameDashboard,
+            body.playing-session #user-bar,
+            body.playing-session #settingsPanel:not(.hud-active) {
+                display: none !important;
+            }
         }
 
         /* MINIMALIST HUD */
@@ -392,8 +391,10 @@
             z-index: 1400;
         }
 
-        body.playing-session #playHud {
-            display: block;
+        @media (max-width: 900px) {
+            body.playing-session #playHud {
+                display: block;
+            }
         }
 
         .hud-top-left {

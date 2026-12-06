@@ -267,13 +267,13 @@ export class GameRunner {
         });
     }
 
-    static stop() {
+    static stop(returnToPractice = true) {
         this.loadId++;
         this.isPlaying = false;
         this.gameOverShown = false;
         this.activeGame = null;
         this.updateUI();
-        if (this.gameManager) {
+        if (returnToPractice && this.gameManager) {
             this.gameManager.startPracticeMode();
         }
     }
