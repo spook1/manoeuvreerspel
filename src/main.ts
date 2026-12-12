@@ -14,7 +14,7 @@ import { voyage } from './core/Voyage';
 import { ApiClient } from './core/ApiClient';
 import { Constants } from './core/Constants';
 import { validWorldBounds, keepBoatInWorld } from './core/WorldBounds';
-import { mountVoyageButton, voyagePanelOpen, sharedRoute, setSharedRoute, strokeRoute } from './ui/VoyagePanel';
+import { mountVoyageControls, voyagePanelOpen, sharedRoute, setSharedRoute, strokeRoute } from './ui/VoyagePanel';
 
 const userBar = new UserBar();
 AdminPanel.mount();
@@ -22,7 +22,7 @@ const render = new Render('simCanvas');
 render.setGameState(gameState);
 const gameManager = new GameManager();
 gameManager.setupGlobalbindings();
-mountVoyageButton();
+mountVoyageControls();
 const boundaryNotice = document.createElement('p');
 boundaryNotice.className = 'world-boundary-notice';
 boundaryNotice.textContent = 'Wereldgrens bereikt. Vaar terug de haven in.';
@@ -193,6 +193,7 @@ function syncGameplayChrome() {
         || (gameState.gameMode === 'practice' && (window as any).practiceMenuClosed);
 
     document.body.classList.toggle('playing-session', isPlayingSession);
+    document.body.classList.toggle('tutorial-session', GameRunner.isTutorialSession);
 }
 
 function loop() {

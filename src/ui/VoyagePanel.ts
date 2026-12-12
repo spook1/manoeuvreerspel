@@ -101,9 +101,9 @@ export function showVoyagePanel(options: { title?: string; explanation?: string;
     dialog.setAttribute('aria-label', 'Je gevaren route');
     dialog.innerHTML = `<p class="voyage-eyebrow">JE GEVAREN ROUTE</p><h2></h2><p class="voyage-explanation"></p>
         <canvas width="720" height="300" aria-label="Kaart met je gevaren route"></canvas>
-        <p>Deel deze haven en opdracht met je route. De ontvanger kan jouw route bekijken en het zelf proberen.</p>
         <p class="voyage-status" role="status"></p><input class="voyage-link ui-input" aria-label="Deelbare link" readonly hidden>
-        <div class="voyage-actions"><button class="voyage-share ui-button">Route delen</button><button class="voyage-continue ui-button ui-button-primary"></button></div>`;
+        <div class="voyage-actions"><button class="voyage-continue ui-button ui-button-primary"></button><button class="voyage-share ui-button ui-button-compact">Route delen</button></div>
+        <p class="voyage-share-help">Met Route delen kan iemand jouw route bekijken en dezelfde opdracht proberen.</p>`;
     dialog.querySelector('h2')!.textContent = options.title ?? gameState.scenario?.name ?? harbor.name;
     dialog.querySelector('.voyage-explanation')!.textContent = options.explanation ?? `${Math.round(voyage.elapsed)} seconden gevaren. Lichtgroen is de start; geel is het eindpunt.`;
     drawVoyageMap(dialog.querySelector('canvas')!, harbor, track);
@@ -160,11 +160,22 @@ export function showVoyagePanel(options: { title?: string; explanation?: string;
     dialog.showModal();
 }
 
-export function mountVoyageButton() {
+export function mountVoyageControls() {
     const button = document.createElement('button');
     button.id = 'voyageButton';
     button.className = 'ui-button';
     button.textContent = 'Route & delen';
     button.onclick = () => showVoyagePanel();
     document.body.append(button);
+
+    const practiceButton = document.getElementById('practiceVoyageButton');
+    practiceButton?.addEventListener('click', () => {
+        if (gameState.gameMode !== 'practice') return;
+        const settings = document.getElementById('settingsPanel');
+        if (settings) {
+            settings.style.display = 'none';
+            settings.classList.remove('hud-active');
+        }
+        showVoyagePanel();
+    });
 }

@@ -15,6 +15,10 @@ export class GameRunner {
     private static replaying = false;
     private static loadId = 0;
 
+    static get isTutorialSession(): boolean {
+        return this.isPlaying && /tutorial/i.test(this.activeGame?.name ?? '');
+    }
+
     static async start(gameId: number | string, manager: GameManager, replayIndex?: number) {
         const loadId = ++this.loadId;
         this.gameManager = manager;
@@ -194,9 +198,9 @@ export class GameRunner {
         if (!this.replaying) GameProgress.save(this.activeGame, this.currentIndex + 1, gameState.score, this.currentIndex);
         this.refreshReplayOptions();
         const finishedGame = !this.replaying && this.currentIndex + 1 === this.activeGame.scenarios.length;
-        const firstTutorial = this.currentIndex === 0 && /tutorial/i.test(this.activeGame?.name ?? '');
+        const firstTutorial = this.currentIndex === 0 && this.isTutorialSession;
         showVoyagePanel({ title: finishedGame ? `${this.activeGame.name} afgerond` : 'Level voltooid!',
-            explanation: finishedGame ? this.getEndMessage() : firstTutorial ? 'Dit is jouw gevaren route. Met Route delen maak je een link naar deze opdracht en jouw route. De ontvanger kan meteen zelf varen. Dat kan bij ieder level, ook in een eigen haven.' : undefined,
+            explanation: finishedGame ? this.getEndMessage() : firstTutorial ? 'Dit is jouw gevaren route. Je kunt je route na ieder level delen, zodat iemand dezelfde opdracht kan proberen.' : undefined,
             next: this.replaying ? 'Terug naar spelkeuze' : this.currentIndex + 1 === this.activeGame.scenarios.length ? 'Verder spelen' : 'Volgende oefening', onContinue: () => {
                 if (this.replaying) {
                     this.stop();

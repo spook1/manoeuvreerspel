@@ -1,8 +1,82 @@
-# Bouwplan voor de eerste aanleguitdaging
+# Stappenplan voor speelbaarheid en interface
 
-## Actueel overdrachtsplan — bijgewerkt op 6 december 2026
+## Actueel overdrachtsplan — bijgewerkt op 12 december 2026
 
-Deze sectie beschrijft de nieuwste lokale bouwstap en het resterende werk. De gebruiker test zelf en bespreekt daarna de volgende wijziging. Oudere passages hieronder beschrijven eerdere keuzes en voortgang. De afgesproken registratiegrens voor verder spelen vraagt nog backendwerk.
+De prioriteiten hieronder zijn leidend voor de volgende ronde. Na de planupdate heeft de gebruiker de eerste lokale bouwstap goedgekeurd: geen zwevende deelknop tijdens de tutorial, delen klein na ieder level en route bekijken/delen via het bestaande menu bij vrij oefenen. Die stap is lokaal gebouwd; een productie-uitrol is niet opgedragen. De gebruiker beoordeelt het resultaat voordat de volgende wijziging wordt gekozen. De afgesproken registratiegrens voor verder spelen vraagt nog backendwerk.
+
+**Lokale proef klaar op 12 december:** tijdens actieve tutorialgames en het herhalen van hun levels is de zwevende knop verborgen. Vrij oefenen heeft Route bekijken en delen in het bestaande ⚙-menu. Het routevenster sluit dat menu en keert met Verder varen terug naar dezelfde poging. Op de resultaatkaart staat de primaire vervolgactie eerst, gevolgd door een kleinere Route delen-knop. De knoppenstrook blijft bij scrollen in een laag venster zichtbaar. Route-opname, deellinkgegevens, simulatie en voortgangsregels zijn behouden. De zwevende knop bij andere games en losse gedeelde opdrachten is in deze beperkte stap niet gewijzigd.
+
+**Controle en testomgeving:** build en vijftien bestaande Node-tests slagen. In de lokale browser zijn 844 × 390 en 667 × 375 gebruikt: tutorial zonder zwevende knop, eerste level afronden, vervolgactie vóór Delen, doorgaan naar les 2, vrij oefenen → ⚙ → route bekijken → Verder varen. De resultaatknoppen liggen na de correctie binnen het lage venster. Dit controleert de responsive weergave en klikpaden, geen echte meerpuntsaanraking. Op verzoek van de gebruiker blijft de server uitsluitend op localhost:4322; er zijn geen firewallregels toegevoegd. Voor deze proef geen netwerkadres of open poorten gebruiken. De gebruiker kan zijn eigen browser met apparaatmodus op een liggend telefoonformaat zetten. De live versie is ongewijzigd.
+
+### Nieuwe prioriteiten: een rustiger en beter speelbaar spel
+
+Bronnen: deze projectchat, de mobiele praktijktest van de gebruiker en de teruggevonden ChatGPT-chat [Interface verbeteren](https://chatgpt.com/c/6b15b2f2-9f2c-83ea-8519-a30bfc7e85d1). Die andere chat bevat conceptuele aanbevelingen zonder repositoryonderzoek of daadwerkelijke speeltest. De voorstellen worden hier getoetst aan wat al gebouwd is. Auditprompts, schetsen, modeladviezen en tokenramingen uit die chat zijn geen uitvoeringsopdracht.
+
+**Waarneming en bevestigde keuze:** op de telefoon stond Route & delen al bij de allereerste keer spelen prominent over het vaarbeeld. De gebruiker heeft daarop gekozen voor geen zwevende deelknop tijdens de tutorial, delen klein na ieder level vanaf de eerste les en route bekijken/delen via het menu bij vrij oefenen. Een latere introductie pas na de hele tutorial is voor deze proef niet gekozen.
+
+**Hoofddoel:** de speler begrijpt de opdracht en kan de boot bedienen met voldoende zicht op het vaarwater. Introduceer overige mogelijkheden wanneer ze nuttig worden. Behoud de bestaande functies, zes gamemaster-tutoriallevels, voortgang, spelregels, vaarfysica, makersrechten en route-opname. De bestaande donkerblauwe componentstijlen blijven de basis; er komt geen nieuw totaalontwerp of extra instrumentenbalk op basis van een schets.
+
+#### Route opnemen, bekijken en delen: drie afzonderlijke keuzes
+
+Het spoor blijft in iedere poging opgenomen en getekend. Een minder zichtbare deelknop betekent geen verlies van het spoor of de deelfunctie. De eerdere eis dat Route & delen overal als directe knop bereikbaar blijft, is voor tutorial en vrij oefenen vervangen door de bevestigde keuze hierboven. Die onderdelen en de bescheiden deelactie op de resultaatkaart zijn lokaal gebouwd. De verdere menuvoorstellen voor gewone games en losse gedeelde opdrachten blijven vervolgwerk.
+
+| Situatie | Voorgestelde plaats van route en delen |
+| --- | --- |
+| Eerste bezoek en tijdens tutoriallevels | Geen zwevende deelknop over het vaarwater. Toon de opdracht, noodzakelijke bediening en het gevaren spoor. |
+| Na een tutoriallevel | De route blijft op het resultaatvenster zichtbaar. De bestaande vervolgactie is primair; Delen is vanaf de eerste les optioneel en visueel ondergeschikt. Aanwezige herstartmogelijkheden behouden; in deze stap geen nieuwe resultaatknop toegevoegd. |
+| Tijdens een gewoon spellevel | Later voorstel: een rustige ingang via een bestaand menu, met behoud van dezelfde poging na sluiten. De zwevende knop blijft in deze beperkte proef bestaan. De precieze plek samen kiezen. |
+| Na een gewoon level of een mislukte poging | Route en relevante resultaten bij elkaar. Opnieuw/Verder gaan vóór Delen, zonder verplicht deel- of registratiescherm tussendoor. |
+| Vrij oefenen en varen in een eigen haven | Er is geen automatisch leveleinde. Route bekijken en delen staan daarom in het bestaande ⚙-menu. Geen zwevende deelknop; dezelfde poging kan daarna verder varen. |
+| Ontvanger van een deellink | Het voorbeeldspoor en de opdracht blijven begrijpelijk. Na de eigen poging dezelfde resultaatkaart met opnieuw proberen en optioneel delen; de afgesproken registratiegrens verandert niet. |
+
+**Bevestigd en lokaal gebouwd:** laat na het eerste tutoriallevel de eigen route zien en bied Delen klein aan, naast de duidelijke vervolgactie. Dat verbindt delen aan een concrete prestatie zonder de eerste vaartaak te onderbreken. De korte uitleg staat op de resultaatkaart, zonder extra onboardingvenster.
+
+**Bewaard alternatief voor een latere evaluatie:** delen pas na de volledige tutorial introduceren. Dit is voor de huidige proef niet gekozen. Een archief van alle pogingen bestaat niet automatisch door route-opname en is geen onderdeel van de eerste proef. Er zijn geen voorkeursinstelling, voortgangsdrempel of verplicht deelmoment toegevoegd.
+
+Mobiel en desktop krijgen dezelfde betekenis en beschikbaarheid per spelcontext. De plaats en afmetingen mogen zich aan het scherm aanpassen. Het verplaatsen van tussentijds bekijken/delen mag pauzeren, timers, herstart, score of voortgang niet wijzigen.
+
+#### Wat we uit Interface verbeteren meenemen
+
+| Aanbeveling uit de andere chat | Vertaling naar dit project |
+| --- | --- |
+| Rustig vaarbeeld, informatie op het juiste moment | Eerst de prominente deelknop en andere aantoonbare overlappingen oplossen. Rangschik bestaande informatie op belang voor de actuele opdracht. |
+| Scheiding tussen speler en maker | Controleer welke editor- en beheeracties elke rol daadwerkelijk ziet. Los verwarring gericht op met bestaande ingangen en rechten; de eerder verworpen vervanging door één Menu blijft verworpen. |
+| Samenhangende vormgeving | De gedeelde stijlen zijn al gebouwd. Hergebruik src/ui/interface.css en werk alleen resterende afwijkingen af, bijvoorbeeld teksten, kleine knoppen, foutmeldingen en editorvelden. |
+| Tutorial die handelingen uitlegt wanneer nodig | Gebruik de bestaande zes levels en instructies. Controleer per level één helder hoofddoel, benodigde besturing, voorwaarden en de aanwijzing op het juiste moment. Herschik geen levels of regels zonder inhoudelijke keuze van de gamemaster. |
+| Betere feedback met route en uitleg | Bouw de al gewenste optionele feedbacktekst per opdracht. Houd een vaste lesafsluiting apart van gemeten feedback over vaargedrag. De afsluitende tekst voor een hele game bestaat al. |
+| Betere telefoonbediening | Test bestaande roer-/gasbediening, neutraal, twee vingers tegelijk, camera en landvasten op echte telefoons. Bewaar toetsenbordbediening. Geen extra neutraalknop of vervangend stuurwiel toevoegen op basis van de oude conceptschets. |
+| Nautische instrumenten en krachtvisualisaties | Maak bestaande snelheid, wind, roer/gas en Toon krachten eerst begrijpelijk. Extra meters, voorspelde draaicirkel/stopafstand en een draaipuntweergave zijn aparte voorstellen voor later, gebaseerd op echte simulatiegegevens. |
+| Professionelere editors | Pas gedeelde componenten en Nederlandse termen per editor toe. Controleer bestaande undo/redo, opslaan/kopie, sluiten en testen voordat een functie als ontbrekend wordt aangemerkt. |
+| Geluid, haptiek en extra hulpmiddelen | Later beoordelen op leerwaarde en apparaatondersteuning. Ze vervangen geen zichtbare feedback en zijn geen voorwaarde voor de eerste speelbaarheidsronde. |
+| Efficiënt werken met Codex | Kleine afgebakende werkpakketten, relevante bestanden lezen en bestaande documentatie bijwerken. Geen nieuwe brede audit of extra set van zeven documenten. De gebruiker doet de speeltest; gerichte technische checks blijven onderdeel van de uitvoering. |
+
+De daadwerkelijk aangetroffen aanknopingspunten zijn VoyagePanel.ts en voyage.css voor de vaste deelknop/resultaatkaart, GameRunner.ts voor levelovergangen, GameManager.ts voor context/menu's, TouchUI.ts en Input.ts voor bediening, Camera.ts voor cameragedrag en interface.css voor gedeelde stijlen. De wereldweergave gebruikt CanvasRenderingContext2D in Render.ts. Deze beperkte inventarisatie is geen volledige architectuuraudit en zegt nog niet dat aanrakingen op iedere telefoon goed samenwerken.
+
+#### Werkvolgorde voor de volgende bouwrondes
+
+Stap 1 is voor tutorial, resultaatkaart en vrij oefenen besloten; stap 2 is daarvoor lokaal uitgevoerd. Eerst volgt nu de gebruikerstest. De voorstellen voor gewone games en andere nieuwe wijzigingen worden afzonderlijk besproken.
+
+| Stap | Concrete opbrengst | Controle vóór de volgende stap |
+| --- | --- | --- |
+| 1. Kiezen wat tijdens varen zichtbaar moet zijn | Spreek het introductiemoment van Delen af en kies de rustige ingang voor tussentijds route bekijken in games en vrij oefenen. Noteer per context wat zichtbaar, via menu bereikbaar of pas na afloop beschikbaar is. | De gebruiker beoordeelt het voorstel op zijn telefoon. Nog geen spelcode wijzigen vóór deze keuze. |
+| 2. Eén kleine lokale wijziging aan route/delen | Pas alleen plaats, zichtbaarheid en visuele nadruk aan volgens stap 1. Behoud opname en resultaatkaart. Gebruik bestaande menu's en componenten. | Eerste bezoek, tutorial, gewone game, vrij oefenen en deellink testen. Geen verloren route, gewijzigde timer, vastzittende bediening of gewiste voortgang. |
+| 3. Mobiele bediening en zicht nalopen | Verhelp de belangrijkste concrete hinder bij gas/roer tegelijk, neutraal en resterende vaart, camera, kleine bevestigingspunten en overlappende panelen. Kies telkens één aantoonbaar probleem. | Op echte telefoons in de ondersteunde speelstand testen, met browserbalken, verschillende schermgroottes en schermrotatie. De gebruiker kan sturen en gas geven zonder onbedoelde menu- of cameractie. |
+| 4. Opdrachtuitleg en korte leerfeedback | Maak het doel en de bestaande voorwaarden begrijpelijk. Voeg daarna de gamemaster-tekst per level toe. Gebruik 0,5 kn als die grens voor dat doel werkelijk geldt; leg het onderscheid tussen neutraal en stilliggen uit. | De speler kan zonder extra mondelinge uitleg vertellen wat nodig is voor voltooiing. Een vaste boodschap wordt niet gepresenteerd als analyse van gemeten vaargedrag. |
+| 5. Resterende stijl- en navigatieverschillen | Werk kleine geverifieerde verschillen weg met gedeelde componenten. Controleer teruggaan naar menu, hervatten en herkenbare labels. Neem editors daarna per scherm mee. | Dezelfde functies, invoervelden, rechten, opslaan/kopie en terugwegen blijven werken. Geen nieuwe bedieningslaag om alleen een stijlverschil op te lossen. |
+| 6. Nieuwe functies afzonderlijk kiezen | Herneem routevolgopdrachten, botsingen/tijden in gedeelde resultaten, registratiegrens en wekelijkse puzzels vanuit de bestaande backlog. Bepaal per onderwerp doel, kleinste uitvoering en acceptatie. | De basisproef is eerst bruikbaar. Geen geluid, voorspelling, nieuwe puntensystemen of herbouw van de engine stilzwijgend meenemen. |
+
+Vóór elke codewijziging branch/status controleren en één klein lokaal werkpakket afspreken. Na de wijziging passende technische checks uitvoeren en de gebruiker dezelfde vaartaak opnieuw laten proberen. Daarna een lokaal terugvalpunt vastleggen. Live uitrollen blijft een afzonderlijke, expliciete keuze. Een aparte gehoste testomgeving is een mogelijke vervolgstap voor mobiele proeven; die wordt niet als reeds beschikbaar beschouwd.
+
+#### Praktijkproef: mobiel en eerste kennismaking
+
+1. **Schone start:** gebruik een gast/schone browsersessie zodat hervatten de eerste les niet overslaat. Begrijpt de speler de eerste opdracht en geeft hij gas zonder een deel- of registratieactie te hoeven sluiten? Noteer welke bediening of informatie het vaarbeeld bedekt.
+2. **Eerste resultaat:** laat één level afronden en vraag om door te gaan. Vindt de speler Volgende oefening direct? Begrijpt hij de eigen route? Vraag pas op het afgesproken introductiemoment om te delen, zodat de test niet vooraf naar die knop stuurt.
+3. **Introductiemoment vergelijken:** beoordeel een afgesproken proef met Delen na het eerste level tegenover Delen pas na de tutorial. Let op verwarring en zinvol gebruik, niet alleen op hoeveel mensen klikken. Geen A/B-testinfrastructuur nodig.
+4. **Vrij oefenen:** vaar een bocht, vind de routeactie, sluit het venster en vaar door. Blijven spoor, boottoestand, timers en bediening correct? Vrij oefenen moet tussentijds kunnen blijven delen.
+5. **Aanraakbediening:** stuur en geef tegelijk gas, zet de motor neutraal, zoom/verplaats de camera en maak waar de opdracht dat vereist een lijn vast. Let op vingeroverlap, onbedoelde acties, slechte zichtbaarheid en het verschil tussen neutraal en geen vaart.
+6. **Deellink en terugkeer:** open een gedeelde poging op een tweede apparaat. Controleer voorbeeld/eigen route, opnieuw proberen en delen van de eigen poging. Herlaad daarna een gewone spelsessie en controleer de bestaande voortgang.
+
+Start met de gebruiker als nautische inhoudsdeskundige; doe daarna een korte ronde met enkele nieuwe spelers zoals in sectie 3. Noteer apparaat, taak, hulpvragen, verkeerde aanrakingen, eerste bruikbare stuuractie en of het leerdoel begrepen wordt. Een blokkade in bediening, onterecht afgerond level, verloren voortgang of verborgen essentiële actie gaat vóór cosmetiek. Er zijn voor deze planupdate nog geen nieuwe gebruikersproeven uitgevoerd.
 
 ### Uitgangssituatie
 
@@ -74,7 +148,7 @@ De gebruiker noemt ook de zwevende knop Route & delen als voorbeeld van de afwij
 | Inloggen en registreren | login.html en LoginPage.ts | Dezelfde tekst-, veld- en knopstijlen |
 | Haven-, scenario- en game-editor | index.html en editorcontrollers | Gemeenschappelijke stijl voor velden, acties en secties, toegepast per editor |
 
-Neem hover, toetsenbordfocus, ingedrukt, uitgeschakeld, laden, succes en fout mee. Het eerste voorstel omvat resultaatvenster, opdrachtuitleg en de knop Route & delen, met de bestaande donkerblauwe interface als kleurenbasis. Positie, klikactie en beschikbaarheid van Route & delen volgen de huidige werking. De gebruiker beoordeelt deze beperkte eerste stap voordat de stijl verder wordt doorgevoerd.
+Neem hover, toetsenbordfocus, ingedrukt, uitgeschakeld, laden, succes en fout mee. De vormgevingsronde van 6 december omvatte resultaatvenster, opdrachtuitleg en de knop Route & delen, met de bestaande donkerblauwe interface als kleurenbasis. Daarbij werden positie, klikactie en beschikbaarheid behouden. De nieuwe beoordeling van plaats en introductiemoment staat in de prioriteiten van 12 december bovenaan.
 
 De gebruiker heeft verduidelijkt dat de ontbrekende afsluitende gametekst nog niet was ingevuld/opgeslagen. Dit is op zichzelf geen bewezen fout in de afsluitingslogica. Bij een volgende melding onderscheid maken tussen het afronden van de volledige game, het herhalen van één level en het spelen van een los gedeeld scenario.
 
@@ -98,7 +172,7 @@ Deze keuzes zijn het actuele uitgangspunt voor verder overleg en bouwen. De geza
 - Elk level houdt routeweergave en delen. Een ontvanger speelt de gedeelde uitdaging als gast en wordt voor verder spelen uitgenodigd zich te registreren. Gewone nieuwkomers kunnen de volledige introductietutorial zonder account proberen. Bij de overstap naar andere games of algemeen vrij oefenen volgt registratie. Dit registratiemoment is bevestigd.
 - De gamemaster moet een doelroute, start en bestemming kunnen instellen voor de opdracht “Vaar over de getekende lijn naar het doel”. Dit is een opdrachttype binnen dezelfde spelomgeving. Tolerantie en terugkoppeling bij afwijken zijn nog open.
 
-Het resultaatvenster, registratiemoment, hervatpunt en de bestemming na de tutorial zijn bevestigd. Na de volledige tutorial ziet de speler eerst feedback en de route. Verder spelen leidt via registratie naar de bestaande spelkeuze. De gamemaster kan per level een optionele afsluitende tekst invullen. Werk routevolgen en makersbediening uit wanneer dat onderdeel aan de beurt is.
+Het resultaatvenster, registratiemoment, hervatpunt en de bestemming na de tutorial zijn bevestigd. Na de volledige tutorial ziet de speler eerst feedback en de route. Verder spelen leidt via registratie naar de bestaande spelkeuze. De gewenste optionele afsluitende tekst per level moet nog worden gebouwd; het bestaande afsluitende tekstveld geldt voor de hele game. Werk routevolgen en makersbediening uit wanneer dat onderdeel aan de beurt is.
 
 De eerste kleine lokale bouwstap is het inklappen van de bestaande sectie Geavanceerde Fysica. Deze staat bij het openen van de pagina standaard dicht en opent via Geavanceerd. De bestaande velden en handlers blijven binnen dezelfde groep. Laat de gebruiker dit lokaal controleren voordat een volgende bouwstap wordt gekozen.
 
@@ -118,7 +192,7 @@ De tabel hieronder bewaart de eerdere bespreking. De laatste afbakening bovenaan
 | Doelwit-icoon | Geef het label Boot in beeld. Herstel de camera naar de boot. |
 | Herstart-icoon | Geef het label Opnieuw en begin dezelfde opdracht met dezelfde omstandigheden en een nieuw spoor. Een voltooide oefening blijft voltooid. |
 | Vraagteken en instellingen | Geef duidelijke labels Bediening en Instellingen. Bedieningsuitleg pauzeert de poging en past zich aan toetsenbord of aanraking aan. |
-| Route & delen | Blijft in elke speelsessie rechtstreeks bereikbaar, inclusief vrij oefenen. Tussentijds bekijken pauzeert en laat daarna dezelfde poging doorgaan. |
+| Route & delen | De eis van een overal rechtstreeks zichtbare actie wordt sinds 12 december heroverwogen. Gebruik de contexttabel bovenaan als nieuw voorstel. Opname blijft behouden; tussentijds bekijken in de gekozen context pauzeert en laat daarna dezelfde poging doorgaan. |
 | Inloggen rechtsonder | Behoud de goedgekeurde plaats. Geef na aanmelden toegang tot account en eventuele makeropties. |
 
 **Hervatten en voortgang.** Bewaar per speler de gekozen game, bereikte opdracht en voltooide opdrachten. Bij terugkomen begint de laatste onafgemaakte opdracht opnieuw vanaf de startpositie. Binnen de open sessie hervat Verder varen de bestaande poging. Herhalen is een afzonderlijke poging en verandert de vervolglocatie van de leerlijn niet. Begin met browseropslag onder de juiste identiteit en maak duidelijk dat synchronisatie tussen apparaten later volgt. Bewaar bij games ook de noodzakelijke campagnestatus zodat herladen, herhalen en Opnieuw geen extra punten opleveren of de spelregels omzeilen.
@@ -139,7 +213,7 @@ De tabel hieronder bewaart de eerdere bespreking. De laatste afbakening bovenaan
 
 1. **Eén startlogica bouwen.** Open voor nieuwe spelers direct de door de gamemaster aangewezen tutorial in de bestaande spelomgeving. Laat terugkerende spelers verdergaan waar ze gebleven zijn. Werk de plaats van spelkeuze, herhalen en vrij oefenen uit na de resterende ontwerpbeslissingen hierboven. Stem alle bestaande ingangen daarop af en vervang het automatisch starten van het Demospel.
 2. **Bestaande tutorial als basis gebruiken.** De gebruiker heeft de drie afzonderlijk toegevoegde beginnerslessen laten verwijderen. Gebruik de zes bestaande gamemaster-levels; inhoudelijke leswijzigingen worden afzonderlijk besproken. Behoud hun instructies, bediening en spelregels en zorg dat het spoor en delen via de gezamenlijke component beschikbaar blijven.
-3. **Routes overal standaard maken.** Eén gedeelde route-opname en dezelfde routeweergave/resultaatkaart voor tutorial, games, vrij oefenen en eigen havens. Route & delen is altijd bereikbaar tijdens een poging en na succes of mislukking. Bekijken/delen pauzeert de boot en timers; sluiten laat dezelfde poging doorgaan. Herstart begint een nieuw spoor. Een deellink bevat de route tot het deelmoment en dezelfde opgeslagen haven/opdracht/instellingen. Leg na de eerste les kort uit hoe delen werkt.
+3. **Route-opname behouden en de deelactie op een passend moment tonen.** Eén gedeelde route-opname en dezelfde routeweergave/resultaatkaart voor tutorial, games, vrij oefenen en eigen havens zijn de basis. De nieuwe contexttabel van 12 december bepaalt het voorstel voor zichtbaarheid en bereikbaarheid; het introductiemoment na de eerste les of na de volledige tutorial is nog te kiezen. Bekijken/delen pauzeert de boot en timers; sluiten laat dezelfde poging doorgaan. Herstart begint een nieuw spoor. Een deellink bevat de route tot het deelmoment en dezelfde opgeslagen haven/opdracht/instellingen.
 4. **Voortgang en registratie invoeren.** Bewaar bereikte en afgeronde levels per game/leerlijn en bied Verdergaan aan. Hervat een level vanaf het begin van de poging; bewaar geen halve fysieke simulatie als eerste uitvoering. Herhalen/herstarten mag geen punten verdubbelen of voortgang wissen. Begin met browseropslag onder de juiste accountidentiteit; zet gastpogingen apart. Synchroniseren tussen apparaten is een aparte vervolgstap en mag niet stilzwijgend beloofd worden. Bouw de toegangsregels uit sectie 2 zowel in de interface als de backend.
 5. **Routevolgen toevoegen.** Nieuw opdrachttype met doelroute, start, finish, opeenvolgende controlepunten en instelbare tolerantiestrook. Toon doelroute en eigen spoor verschillend. Controleer volgorde en afsnijden, ook bij lussen en kruisingen. Maak in de scenario-editor routes tekenen, punten aanpassen en een gevaren spoor als basis gebruiken mogelijk. Voeg Vaar mijn route na toe aan gedeelde routes. Houd deze losse uitdaging gescheiden van campagnevoortgang.
 6. **Havens en wereldgrenzen afronden.** Test tekenen, wissen, undo/redo, opslaan en herladen. Geef Muiderzand en de gebruikte oefenhavens bewust een geschikte grens; dit is nog niet automatisch voor bestaande havens gedaan. Controleer bootstart en doelen binnen het speelgebied. Kustvormen blijven aparte oeverobjecten.
@@ -179,7 +253,7 @@ Doe eerst een korte proef met vijf mensen die het spel nog niet kennen: bijvoorb
 | --- | --- |
 | Open als gast een deellink en probeer de route | Begrijpt de speler wat gedeeld is, wat het doel is en hoe hij start, zonder voortijdig registratieverzoek? |
 | Vaar achteruit en leg de boot stil | Zijn gas, neutraal, resterende vaart en onder 0,5 kn duidelijk? Kan de speler voorwaarden en feedback begrijpen? |
-| Bekijk tijdens een poging de route en ga verder | Vindt de speler Route & delen? Pauzeren boot en timers, en blijft de poging behouden? |
+| Bekijk tijdens vrij oefenen of een gewone game de route en ga verder | Vindt de speler de gekozen ingang? Pauzeren boot en timers, en blijft de poging behouden? Beoordeel de introductie bij beginners volgens de praktijkproef van 12 december. |
 | Deel jouw poging en laat iemand de link openen | Vindt de ander dezelfde haven/opdracht en herkent hij voorbeeldroute versus eigen spoor? Is kopiëren/delen duidelijk? |
 | Ga verder naar het volledige spel en registreer/log in | Is duidelijk waarom dit nodig is, is teruggaan mogelijk en eindigt de speler na aanmelden op de bedoelde plek? |
 | Rond een level af, herlaad en ga verder | Zijn bereikt level, Verdergaan en opnieuw proberen voorspelbaar? Zijn startmenu en bovenbalk consistent? |
@@ -211,7 +285,7 @@ Tien steigers en de ligplaatsindeling zijn een eerste interpretatie; exacte aant
 
 ### Startinstructie voor de volgende keer
 
-Lees deze actuele sectie en OPS_MANUAL.md en controleer branch/status. Stel eerst de praktijkronde uit stap 0 voor en wacht op de keuze van de gebruiker. Begin pas na die afstemming en bevestiging aan de eerst gekozen bouwstap. Behoud de werkende codebasis en bestaande content; voer geen productie-uitrol uit op basis van alleen de lokale API-simulatie. Documentatie actualiseren staat los van toestemming voor een spelwijziging.
+Lees eerst de prioriteiten en de lokale proefstatus van 12 december bovenaan, daarna de bestaande uitgangssituatie en OPS_MANUAL.md. Controleer branch/status. De eerste lokale wijziging aan route/delen is gebouwd; laat de gebruiker die nu beoordelen in een mobiel browservenster via localhost. Maak geen netwerkpoort beschikbaar. Bespreek de uitkomst voordat je een volgende bouwstap kiest. Behoud de werkende codebasis en bestaande content; voer geen productie-uitrol uit op basis van alleen de lokale API-simulatie. Documentatie actualiseren staat los van toestemming voor een spelwijziging.
 
 ## Doel en eerste oplevering
 
@@ -328,6 +402,8 @@ De huidige testversie staat op `http://localhost:4322/`. Dit is de versie vóór
 Bij de volgende ronde: begin bij stap 1 en 2; bouw niet nog een derde instaproute. Neem de bestaande code, gedeelde routes en haveneditor mee. De oorspronkelijke featurebranch en scenario-ID's moeten terugzetten mogelijk houden.
 
 ## Aanvulling: routes als vaste spelmogelijkheid en als opdracht
+
+Deze aanvulling bewaart de eerdere functionele wensen. De eis over een permanent aanwezige deelactie wordt heroverwogen volgens de prioriteiten van 12 december; route-opname en delen als mogelijkheid blijven behouden.
 
 Expliciete eis: bij **ieder** tutoriallevel, spellevel en vrije oefening wordt de eigen gevaren route opgenomen en zichtbaar getekend, zoals in de huidige losse beginnersoefeningen. Route bekijken en delen blijven tijdens de poging bereikbaar, ook voordat het level voltooid is en na een mislukte poging. Een deelactie pauzeert de poging en de timers. De gedeelde link legt het spoor tot dat moment en de bijbehorende haven/opdracht vast; de speler kan daarna verder varen. Deelknoppen mogen niet uitsluitend op het succesvenster staan. Eigen havens volgen de bestaande makersrechten.
 

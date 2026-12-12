@@ -1,4 +1,4 @@
-# Projectstatus en leeswijzer — 6 december 2026
+# Projectstatus en leeswijzer — 12 december 2026
 
 ## Begin hier
 
@@ -6,7 +6,7 @@ De nieuwste werkwijze is: **eerst samen de huidige interface in de praktijk beoo
 
 | Document | Betekenis |
 | --- | --- |
-| [PLAN_AANLEGUITDAGING.md](PLAN_AANLEGUITDAGING.md) | Actueel vervolgplan. Begin bij stap 0: gezamenlijke interfacecontrole en beslismoment vóór bouwen. Bevat ook delen, registratie, routevolgen, botsingen/tijden en gebruikerstests. |
+| [PLAN_AANLEGUITDAGING.md](PLAN_AANLEGUITDAGING.md) | Actueel vervolgplan. Begin bij Nieuwe prioriteiten van 12 december: rustiger mobiel vaarbeeld, context voor route/delen, bediening en leerfeedback. Daarna volgen de bestaande afspraken en backlog. |
 | [OPS_MANUAL.md](OPS_MANUAL.md) | Beheer, bestaande server, HTTPS, uitrol van de deel-API en terugvalprocedure. Controleer operationele gegevens opnieuw bij een uitrol. |
 | De oudere roadmap-, task- en sprintdocumenten | Ontwerphistorie en ideeën. Niet gebruiken als actuele, af te werken takenlijst. Ze bevatten verouderde statussen en onderling verschillende wensen. |
 
@@ -19,9 +19,13 @@ De nieuwste werkwijze is: **eerst samen de huidige interface in de praktijk beoo
 
 ## Eerstvolgende stappen
 
-De gezamenlijke ontwerpcontrole is uitgevoerd. De gepubliceerde versie start direct in de bestaande Tutorial of hervat de laatste onafgemaakte opdracht. De aparte beginnersintro is verwijderd, Geavanceerd is inklapbaar, de routelijn is duidelijker en een versiegebonden standaardset voor nieuwe backendinstallaties is toegevoegd. Vensters gebruiken een gedeelde donkerblauwe vormgeving. Windinvloed op schip is traploos instelbaar en wordt met scenario's opgeslagen. Games hebben een optionele afsluitende tekst. De gebruiker test zelf via de live site of `http://localhost:4322/`. Lokale testinhoud is niet naar de productiedatabase overgezet. Zie de actuele Uitgangssituatie in PLAN_AANLEGUITDAGING.md voor controles en beperkingen. De volgende gewenste onderdelen zijn lijnvolgopdrachten en afsluitende feedback die de gamemaster per opdracht kan instellen.
+De gepubliceerde versie start direct in de bestaande Tutorial of hervat de laatste onafgemaakte opdracht. De aparte beginnersintro is verwijderd, Geavanceerd is inklapbaar en de vensters gebruiken gedeelde donkerblauwe stijlen. Route-opname/delen en de traploze windfactor zijn gebouwd. Games hebben een optionele afsluitende tekst; tekst per opdracht, routevolgen en de volledige backendregistratiegrens zijn nog vervolgwerk.
 
-Onderstaande stappen beschrijven de werkwijze waarmee deze keuzes zijn gemaakt.
+Op 12 december is informatie uit de teruggevonden chat Interface verbeteren samengebracht met de huidige codebasis en mobiele feedback. De gebruiker heeft de eerste kleine proef goedgekeurd en die is lokaal gebouwd: de zwevende knop Route & delen is verborgen tijdens de tutorial; na ieder level is Delen een kleinere actie naast de primaire vervolgknop. Vrij oefenen heeft Route bekijken en delen in het bestaande ⚙-menu. De resultaatknoppen blijven zichtbaar tijdens scrollen op lage schermen. Route-opname en de bestaande poging blijven behouden. De zwevende knop bij andere games en losse gedeelde opdrachten is in deze stap niet gewijzigd.
+
+De eerstvolgende stap is dat de gebruiker de lokale proef beoordeelt. Build en vijftien Node-tests slagen; de browsercontrole op 844 × 390 en 667 × 375 bevestigt de nieuwe knopweergave en het pad via het oefenmenu. Echte touchbediening vraagt nog een apparaatproef. Op verzoek blijft de testserver uitsluitend op localhost:4322, met simulatie van een mobiel scherm in de browser en zonder nieuwe firewallregels of netwerktoegang. De live versie is ongewijzigd. Daarna volgen concrete mobiele bedieningsproblemen, opdrachtuitleg en korte leerfeedback, resterende vormgeving/navigatie en editors. Nieuwe functies volgen afzonderlijk. De conceptuele aanbevelingen uit de andere chat zijn geen opdracht voor een totale herbouw of nieuwe instrumenten. Zie de Nieuwe prioriteiten in PLAN_AANLEGUITDAGING.md voor taken en acceptatie. Lokale testinhoud is niet naar de productiedatabase overgezet.
+
+Onderstaande stappen beschrijven de eerdere ontwerpcontrole; de nieuwe volgorde staat hierboven.
 
 1. Vraag of de gebruiker de gezamenlijke interfacecontrole van 15–20 minuten wil doen.
 2. Loop leren, spelkeuze, vrij oefenen, teruggaan en route delen door; bekijk makeropties apart.
