@@ -138,7 +138,7 @@ export class HarborEditor {
 
 
         const closeBtn = document.getElementById('heCloseBtn');
-        if (closeBtn) closeBtn.addEventListener('click', () => this.stop());
+        if (closeBtn) closeBtn.addEventListener('click', () => (window as any).openMainMenu());
 
         // Alignment Tools
         const bindAlign = (id: string, action: () => void) => {

@@ -42,6 +42,24 @@ export class ScenarioRunner {
     currentOrder: number = 1;
     maxOrder: number = 1;
     state: ScenarioRunnerState = 'idle';
+    private pausedAt: number | null = null;
+
+    setPaused(paused: boolean) {
+        if (paused) {
+            this.pausedAt ??= Date.now();
+            return;
+        }
+        if (this.pausedAt === null) return;
+        const duration = Date.now() - this.pausedAt;
+        for (const spot of this.spots) {
+            if (spot.activatedAt !== null) spot.activatedAt += duration;
+            if (spot.mooredAt !== null) spot.mooredAt += duration;
+        }
+        for (const coin of this.coins) {
+            if (coin.activatedAt !== null) coin.activatedAt += duration;
+        }
+        this.pausedAt = null;
+    }
 
     /** Callback: scenario mislukt (roept GameManager op voor reset) */
     onFail?: () => void;
@@ -53,6 +71,7 @@ export class ScenarioRunner {
     start(gs: GameState) {
         const sc = gs.scenario;
         if (!sc) return;
+        this.pausedAt = null;
 
         this.spots = sc.mooringSpots.map(s => ({
             data: s,
@@ -81,6 +100,7 @@ export class ScenarioRunner {
     }
 
     reset() {
+        this.pausedAt = null;
         this.spots = [];
         this.coins = [];
         this.currentOrder = 1;
@@ -128,7 +148,7 @@ export class ScenarioRunner {
     // ─── Per-frame update ───────────────────────────────────────────────────
 
     update(gs: GameState, _dt: number) {
-        if (this.state !== 'running') return;
+        if (this.state !== 'running' || this.pausedAt !== null) return;
 
         const now = Date.now();
 
@@ -235,7 +255,7 @@ export class ScenarioRunner {
         const limitSec = s.data.timeLimit ?? DEFAULT_SPOT_TIMELIMIT;
         if (limitSec === 0) return 1; // infinite
         const limitMs = limitSec * 1000;
-        return Math.max(0, 1 - (Date.now() - s.activatedAt) / limitMs);
+        return Math.max(0, 1 - ((this.pausedAt ?? Date.now()) - s.activatedAt) / limitMs);
     }
 
     getCoinTimeRemaining(c: RuntimeCoin): number {
@@ -243,7 +263,7 @@ export class ScenarioRunner {
         const limitSec = c.data.timeLimit ?? c.data.timeout ?? DEFAULT_COIN_TIMELIMIT;
         if (limitSec === 0) return 1; // infinite
         const limitMs = limitSec * 1000;
-        return Math.max(0, 1 - (Date.now() - c.activatedAt) / limitMs);
+        return Math.max(0, 1 - ((this.pausedAt ?? Date.now()) - c.activatedAt) / limitMs);
     }
 
     /** Tekst voor HUD */

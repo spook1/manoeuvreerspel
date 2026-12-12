@@ -2,13 +2,101 @@
 
 ## Actueel overdrachtsplan — bijgewerkt op 12 december 2026
 
-De prioriteiten hieronder zijn leidend voor de volgende ronde. Na de planupdate heeft de gebruiker de eerste lokale bouwstap goedgekeurd: geen zwevende deelknop tijdens de tutorial, delen klein na ieder level en route bekijken/delen via het bestaande menu bij vrij oefenen. Die stap is lokaal gebouwd; een productie-uitrol is niet opgedragen. De gebruiker beoordeelt het resultaat voordat de volgende wijziging wordt gekozen. De afgesproken registratiegrens voor verder spelen vraagt nog backendwerk.
+De prioriteiten hieronder zijn leidend voor de volgende ronde. De lokale route/deelproef is positief beoordeeld. Daarna zijn de menubalk en ontwerpkeuzes besproken. De gebruiker heeft ingestemd met de eerste navigatiestap, hoofdmenu openen en de poging of het editorwerk hervatten. Deze stap staat lokaal ter beoordeling. De afgesproken registratiegrens voor verder spelen vraagt nog backendwerk.
 
 **Lokale proef klaar op 12 december:** tijdens actieve tutorialgames en het herhalen van hun levels is de zwevende knop verborgen. Vrij oefenen heeft Route bekijken en delen in het bestaande ⚙-menu. Het routevenster sluit dat menu en keert met Verder varen terug naar dezelfde poging. Op de resultaatkaart staat de primaire vervolgactie eerst, gevolgd door een kleinere Route delen-knop. De knoppenstrook blijft bij scrollen in een laag venster zichtbaar. Route-opname, deellinkgegevens, simulatie en voortgangsregels zijn behouden. De zwevende knop bij andere games en losse gedeelde opdrachten is in deze beperkte stap niet gewijzigd.
 
 **Controle en testomgeving:** build en vijftien bestaande Node-tests slagen. In de lokale browser zijn 844 × 390 en 667 × 375 gebruikt: tutorial zonder zwevende knop, eerste level afronden, vervolgactie vóór Delen, doorgaan naar les 2, vrij oefenen → ⚙ → route bekijken → Verder varen. De resultaatknoppen liggen na de correctie binnen het lage venster. Dit controleert de responsive weergave en klikpaden, geen echte meerpuntsaanraking. Op verzoek van de gebruiker blijft de server uitsluitend op localhost:4322; er zijn geen firewallregels toegevoegd. Voor deze proef geen netwerkadres of open poorten gebruiken. De gebruiker kan zijn eigen browser met apparaatmodus op een liggend telefoonformaat zetten. De live versie is ongewijzigd.
 
 ### Nieuwe prioriteiten: een rustiger en beter speelbaar spel
+
+#### Lokale bouwstap na de ontwerpkeuzes — 12 december
+
+Hoofdmenu heeft op desktop en tijdens het varen op een klein scherm dezelfde naam. De knop opent een pauzevenster. Verder varen sluit het venster met dezelfde boot, score, route en poging. Opdrachttimers en wachttijd bij aanleggen staan tijdens deze pauze stil. Ook de bestaande opdrachtuitleg en het routevenster pauzeren nu de opdrachttimers. Toetsen in het hoofdmenu bedienen de boot en editors niet. Escape en het kruisje hervatten de onderliggende omgeving.
+
+De hoofdmenuacties in de haven-, scenario- en speleditor openen hetzelfde venster. Verder bewerken keert terug naar het bestaande ontwerp, met behoud van tekstvelden, geselecteerde objecten, toolkit en scenario-volgorde. Er wordt bij het openen en sluiten geen editor opnieuw geladen. Spel kiezen en Vrij oefenen vervangen de huidige context pas nadat ze daadwerkelijk worden gekozen.
+
+Als een maker vanuit dit menu een andere omgeving kiest, verschijnt voorlopig altijd Editor verlaten? met Verder bewerken en Verlaten en doorgaan. Deze bevestiging vraagt ook bij ongewijzigd werk aandacht. Opslaan gebeurt via de bestaande editor. Het herkennen van onopgeslagen wijzigingen en een directe actie Opslaan en doorgaan horen bij de volgende editorstap. Selecteren van andere inhoud binnen een editor gebruikt nog het eerdere gedrag.
+
+Gecontroleerd met build en zeventien Node-tests. Twee regressietests controleren het stilzetten en hervatten van deadlines/aanlegtijd en het leegmaken van wachtende stuur-/gascommando's. Browsercontrole op 667 × 375 en 1280 × 800 omvat tutorial hervatten, overstappen naar vrij oefenen, tekst behouden in de haven- en scenario-editor, de spelnaam en scenario-volgorde behouden in de speleditor en vertrek bevestigen of annuleren. De server blijft uitsluitend op localhost:4322. De preview gebruikt eigen testinhoud. Voor een volgende publicatie eerst de lokale proef laten beoordelen.
+
+De overige vormgevingskeuzes geven de richting voor vervolgwerk. Rustige donkerblauwe vensters, één accentkleur voor de primaire actie, een zichtbare actieve modus en consistente termen. Daarna volgen de ingang Maken, aparte acties voor Openen/Nieuw en het scheiden van spelkeuze en opnieuw spelen. Eerst het hervatten in de praktijk beoordelen voordat een volgende bouwstap wordt gekozen.
+
+#### Inventarisatie menubalk, terugwegen en kleuren — 12 december
+
+Deze inventarisatie beschrijft de uitgangssituatie op lokale commit `761f0ce`, vóór de bovenstaande navigatiestap. Zichtbaarheid en gedrag zijn afgeleid uit HTML/CSS, rollen en handlers. De browsercontrole van de nieuwe stap staat hierboven.
+
+**Hoofdbevinding:** de balk combineert moduswissels, inhoud kiezen, inhoud maken en spelbediening. Teruggaan kan een venster sluiten, naar vrij oefenen gaan, de poging beëindigen of het hoofdmenu openen. Labels en symbolen maken die verschillen onvoldoende expliciet.
+
+##### Situaties, zichtbare keuzes en terugwegen
+
+| Situatie | Balk en selectie | Teruggaan en aandachtspunt |
+| --- | --- | --- |
+| Eerste tutorialstart / opdrachtuitleg | Tutorial gebruikt de gewone spelmodus; op desktop de spelbalk met gameselectie, op klein scherm het compacte HUD onder de uitleg. | OK start de opdracht. Tutorial heeft geen eigen navigatiemodus. |
+| Spellen kiezen, nog geen actieve game | Spel, Oefenen, Haven Editor en extra editors volgens rol. Gamekeuzelijst met standaardgames, eigen games en afgeronde oefeningen. Wind/snelheid, focus, herstart en help. | Geen vaste Hoofdmenu-actie in de desktopbalk. Op klein scherm verschijnt hier de volledige balk; ruimte per rol nog visueel controleren. |
+| Tutorial spelen of een les herhalen | Desktop: dezelfde spelbalk, gameselectie, score/voortgang/schroefinformatie. Klein scherm: ☰, centreren, herstart en compacte informatie. Geen instellingen in spelmodus. | ☰ beëindigt de lopende poging en toont Spelmenu. Geen zwevende deelknop in de lokale proef. |
+| Gewone game spelen | Zoals tutorial. Een andere game selecteren beëindigt de oude sessie en start de gekozen game. | Zelfde ☰-afsluiting. De zwevende routeknop bestaat hier in de lokale proef nog wel. |
+| Los gedeeld scenario | Gewone spelmodus, maar geen actieve gamereeks/levelteller vanuit GameRunner. Tijdens varen op klein scherm compact HUD. | ☰ verlaat de losse poging. De resultaatkaart biedt Opnieuw proberen en delen; geen eigen uitnodigingsoverzicht als terugbestemming. |
+| Vrij oefenen: haven kiezen | Spel, Oefenen actief, Haven Editor en extra makersknoppen volgens rol. Havenlijst met Nieuw Ontwerp, standaardhavens en eigen cloudhavens; ⚙, focus, herstart en help. | Desktop heeft geen vaste hoofdmenuactie. Na havenkeuze/actief oefenen gaat een klein scherm over op het compacte HUD. |
+| Vrij oefenen: tijdens varen | Desktop dezelfde oefenbalk; klein scherm ☰, centreren, herstart en ⚙. | ⚙ → Route bekijken en delen hervat daarna dezelfde poging. ☰ beëindigt de oefensessie en begint een nieuwe route-opname. Andere haven kiezen zet de boot terug en begint een nieuw spoor. |
+| Haveneditor | In de bovenbalk alleen de modusknop Haven Editor; globale selecties verborgen. Eigen toolkit met Bewerk Haven, naam, gereedschappen en opslag. Focus/herstart/help blijven generiek zichtbaar; ⚙ verborgen. | ← Hoofdmenu opent Spelmenu. ✕ sluit naar vrij oefenen. _ verbergt alleen de toolkit en laat de editor actief. |
+| Scenario-editor | Alleen Scenario Editor als modusknop. Eigen keuzelijst Nieuw Scenario/Standaard/Mijn Scenario's met havennaam, daarnaast een Haven-keuzelijst en scenario-instellingen. Globale selecties verborgen; ⚙ wel beschikbaar. | ← Hoofdmenu opent Spelmenu; ✕ sluit naar vrij oefenen. Andere haven kiezen maakt de huidige scenariokeuze leeg. |
+| Game-editor | Alleen Game Editor als modusknop. Venster heet Game Builder, met eigen gamekeuzelijst, naamveld, scenariozoeklijst en geordende scenarioreeks. | ← Hoofdmenu opent Spelmenu; Sluiten gaat naar vrij oefenen. Vanuit actieve game opent die game; vanuit vrij oefenen begint de ingang met een nieuw concept. |
+| Spelmenu | Verder spelen, Spel kiezen en Vrij oefenen, plus ✕ en klikken buiten de kaart. Geen directe editoringangen op deze kaart. De onderliggende balk blijft bestaan. | ✕ verbergt alleen de kaart. Een al beëindigde poging komt daardoor niet terug. Verder spelen start het laatst onafgemaakte level vanaf het begin. |
+| Admin | Rode Admin-knop alleen voor admin/super admin. Eigen overlay met Gebruikers/Havens/Scenario's/Games en Sluiten. | Sluiten verbergt alleen het beheerportaal en laat de eerdere context staan; anders dan Sluiten in de drie editors. |
+| Inloggen/registreren | Aparte pagina met wissel tussen aanmelden/registreren en Terug naar het spel (Gast). | Terug laadt index.html opnieuw. Aanmelden volgt de meegegeven bestemming of de normale spelstart, zonder algemene terugkeer naar de vorige editor/poging. |
+
+**Rollen:** Spel, Oefenen en Haven Editor zijn ook voor gasten zichtbaar; een haven tekenen mag lokaal, opslaan kent eigen aanmeld-/rechtenstappen. Scenario Editor en Game Editor verschijnen voor Pro, Gamemaster en beheerder. Admin verschijnt alleen voor admin/super admin. Officiële inhoud mogen zien betekent niet automatisch dat het origineel overschrijfbaar is; eigenaar/beheerder-controle en Kopie opslaan blijven nodig.
+
+**Responsief:** alleen tijdens een actieve speelsessie onder 900 px vervangt het compacte HUD de volledige balk. Keuzeschermen en editors krijgen de volledige balk terug. In editors verdwijnen de andere modusknoppen op beide schermgroottes. De game-editor heeft daarnaast twee kolommen die afzonderlijk op klein scherm beoordeeld moeten worden. Identieke menubetekenis is dus nog niet hetzelfde als identieke bereikbaarheid.
+
+##### Wat de keuzelijsten werkelijk doen
+
+| Lijst | Inhoud en effect |
+| --- | --- |
+| Haven bij vrij oefenen | Standaard, Mijn Cloud Havens en Nieuw Ontwerp onder Acties. Haven kiezen begint een vrije poging. Nieuw Ontwerp opent de haveneditor met de huidige havencontext; werkelijk leeg beginnen zit in de editor. Het label suggereert dus meer dan de ingang doet. |
+| Bewerk Haven in haveneditor | Nieuwe Haven (Leeg), Standaard, Mijn Havens. Vervangt de actieve haven of maakt werkelijk een leeg ontwerp. Geen uniforme waarschuwing voor gewijzigd, niet-opgeslagen werk gevonden. |
+| Game bij spelen | Standaard Games, Mijn Games en Afgeronde oefeningen herhalen. Games starten/hervatten en losse levels herhalen zijn verschillende handelingen in één lijst. De geselecteerde waarde wordt na de actie leeggemaakt en toont dus niet steeds de actieve game. |
+| Scenario in de bovenbalk | Oude selectie bestaat nog in HTML en wordt gevuld, maar is verborgen in de normale modi. Niet presenteren als een bestaande zichtbare speleringang. |
+| Bewerk Scenario plus Haven | Alle standaard/eigen scenario's, op haven/naam gesorteerd en voorzien van havennaam. Scenario kiezen laadt zijn haven. Een andere Haven kiezen filtert niet alleen: de huidige scenariokeuze wordt gewist en een nieuw concept begint. |
+| Game openen in Game Builder | Nieuwe Game Maken, Standaard Games, Mijn Games. Kiezen vervangt het actieve gameconcept. Links scenario's kiezen voegt ze aan de reeks toe en opent geen scenario-editor. Geen generieke bescherming tegen niet-opgeslagen wijzigingen gevonden. |
+
+##### Verschillende betekenissen van terug en sluiten
+
+- Mobiel ☰ gebruikt abortGameSession: reset de scenario-runner, stopt de game en toont Spelmenu. De lopende poging is daarna niet met ✕ te hervatten; de opgeslagen levelvoortgang bepaalt opnieuw starten.
+- Hoofdmenu in editors gebruikt openMainMenu: sluit editorpanelen, schakelt eerst naar vrij oefenen en toont daarna Spelmenu. De onderliggende context verschilt dus van ☰ vanuit spelen.
+- De ✕/Sluiten-acties van de drie editors eindigen op vrij oefenen, via verschillende codepaden. Ze onthouden niet standaard vanwaar de editor is geopend. De andere modusknoppen zijn binnen de editors verborgen.
+- Het routevenster pauzeert en hervat. In de centrale update-lus staan ook Spelmenu en opdrachtuitleg als pauzevoorwaarde; Help, Instellingen en Admin staan niet in diezelfde lijst. Gewenst pauzegedrag afzonderlijk kiezen: live instellingen in vrij oefenen kunnen juist nuttig zijn.
+- Herstart heet generiek Herstart Level, maar in editors en vrij oefenen zet de actie alleen de boot terug. Focus op boot en Centreer op boot gebruiken verschillende titels voor dezelfde functie.
+
+##### Kleuren en actieve toestand
+
+| Onderdeel | Huidige kleur | Betekenis/verwarring |
+| --- | --- | --- |
+| Spel | Oranje/geel #f59e0b | Vaste moduskleur. |
+| Oefenen | Groen #22c55e | Moduskleur; groen wordt elders ook voor een actieve standaardstatus gebruikt. |
+| Haven Editor | Blauw #3b82f6 | Lijkt op de kleur voor opslaan/doorgaan. |
+| Scenario Editor | Paars #8b5cf6 | Eigen moduskleur. |
+| Game Editor | Roze #ec4899 | Het Game Builder-venster gebruikt juist algemene blauwe/grijze acties. |
+| Admin | Rood #ef4444 | Dezelfde kleurenfamilie als verwijderen/fouten; beheer openen is niet destructief. |
+| Opslaan en primaire vervolgacties | Algemeen primair blauw #2563eb | Gedeelde actiekleur in de vernieuwde componenten. |
+| Kopie opslaan, Sluiten, Hoofdmenu, Delen | Overwegend donkergrijs | Verschillende knopklassen en maten bestaan nog. |
+| Markeer als Standaard / is standaard | Paars of groen volgens status | Kleur drukt hier status uit, terwijl de modusknoppen kleur voor een functie gebruiken. |
+
+Modusknoppen gebruiken opacity 0,55 voor inactief, 0,8 voor hover en 1 voor actief. Beschikbaar-inactief kan daardoor op uitgeschakeld lijken. Op deze knoppen is geen expliciete aria-pressed of aria-current aangetroffen. Actief, toetsenbordfocus en echt uitgeschakeld moeten ook door vorm/tekst herkenbaar zijn. De regels staan verspreid over index.html, style.css en JavaScript dat zichtbaarheid/active-klassen wijzigt.
+
+##### Zes essentiële ontwerpvragen vóór aanpassen
+
+1. **Moet Hoofdmenu tijdens varen pauzeren of de huidige poging beëindigen?** Advies: openen pauzeert; sluiten of Verder varen hervat dezelfde poging. Pas een andere opdracht kiezen of Opnieuw beëindigt die poging. Hervatten na paginaherlading mag volgens de eerdere afspraak vanaf de levelstart blijven werken. Dit vraagt een wijziging aan het huidige ☰-gedrag.
+2. **Willen we in alle drie editors één herkenbare uitgang naar Hoofdmenu, of ook terug naar de vorige context?** Advies: dezelfde expliciete Hoofdmenu-knop op een vaste plek, met een uniforme Opslaan/Verwerpen/Annuleren-keuze bij gewijzigd werk. Verberg toolkit blijft apart. Beslis daarna of ✕/Sluiten nog een eigen, duidelijk benoemde betekenis nodig heeft.
+3. **Moeten keuzelijsten alleen bestaande inhoud openen, met Nieuw als aparte actie?** Advies: behoud de vertrouwde lijsten, maar scheid openen van maken. Geef games en losse oefeningen herhalen duidelijke labels/groepen. Bij Haven wijzigen in de scenario-editor expliciet kiezen tussen filteren, bestaand scenario verplaatsen en een nieuw scenario beginnen; geen onbedoelde stille reset.
+4. **Welke modusknoppen moeten per rol en in een editor blijven staan?** Behoud de bestaande ingangen als uitgangspunt. Kies expliciet of makers rechtstreeks tussen hun editors mogen wisselen en of Haven Editor voor gasten zichtbaar blijft. De eerder verworpen vervanging door één algemene Menu-knop is hiermee niet opnieuw goedgekeurd.
+5. **Vaste kleur per modus behouden, of neutrale tabs met een duidelijke actieve markering?** Advies: neutrale inactieve knoppen met een actieve markering in tekst/rand; eventueel huidige moduskleuren als klein accent. Beschikbaar-inactief moet anders ogen dan echt uitgeschakeld. Eerst samen kiezen, geen nieuwe complete huisstijl maken.
+6. **Krijgen actie- en statuskleuren overal dezelfde betekenis?** Voorstel: blauw voor primair, grijs voor secundair/terug, rood voor destructief/fout en groen voor succes/status. Admin krijgt dan gewone navigatiestijl in plaats van waarschuwingrood. Spreek ook consequente namen af: Game/spel, scenario/oefening, Game Editor/Game Builder, Hoofdmenu/Spelmenu en Oefenen/Vrij oefenen.
+
+Beantwoord eerst vraag 1 en 2, daarna selectie/rollen en vervolgens kleur/terminologie. Leg gekozen gedrag vast in één overgangstabel: huidige context, actie, bestemming en behoud van poging/concept. Test daarna per rol op desktop en klein browservenster: drie editors verlaten, gewijzigd werk bewaren/annuleren, game versus herhaalde oefening kiezen, scenario/haven wisselen, menu openen/sluiten tijdens varen en terug na inloggen. Nieuwe invoerbeveiliging of menu-pauzeren zijn voorstellen, geen onderdeel van de gebouwde route/deelproef.
+
+Bronnen: index.html (balk/modusregels/editorpanelen), src/main.ts (mobiel menu/pauzeren), GameManager.ts (overgangen/rollen/selecties), HarborEditor.ts, ScenarioEditorController.ts en GameBuilderController.ts (editoracties), AdminPanel.ts, LoginPage.ts en style.css/interface.css. Alleen documentatie aangepast; geen nieuwe speltests voor deze inventarisatie.
 
 Bronnen: deze projectchat, de mobiele praktijktest van de gebruiker en de teruggevonden ChatGPT-chat [Interface verbeteren](https://chatgpt.com/c/6b15b2f2-9f2c-83ea-8519-a30bfc7e85d1). Die andere chat bevat conceptuele aanbevelingen zonder repositoryonderzoek of daadwerkelijke speeltest. De voorstellen worden hier getoetst aan wat al gebouwd is. Auditprompts, schetsen, modeladviezen en tokenramingen uit die chat zijn geen uitvoeringsopdracht.
 

@@ -95,59 +95,8 @@ function syncControlHint() {
 }
 
 function showIntroModal() {
-    const introModal = document.getElementById('introModal');
-    if (introModal) introModal.style.display = 'flex';
+    gameManager.openMainMenu();
 }
-
-function hideIntroModal() {
-    const introModal = document.getElementById('introModal');
-    if (introModal) introModal.style.display = 'none';
-}
-
-function bindIntroModalDismiss() {
-    const introModal = document.getElementById('introModal');
-    const closeBtn = document.getElementById('introModalCloseBtn');
-    if (!introModal) return;
-
-    if (closeBtn) {
-        closeBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            hideIntroModal();
-        });
-    }
-
-    introModal.addEventListener('click', (e) => {
-        if (e.target === introModal) {
-            hideIntroModal();
-        }
-    });
-}
-
-const abortGameSession = () => {
-    const wasGameMode = gameState.gameMode === 'game';
-
-    scenarioRunner.reset();
-
-    const messageModal = document.getElementById('messageModal');
-    if (messageModal) messageModal.style.display = 'none';
-
-    if (GameRunner.isPlaying) {
-        GameRunner.stop();
-    }
-
-    gameState.scenario = null;
-    (window as any).practiceMenuClosed = false;
-
-    if (wasGameMode) {
-        gameManager.startGameMode();
-    } else {
-        gameManager.startPracticeMode();
-    }
-
-    showIntroModal();
-};
-(window as any).abortGameSession = abortGameSession;
 
 function bindPlayHudMenuButton() {
     const menuBtn = document.getElementById('playHudMenu') as HTMLButtonElement | null;
@@ -160,7 +109,7 @@ function bindPlayHudMenuButton() {
         guardUntil = now + 250;
         e.preventDefault();
         e.stopPropagation();
-        abortGameSession();
+        gameManager.openMainMenu();
     };
 
     menuBtn.onclick = handleMenuTap as any;
@@ -194,19 +143,22 @@ function syncGameplayChrome() {
 
     document.body.classList.toggle('playing-session', isPlayingSession);
     document.body.classList.toggle('tutorial-session', GameRunner.isTutorialSession);
+    document.getElementById('playHud')?.setAttribute('aria-hidden', String(!isPlayingSession || !window.matchMedia('(max-width: 900px)').matches));
 }
 
 function loop() {
     const isHarborEdit = gameState.gameMode === 'harbor-edit';
     const isEdit = gameState.gameMode === 'edit'
         || isHarborEdit
-        || gameState.gameMode === 'scenario-edit';
+        || gameState.gameMode === 'scenario-edit'
+        || gameState.gameMode === 'game-edit';
 
     const now = performance.now();
     const dt = Math.min((now - previousFrame) / 1000, 0.1);
     previousFrame = now;
     camera.setWorldBounds(isEdit ? undefined : gameState.harbor.worldBounds);
     const modalOpen = voyagePanelOpen || ['introModal', 'messageModal'].some(id => document.getElementById(id)?.style.display === 'flex');
+    scenarioRunner.setPaused(modalOpen || starting);
     if (!isEdit && !modalOpen && !starting) {
         camera.active = true;
         input.applyToBoat(gameState.boat);
@@ -223,7 +175,7 @@ function loop() {
             GameRunner.checkGameOver();
         }
     } else if (!isEdit || isHarborEdit) {
-        camera.active = true;
+        camera.active = !modalOpen;
     } else {
         camera.active = false;
     }
@@ -252,7 +204,6 @@ function loop() {
 // Start loop
 syncControlHint();
 bindPlayHudMenuButton();
-bindIntroModalDismiss();
 requestAnimationFrame(loop);
 
 async function openRequestedMode() {

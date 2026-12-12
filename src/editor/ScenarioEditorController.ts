@@ -584,16 +584,7 @@ export function wireScenarioEditorUI() {
 
     const closeBtn = g<HTMLButtonElement>('seCloseBtn');
     if (closeBtn) {
-        closeBtn.onclick = () => {
-            const cvs = document.getElementById('simCanvas') as HTMLCanvasElement | null;
-            if (cvs) unbindCanvasEvents(cvs);
-            gameState.selectedSEObject = null;
-            gameState.selectedHarborObjectId = null;
-            updateSEPropertiesPanel();
-            const overlay = g('scenarioEditorOverlay');
-            if (overlay) overlay.style.display = 'none';
-            _onExit?.();
-        };
+        closeBtn.onclick = () => _onExit?.();
     }
 
     // ── VERWIJDEREN (CLOUD) ──────────────────────────────────────────────────

@@ -71,7 +71,7 @@ export class GameBuilderController {
         // Bind Exit
         const bExit = document.getElementById('gbExitBtn');
         if (bExit) {
-            bExit.onclick = () => this.hide();
+            bExit.onclick = () => (window as any).openMainMenu();
         }
 
         // Bind delete & mark official

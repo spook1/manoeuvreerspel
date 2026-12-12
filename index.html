@@ -674,6 +674,7 @@
 
                 <!-- Group all nav buttons to easily hide them in game mode -->
                 <div id="mainNavGroup" style="display:flex; align-items:center; gap:16px;">
+                    <button id="mainMenuButton" type="button" class="ui-button ui-button-compact main-menu-button" onclick="openMainMenu()">Hoofdmenu</button>
                     <!-- Mode Switcher (replaces old gameModeLabel + settings buttons) -->
                     <div style="display:flex; gap:4px; align-items:center;">
                     <button id="btnModeGame" class="mode-btn" style="background:#f59e0b;">🎮 Spel</button>
@@ -783,7 +784,7 @@
         <div id="playHud" aria-hidden="true">
             <!-- TOP-LEFT: Hamburger menu -->
             <div class="hud-top-left">
-                <button class="hud-hamburger" id="playHudMenu" title="Menu">☰</button>
+                <button class="hud-hamburger main-menu-button" id="playHudMenu" type="button" title="Hoofdmenu">Hoofdmenu</button>
                 <button class="hud-hamburger hud-center-btn" id="playHudCenterBtn" onclick="centerCamera()" title="Centreer op boot">🎯</button>
                 <button class="hud-hamburger hud-reset-btn" id="playHudResetBtn" onclick="resetCurrentLevel()" title="Herstart level">🔄</button>
                 <button class="hud-hamburger practice-only" id="playHudSettingsBtn" title="Instellingen">⚙️</button>
@@ -920,22 +921,29 @@
     <!-- Existing in-game menu; initial entry opens the tutorial directly. -->
     <div id="introModal" class="welcome-overlay ui-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div id="introModalCard" class="welcome-card ui-dialog">
-            <button id="introModalCloseBtn" class="welcome-close" type="button" title="Sluiten" aria-label="Spelmenu sluiten">✕</button>
-            <h2 id="welcome-title">Spelmenu</h2>
-            <p class="welcome-description">Ga verder waar je gebleven bent of kies een ander spel.</p>
-            <div class="welcome-choices">
-                <button class="welcome-choice ui-button ui-button-primary" onclick="startOrResumeGame()">
-                    <strong>Verder spelen</strong>
-                    <span>Ga naar je laatste onafgemaakte level. Je begint met de tutorial als je nieuw bent.</span>
+            <button id="introModalCloseBtn" class="welcome-close" type="button" title="Terug" aria-label="Hoofdmenu sluiten en teruggaan">✕</button>
+            <h2 id="welcome-title">Hoofdmenu</h2>
+            <p id="menuContext" class="welcome-description"></p>
+            <div id="menuChoices" class="welcome-choices">
+                <button id="menuResumeButton" type="button" class="welcome-choice ui-button ui-button-primary">
+                    <strong id="menuResumeLabel">Verder spelen</strong>
                 </button>
-                <button class="welcome-choice ui-button" onclick="startGameMode()">
+                <button id="menuChooseGame" type="button" class="welcome-choice ui-button">
                     <strong>Spel kiezen</strong>
                     <span>Kies uit de bestaande games of herhaal een afgeronde oefening.</span>
                 </button>
-                <button class="welcome-choice ui-button" onclick="startPracticeMode()">
+                <button id="menuPractice" type="button" class="welcome-choice ui-button">
                     <strong>Vrij oefenen</strong>
                     <span>Kies een haven en probeer zelf manoeuvres uit.</span>
                 </button>
+            </div>
+            <div id="menuLeaveEditor" hidden>
+                <h3>Editor verlaten?</h3>
+                <p>Bewaar je wijzigingen met Opslaan in de editor voordat je doorgaat.</p>
+                <div class="welcome-choices">
+                    <button id="menuKeepEditing" type="button" class="ui-button ui-button-primary">Verder bewerken</button>
+                    <button id="menuLeaveConfirmed" type="button" class="ui-button">Verlaten en doorgaan</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1051,15 +1059,14 @@
                     style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer; line-height:1; padding:4px 8px; border-radius:4px; transition:color 0.2s; background:rgba(255,255,255,0.1);"
                     title="Verberg toolkit (tekenmodus)" onclick="document.getElementById('hePanel').style.display='none'; document.getElementById('toggleHePanelBtn').style.display='flex';">_</button>
                 <button id="heCloseBtn"
-                    class="hud-hamburger editor-menu-btn editor-close-btn"
-                    title="Editor sluiten">✕</button>
+                    class="editor-main-menu"
+                    title="Hoofdmenu">Hoofdmenu</button>
             </div>
 
             <div id="heHeader"
-                style="cursor:grab; font-size:14px; font-weight:bold; color:#3b82f6; border-bottom:1px solid rgba(59,130,246,0.3); padding-bottom:6px; padding-right:80px;">
+                style="cursor:grab; font-size:14px; font-weight:bold; color:#3b82f6; border-bottom:1px solid rgba(59,130,246,0.3); padding-bottom:6px; padding-right:140px;">
                 ⚓ Haven Editor
             </div>
-            <button type="button" class="editor-main-menu" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <div style="display:flex; flex-direction:column; gap:4px;">
                 <label style="font-size:11px; color:#94a3b8;">Bewerk Haven:</label>
@@ -1216,14 +1223,13 @@
                         class="hud-hamburger se-exit-hamburger"
                         title="Scenario instellingen">⚙️</button>
                     <button id="seCloseBtn"
-                        class="hud-hamburger se-exit-hamburger editor-close-btn"
-                        title="Editor sluiten">✕</button>
+                        class="editor-main-menu"
+                        title="Hoofdmenu">Hoofdmenu</button>
                 </div>
             </div>
 
 
 
-            <button type="button" class="editor-main-menu" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <!-- Scenario selector + bijbehorende haven -->
             <p id="seOwnershipHint" hidden style="margin:0; color:#fbbf24; font-size:12px;"></p>
@@ -1426,8 +1432,7 @@
                     <button id="gbToggleOfficialBtn" class="admin-only"
                         style="display:none; background:#a855f7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">⭐
                         Markeer als Standaard</button>
-                    <button id="gbExitBtn" class="ui-button ui-button-compact">✕
-                        Sluiten</button>
+                    <button id="gbExitBtn" class="ui-button ui-button-compact">Hoofdmenu</button>
                     <button id="gbSaveBtn" class="ui-button ui-button-primary ui-button-compact">💾
                         Game Opslaan</button>
                     <button id="gbSaveCopyBtn" class="ui-button ui-button-compact">
@@ -1435,7 +1440,6 @@
                 </div>
             </div>
 
-            <button type="button" class="editor-main-menu" style="margin-bottom:10px;" onclick="openMainMenu()">← Hoofdmenu</button>
 
             <div style="display:grid; grid-template-columns:300px minmax(0, 1fr); gap:20px; flex:1; min-height:0;">
                 <!-- Sidebar: Available Scenarios -->

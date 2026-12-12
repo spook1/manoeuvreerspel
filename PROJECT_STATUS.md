@@ -6,14 +6,14 @@ De nieuwste werkwijze is: **eerst samen de huidige interface in de praktijk beoo
 
 | Document | Betekenis |
 | --- | --- |
-| [PLAN_AANLEGUITDAGING.md](PLAN_AANLEGUITDAGING.md) | Actueel vervolgplan. Begin bij Nieuwe prioriteiten van 12 december: rustiger mobiel vaarbeeld, context voor route/delen, bediening en leerfeedback. Daarna volgen de bestaande afspraken en backlog. |
+| [PLAN_AANLEGUITDAGING.md](PLAN_AANLEGUITDAGING.md) | Begin bij Inventarisatie menubalk, terugwegen en kleuren: situaties, rolverschillen, keuzelijsten, teruggedrag en zes ontwerpvragen. Daarna volgen de eerdere speelbaarheidsprioriteiten en backlog. |
 | [OPS_MANUAL.md](OPS_MANUAL.md) | Beheer, bestaande server, HTTPS, uitrol van de deel-API en terugvalprocedure. Controleer operationele gegevens opnieuw bij een uitrol. |
 | De oudere roadmap-, task- en sprintdocumenten | Ontwerphistorie en ideeën. Niet gebruiken als actuele, af te werken takenlijst. Ze bevatten verouderde statussen en onderling verschillende wensen. |
 
 ## Waar staat welke versie?
 
 - De oorspronkelijke projectmap is `D:/Gamedidactiek/AI/manoeuvreerspel-ts`, op branch `codex/aanleguitdaging`.
-- De nieuwste speluitbreiding staat in de extra werkmap `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`, op branch `codex/delen-en-wereldgrens`. Spelcommit `c8af8d9` is op 6 december 2026 via `master` gepubliceerd op `https://manoeuvreerspel.netwerkspel.nl/`. Frontend en backend zijn bijgewerkt; back-ups, verificatie en terugvalprocedure staan onder Livegang in OPS_MANUAL.md.
+- De nieuwste lokale proef staat in `C:/Users/User/Documents/ChatGPT/manoeuvreerspel/implementation`, op branch `codex/mobiel-route-delen`, vanaf commit `761f0ce`. Spelcommit `c8af8d9` is op 6 december 2026 via `master` gepubliceerd op `https://manoeuvreerspel.netwerkspel.nl/`. Frontend en backend zijn bijgewerkt; back-ups, verificatie en terugvalprocedure staan onder Livegang in OPS_MANUAL.md.
 - De oorspronkelijke projectmap bevat de eerder gekopieerde documentatie. De actuele wijzigingen in code en documentatie staan samen in de extra werkmap hierboven. Breng ze bij integratie via Git samen.
 - De lokale testserver is `http://localhost:4322/`. Deze gebruikt een eigen simulatie van de API. Opstarten/hervatten is lokaal gebouwd. Routevolgen, instelbare afsluitende feedback en de volledige backendregistratiegrens zijn vervolgwerk.
 
@@ -23,7 +23,11 @@ De gepubliceerde versie start direct in de bestaande Tutorial of hervat de laats
 
 Op 12 december is informatie uit de teruggevonden chat Interface verbeteren samengebracht met de huidige codebasis en mobiele feedback. De gebruiker heeft de eerste kleine proef goedgekeurd en die is lokaal gebouwd: de zwevende knop Route & delen is verborgen tijdens de tutorial; na ieder level is Delen een kleinere actie naast de primaire vervolgknop. Vrij oefenen heeft Route bekijken en delen in het bestaande ⚙-menu. De resultaatknoppen blijven zichtbaar tijdens scrollen op lage schermen. Route-opname en de bestaande poging blijven behouden. De zwevende knop bij andere games en losse gedeelde opdrachten is in deze stap niet gewijzigd.
 
-De eerstvolgende stap is dat de gebruiker de lokale proef beoordeelt. Build en vijftien Node-tests slagen; de browsercontrole op 844 × 390 en 667 × 375 bevestigt de nieuwe knopweergave en het pad via het oefenmenu. Echte touchbediening vraagt nog een apparaatproef. Op verzoek blijft de testserver uitsluitend op localhost:4322, met simulatie van een mobiel scherm in de browser en zonder nieuwe firewallregels of netwerktoegang. De live versie is ongewijzigd. Daarna volgen concrete mobiele bedieningsproblemen, opdrachtuitleg en korte leerfeedback, resterende vormgeving/navigatie en editors. Nieuwe functies volgen afzonderlijk. De conceptuele aanbevelingen uit de andere chat zijn geen opdracht voor een totale herbouw of nieuwe instrumenten. Zie de Nieuwe prioriteiten in PLAN_AANLEGUITDAGING.md voor taken en acceptatie. Lokale testinhoud is niet naar de productiedatabase overgezet.
+De gebruiker heeft na de inventarisatie ingestemd met de eerste navigatiestap. Lokaal opent Hoofdmenu nu een pauzevenster vanuit de tutorial, andere pogingen, vrij oefenen en de drie editors. Verder varen bewaart dezelfde poging en zet opdrachttimers tijdens de pauze stil. Verder bewerken bewaart de actieve editor, tekstvelden en scenario-volgorde. Kruisje en Escape keren terug naar dezelfde omgeving. Een andere omgeving kiezen vanuit een editor vraagt voorlopig altijd een vertrekbevestiging. Opslaan loopt via de bestaande editor. Gerichte herkenning van onopgeslagen wijzigingen en bescherming bij andere inhoud kiezen binnen een editor zijn nog vervolgwerk.
+
+Build en zeventien Node-tests slagen. De browsercontrole omvat de compacte balk op 667 × 375, de desktopbalk op 1280 × 800 en hervatten in alle drie de editors. Nieuwe tests controleren deadlines, aanlegtijd en wachtende stuurcommando's. De volgende stap is dat de gebruiker het hervatten beoordeelt. Daarna volgen de besproken rustige knopkleuren, consistente namen, Maken en de keuzelijsten in kleine stappen.
+
+De vorige technische controle blijft gelden: build en vijftien Node-tests geslaagd; browsercontrole op 844 × 390 en 667 × 375 voor de route/deelproef. Echte touchbediening vraagt nog een apparaatproef. De testserver blijft uitsluitend op localhost:4322, zonder nieuwe firewallregels of netwerktoegang. De live versie is ongewijzigd. Latere onderwerpen zijn concrete mobiele bedieningsproblemen, opdrachtuitleg, korte leerfeedback en verdere vormgeving/editorverbeteringen. Nieuwe functies volgen afzonderlijk. De conceptuele aanbevelingen uit de andere chat zijn geen opdracht voor een totale herbouw of nieuwe instrumenten. Lokale testinhoud is niet naar de productiedatabase overgezet.
 
 Onderstaande stappen beschrijven de eerdere ontwerpcontrole; de nieuwe volgorde staat hierboven.
 

@@ -256,6 +256,22 @@ export class InputManager {
     // Game-loop application
     // ---------------------------------------------------------------------------
 
+    public clearPending() {
+        this.keys = {};
+        this.resetSteer();
+        this.touchRudderOverride = null;
+        this.touchThrottleOverride = null;
+        this.state.throttleUp = false;
+        this.state.throttleDown = false;
+        this.state.throttleDoubleUp = false;
+        this.state.throttleDoubleDown = false;
+        this.state.throttleStop = false;
+        this.lastThrottleTapTime = 0;
+        this.lastThrottleTapDir = null;
+        this.lastRudderTapTime = 0;
+        this.lastRudderTapDir = null;
+    }
+
     /**
      * Call each frame to apply current input to the boat,
      * then clear single-frame triggers.

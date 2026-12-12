@@ -30,6 +30,9 @@ export class GameManager {
     private officialScenarios: ScenarioData[] = [];
     private customHarbors: HarborData[] = [];
     private officialGames: any[] = [];
+    private menuBackground: HTMLElement[] = [];
+    private menuReturnFocus: HTMLElement | null = null;
+    private menuDestination: (() => void) | null = null;
     readonly ready: Promise<unknown[]>;
 
     constructor() {
@@ -174,8 +177,7 @@ export class GameManager {
     // ── MODE ENTRY POINTS ────────────────────────────────────────────────────
 
     startGame() {
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
+        this.closeMainMenu();
         this.startScenario(gameState.scenario?.id ?? 's1');
     }
 
@@ -189,8 +191,7 @@ export class GameManager {
     }
 
     async startDefaultTutorial() {
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
+        this.closeMainMenu();
 
         if (this.officialGames.length === 0) {
             await this.fetchOfficialGames();
@@ -210,8 +211,7 @@ export class GameManager {
     }
 
     startHarborEdit() {
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
+        this.closeMainMenu();
         const settings = document.getElementById('settingsPanel');
         if (settings) settings.style.display = 'none';
 
@@ -243,8 +243,7 @@ export class GameManager {
             return;
         }
 
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
+        this.closeMainMenu();
         const settings = document.getElementById('settingsPanel');
         if (settings) settings.style.display = 'none';
 
@@ -335,27 +334,114 @@ export class GameManager {
         this.syncSettingsPanelForMode();
     }
 
-    private openMainMenu() {
-        if (gameState.gameMode === 'harbor-edit') {
-            editor.stop();
-        }
+    get mainMenuOpen(): boolean {
+        return document.getElementById('introModal')?.style.display === 'flex';
+    }
 
-        const canvas = document.getElementById('simCanvas') as HTMLCanvasElement | null;
-        if (canvas) unbindCanvasEvents(canvas);
+    private get editingContent(): boolean {
+        return ['harbor-edit', 'scenario-edit', 'game-edit'].includes(gameState.gameMode);
+    }
 
-        GameBuilderController.hide({ skipOnExit: true });
-
-        const settings = document.getElementById('settingsPanel');
-        if (settings) {
-            settings.style.display = 'none';
-            settings.classList.remove('hud-active');
-        }
-
-        this.startPracticeMode();
-        (window as any).practiceMenuClosed = false;
-
+    openMainMenu() {
         const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'flex';
+        if (!modal || this.mainMenuOpen) return;
+        this.menuReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        this.menuDestination = null;
+        const editing = this.editingContent;
+        const sailing = gameState.gameMode === 'practice' || GameRunner.isPlaying || scenarioRunner.state !== 'idle';
+        const resumeLabel = document.getElementById('menuResumeLabel');
+        const description = document.getElementById('menuContext');
+        if (resumeLabel) resumeLabel.textContent = editing ? 'Verder bewerken' : sailing ? 'Verder varen' : 'Verder spelen';
+        if (description) description.textContent = editing
+            ? 'Je ontwerp blijft open terwijl je het hoofdmenu gebruikt.'
+            : sailing ? 'Gepauzeerd. Ga verder met dezelfde poging of kies iets anders.'
+            : 'Ga verder waar je gebleven bent of kies een ander spel.';
+        document.getElementById('menuChoices')!.hidden = false;
+        document.getElementById('menuLeaveEditor')!.hidden = true;
+        input.clearPending();
+        camera.active = false;
+        scenarioRunner.setPaused(true);
+        modal.style.display = 'flex';
+        for (const element of Array.from(document.body.children)) {
+            if (element instanceof HTMLElement && element !== modal && !element.inert) {
+                element.inert = true;
+                this.menuBackground.push(element);
+            }
+        }
+        document.getElementById('menuResumeButton')?.focus();
+    }
+
+    closeMainMenu() {
+        if (!this.mainMenuOpen) return;
+        const modal = document.getElementById('introModal');
+        if (modal) modal.style.display = 'none';
+        for (const element of this.menuBackground) element.inert = false;
+        this.menuBackground = [];
+        this.menuDestination = null;
+        input.clearPending();
+        scenarioRunner.setPaused(false);
+        this.menuReturnFocus?.focus();
+    }
+
+    private selectMenuDestination(destination: () => void) {
+        if (this.editingContent) {
+            this.menuDestination = destination;
+            document.getElementById('menuChoices')!.hidden = true;
+            document.getElementById('menuLeaveEditor')!.hidden = false;
+            document.getElementById('menuKeepEditing')?.focus();
+            return;
+        }
+        this.closeMainMenu();
+        this.leavePlayerSession();
+        destination();
+    }
+
+    private bindMainMenu() {
+        document.getElementById('introModalCloseBtn')!.onclick = () => this.closeMainMenu();
+        document.getElementById('introModal')!.onclick = event => {
+            if (event.target === event.currentTarget) this.closeMainMenu();
+        };
+        document.getElementById('menuResumeButton')!.onclick = () => {
+            const resumeCheckpoint = gameState.gameMode === 'game' && !GameRunner.isPlaying && scenarioRunner.state === 'idle';
+            this.closeMainMenu();
+            if (resumeCheckpoint) void this.startOrResumeGame();
+        };
+        document.getElementById('menuChooseGame')!.onclick = () => this.selectMenuDestination(() => this.startGameMode());
+        document.getElementById('menuPractice')!.onclick = () => this.selectMenuDestination(() => this.startPracticeMode());
+        document.getElementById('menuKeepEditing')!.onclick = () => this.closeMainMenu();
+        document.getElementById('menuLeaveConfirmed')!.onclick = () => {
+            const destination = this.menuDestination;
+            this.closeMainMenu();
+            if (gameState.gameMode === 'harbor-edit') editor.stop();
+            const canvas = document.getElementById('simCanvas') as HTMLCanvasElement;
+            unbindCanvasEvents(canvas);
+            if (gameState.gameMode === 'game-edit') GameBuilderController.hide({ skipOnExit: true });
+            document.getElementById('scenarioEditorOverlay')!.style.display = 'none';
+            this.leavePlayerSession();
+            destination?.();
+        };
+        document.addEventListener('keydown', event => {
+            if (!this.mainMenuOpen) return;
+            // Editor and boat shortcuts listen on window. Keep menu keys inside this dialog.
+            event.stopPropagation();
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                this.closeMainMenu();
+            }
+            if (event.key === 'Tab') {
+                const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#introModal button'))
+                    .filter(button => button.getClientRects().length > 0 && !button.disabled);
+                const first = buttons[0];
+                const last = buttons[buttons.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last?.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first?.focus();
+                }
+            }
+        });
     }
 
     private ensureScenarioDraftForSettings(): NonNullable<typeof gameState.scenario> {
@@ -384,8 +470,7 @@ export class GameManager {
         }
 
         const selectedGameId = gameId ?? (gameState.gameMode === 'game' ? GameProgress.lastGameId : null) ?? 'new';
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
+        this.closeMainMenu();
 
         const settings = document.getElementById('settingsPanel');
         if (settings) settings.style.display = 'none';
@@ -429,6 +514,7 @@ export class GameManager {
     }
 
     startPracticeMode() {
+        this.closeMainMenu();
         gameState.gameMode = 'practice';
         gameState.scenario = null;
         Constants.reset(); // Voorkom dat scenario-physics blijven hangen na een game
@@ -437,9 +523,6 @@ export class GameManager {
 
         const dash = document.getElementById('gameDashboard');
         if (dash) dash.style.display = 'grid';
-
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
 
         const editorOverlay = document.getElementById('editorOverlay');
         if (editorOverlay) editorOverlay.style.display = 'none';
@@ -482,8 +565,7 @@ export class GameManager {
         const scenarioOverlay = document.getElementById('scenarioEditorOverlay');
         if (scenarioOverlay) scenarioOverlay.style.display = 'none';
 
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none'; // Verberg introModal (nieuw gedrag)
+        this.closeMainMenu();
 
         gameState.gameMode = 'game';
         this.applyBodyMode('game');
@@ -553,8 +635,7 @@ export class GameManager {
             scenarioRunner.start(gameState);
         }
 
-        const modal = document.getElementById('introModal');
-        if (modal) modal.style.display = 'none';
+        this.closeMainMenu();
 
         const sel = document.getElementById('scenarioSelector') as HTMLSelectElement | null;
         if (sel) sel.value = scenario.id;
@@ -711,9 +792,10 @@ export class GameManager {
     // ── GLOBAL BINDINGS ──────────────────────────────────────────────────────
 
     setupGlobalbindings() {
+        this.bindMainMenu();
         // Wire the scenario editor controller exit callback
         initScenarioEditor({
-            onExit: () => this.startPracticeMode(),
+            onExit: () => this.openMainMenu(),
             onSave: async (scenario, options) => this.saveScenario(scenario, options?.saveAsCopy)
         });
 

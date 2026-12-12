@@ -551,6 +551,18 @@ button.icon-btn.active {
     padding: 6px 10px;
     font: 600 12px/1.4 var(--ui-font);
     cursor: pointer;
+    min-height: 44px;
+}
+
+#playHudMenu {
+    width: auto;
+    padding-inline: 12px;
+    font: 600 12px/1.4 var(--ui-font);
+}
+
+.main-menu-button {
+    flex-shrink: 0;
+    min-height: 44px;
 }
 
 @media (max-width: 900px) {
